@@ -9,81 +9,79 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#0b0e14;--panel:#141923;--panel2:#1b2230;--line:#262f42;--txt:#e6ebf5;--dim:#8a96ad;--acc:#38e1ff;--good:#5dff9e;--bad:#ff5d6e}
+:root{--bg:#0d0f12;--panel:#14171c;--panel2:#1a1e24;--line:#262b33;--txt:#e9e7e2;--dim:#858a93;--acc:#ff4655;--good:#4cc38a;--bad:#e5484d;--f:Bahnschrift,"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
 canvas#c{position:fixed;inset:0;display:block;cursor:none}
-.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(8,11,17,.82);backdrop-filter:blur(3px)}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(10,11,14,.9)}
 .screen.hidden{display:none}
-.wrap{width:min(1100px,96vw);padding:28px 0 40px}
-h1{margin:0;font-size:44px;letter-spacing:6px;font-weight:800}
-h1 span{color:var(--acc)}
-.sub{color:var(--dim);margin:2px 0 22px}
-h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:600}
-.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+.wrap{width:min(1120px,95vw);padding:30px 0 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:6px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbtns{display:flex;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-family:var(--f);font-size:34px;letter-spacing:.2em;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:14px}
+h1::before{content:"";width:10px;height:34px;background:var(--acc);display:block}
+h1 span{font-weight:300;color:var(--dim)}
+.sub{color:var(--dim);margin:6px 0 0 24px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+h2{font-family:var(--f);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;margin-top:22px}
 @media(max-width:900px){.cols{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.12s;display:flex;gap:14px;align-items:center}
-.card:hover{border-color:var(--acc);background:var(--panel2);transform:translateX(3px)}
-.card .ic{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,var(--acc) 40%,#0a5a6b);box-shadow:0 0 18px #38e1ff55}
-.card h3{margin:0;font-size:18px}
-.card p{margin:3px 0 0;color:var(--dim);font-size:13px;line-height:1.35}
-.card .best{margin-left:auto;text-align:right;font-size:12px;color:var(--dim);white-space:nowrap}
-.card .best b{display:block;font-size:20px;color:var(--txt)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
-.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
-.row label{width:128px;color:var(--dim);flex:none}
-.row input[type=text]{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;min-width:0}
-.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-.cmp th,.cmp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
-.cmp th{color:var(--dim);font-weight:600}
-.cmp .win{color:var(--good);font-weight:700}
-.cmp .x{cursor:pointer;color:var(--dim);margin-left:6px}
-.row input[type=number],.row select{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;width:100px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px 18px 14px 22px;margin-bottom:8px;cursor:pointer;transition:background .15s;display:flex;gap:16px;align-items:center;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line);transition:background .15s}
+.card:hover{background:var(--panel2)}
+.card:hover::before{background:var(--acc)}
+.card .ic{font-family:var(--f);font-size:20px;font-weight:600;color:var(--dim);width:30px;flex:none;letter-spacing:.04em}
+.card h3{margin:0;font-family:var(--f);font-size:17px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.card p{margin:4px 0 0;color:var(--dim);font-size:13px;line-height:1.4}
+.card .best{margin-left:auto;text-align:right;font-size:11px;color:var(--dim);white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
+.card .best b{display:block;font-family:var(--f);font-size:22px;color:var(--txt);letter-spacing:0;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.row label{width:128px;color:var(--dim);flex:none;font-size:13px}
+.row input[type=text],.row input[type=number],.row select{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:2px;padding:7px 9px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+.row input[type=text]:focus,.row input[type=number]:focus,.row select:focus{border-color:var(--acc)}
+.row input[type=text]{min-width:0}
+.row input[type=number]{width:100px}
 .row select{width:auto;min-width:130px}
 .row input[type=range]{flex:1;accent-color:var(--acc)}
-.row input[type=color]{width:36px;height:28px;border:1px solid var(--line);background:none;padding:0;border-radius:6px}
+.row input[type=color]{width:36px;height:28px;border:1px solid var(--line);background:none;padding:0;border-radius:2px}
+.row input[type=checkbox]{accent-color:var(--acc)}
 .row output{width:46px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
-.note{color:var(--acc);font-size:13px;margin:6px 0 0}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.cmp th,.cmp td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+.cmp th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.cmp .win{color:var(--good);font-weight:700}
+.cmp .x{cursor:pointer;color:var(--dim);margin-left:6px}
+.note{color:var(--txt);font-size:13px;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .swatches{display:flex;gap:8px}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
-.sw.on{border-color:#fff;box-shadow:0 0 10px currentColor}
-.cross{display:flex;gap:14px;align-items:center}
-#chprev{width:90px;height:90px;border-radius:8px;background:#0b0e14;border:1px solid var(--line);flex:none}
-.hint{color:var(--dim);font-size:13px;margin-top:16px;line-height:1.6}
-kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+.sw{width:22px;height:22px;border-radius:2px;border:2px solid transparent;cursor:pointer}
+.sw.on{outline:2px solid var(--txt);outline-offset:2px}
+.cross{display:flex;gap:16px;align-items:center}
+#chprev{width:90px;height:90px;background:#0d0f12;border:1px solid var(--line);flex:none}
 .center{align-items:center}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 40px;text-align:center;max-width:90vw}
-.btn{background:var(--acc);color:#04181d;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer;margin:6px}
-.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
-.btn:hover{filter:brightness(1.12)}
+.box{background:var(--panel);border:1px solid var(--line);padding:32px 44px;text-align:center;max-width:90vw}
+.btn{background:var(--txt);color:#0d0f12;border:1px solid var(--txt);border-radius:2px;padding:10px 20px;font-family:var(--f);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;cursor:pointer;margin:6px;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.sec:hover{border-color:var(--acc);color:var(--txt);background:transparent}
 .btn.hidden{display:none!important}
+.top .btn{margin:0;padding:8px 14px;font-size:12px}
 #result .wrap{width:min(900px,96vw)}
-.big{font-size:72px;font-weight:800;line-height:1;margin:6px 0}
-.rec{display:inline-block;background:var(--good);color:#032812;font-weight:800;padding:3px 12px;border-radius:99px;font-size:13px;letter-spacing:1px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
-.stat span{display:block;color:var(--dim);font-size:12px}
-.stat b{font-size:22px}
-.analysis{text-align:left;margin:0 0 14px}
-.analysis h2{margin-bottom:8px}
-.fi{display:flex;gap:10px;margin:9px 0;font-size:14px;line-height:1.45}
-.fi i{flex:none;font-style:normal;font-weight:800;font-size:11px;letter-spacing:1px;border-radius:5px;padding:3px 7px;height:fit-content;margin-top:2px}
-.fi.warn i{background:#ffb347;color:#2a1700}.fi.ok i{background:var(--good);color:#032812}.fi.tip i{background:var(--acc);color:#04181d}
-.fi small{display:block;color:var(--dim);margin-top:2px}
-.weak{display:flex;gap:16px;align-items:center}
-#weakc{width:170px;height:170px;flex:none}
-#weakt{font-size:13px;line-height:1.5;color:var(--dim)}
-#weakt b{color:var(--txt)}
+.big{font-family:var(--f);font-size:92px;font-weight:700;line-height:1;margin:8px 0;letter-spacing:.02em}
+.rec{display:inline-block;background:var(--acc);color:#fff;font-family:var(--f);font-weight:700;padding:4px 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);padding:10px 14px;text-align:left}
+.stat span{display:block;color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.stat b{font-family:var(--f);font-size:24px;font-weight:600}
 .panel canvas.wide{width:100%;height:auto;display:block}
-.rankbox{display:flex;gap:16px;align-items:center;justify-content:center;margin:12px 0;text-align:left}
-.rankbox b{font-size:22px;display:block}
+.rankbox{display:flex;gap:18px;align-items:center;justify-content:center;margin:14px 0;text-align:left}
+.rankbox b{font-family:var(--f);font-size:24px;display:block;letter-spacing:.04em;text-transform:uppercase}
 .rankbox small{color:var(--dim);display:block;margin-top:2px;font-size:12px}
-.rr{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:240px;margin:6px 0 2px}
-.rr i{display:block;height:100%;background:var(--acc)}
-.up{color:var(--good);font-weight:800}.down{color:var(--bad);font-weight:800}
-.rankpanel{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
-.rankpanel b{font-size:20px;display:block}.rankpanel small{color:var(--dim);font-size:12px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rr{height:4px;background:var(--line);overflow:hidden;width:240px;margin:8px 0 4px}
+.rr i{display:block;height:100%;background:var(--txt)}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+.rankpanel{display:flex;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-bottom:20px}
+.rankpanel b{font-family:var(--f);font-size:22px;display:block;letter-spacing:.04em;text-transform:uppercase}.rankpanel small{color:var(--dim);font-size:12px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:760px){.charts{grid-template-columns:1fr}}
 .charts .panel canvas{width:100%;height:auto;display:block}
 .charts .panel p{margin:8px 0 0;color:var(--dim);font-size:13px;min-height:18px}
@@ -94,17 +92,26 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 
 <div id="menu" class="screen">
   <div class="wrap">
-    <h1>AIM<span>TRAINER</span></h1>
-    <p class="sub">Nur für dich · läuft komplett lokal im Browser · Esc = Pause, R = Neustart</p>
-    <button class="btn hidden" id="btnInstall" style="margin:0 0 6px">App installieren</button>
-    <a class="btn hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip" style="margin:0 8px 6px 0;display:inline-block;text-decoration:none">Für Windows herunterladen</a>
-    <div id="installMsg" style="color:var(--dim);font-size:13px;margin:0 0 14px;max-width:640px"></div>
+    <div class="top">
+      <div><h1>Aim<span>Trainer</span></h1><p class="sub">Esc Pause · R Neustart</p></div>
+      <div class="topbtns">
+        <button class="btn sec hidden" id="btnInstall">App installieren</button>
+        <a class="btn sec hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip" style="display:inline-block;text-decoration:none">Windows-Version</a>
+      </div>
+    </div>
+    <div id="installMsg" style="color:var(--dim);font-size:12px;margin:10px 0 0;max-width:680px"></div>
     <div class="cols">
       <section>
         <div id="rankPanel"></div>
         <h2>Übungen</h2>
         <div id="modes"></div>
-          <h2 style="margin-top:18px">Mit Freunden vergleichen</h2>
+          <h2 style="margin-top:26px">Karten-Kurs</h2>
+        <div class="panel">
+          <div class="row"><label style="width:70px">Karte</label><select id="mapSel"></select></div>
+          <div class="row"><label style="width:70px">Kurs</label><select id="scSel" style="min-width:230px"></select></div>
+          <div id="mapInfo" style="color:var(--dim);font-size:12px;margin-top:4px"></div>
+        </div>
+        <h2 style="margin-top:26px">Mit Freunden vergleichen</h2>
         <div class="panel">
           <div class="row"><label style="width:90px">Dein Name</label><input type="text" data-key="name" placeholder="Name" maxlength="20" style="width:170px"></div>
           <div class="row" id="shareRow" style="display:none"><label style="width:auto"><input type="checkbox" data-key="share"> Meine Durchgänge online teilen (mit diesem Namen)</label></div>
@@ -112,14 +119,14 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
           <div class="row"><input type="text" id="friendCode" placeholder="Code eines Freundes einfügen" style="flex:1"><button class="btn sec" id="btnAddF" style="margin:0">Hinzufügen</button></div>
           <div id="cmpTable"></div>
         </div>
-        <h2 style="margin-top:18px">Rangliste</h2>
+        <h2 style="margin-top:26px">Rangliste</h2>
         <div class="panel">
           <div class="row"><label style="width:70px">Übung</label><select id="lbMode"></select></div>
           <div class="row" id="lbSrcRow" style="display:none"><label style="width:70px">Quelle</label><select id="lbSrc"><option value="online">Online (alle Spieler)</option><option value="friends">Nur Freunde per Code</option></select></div>
           <div id="lbHint" style="color:var(--dim);font-size:13px;margin:4px 0 6px"></div>
           <div id="lbTable"></div>
         </div>
-        <h2 style="margin-top:18px">Fortschritt</h2>
+        <h2 style="margin-top:26px">Fortschritt</h2>
         <div class="panel">
           <div class="row"><label style="width:70px">Übung</label><select id="pgMode"></select></div>
           <div class="row"><label style="width:70px">Wert</label><select id="pgMetric">
@@ -177,8 +184,8 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 
 <div id="pause" class="screen center hidden">
   <div class="box">
-    <h1 style="font-size:34px">PAUSE</h1>
-    <p class="sub" id="pauseMsg">Klicke irgendwo, um weiterzumachen.</p>
+    <h1 style="font-size:30px;justify-content:center">Pause</h1>
+    <p class="sub" id="pauseMsg" style="margin:10px 0 18px">Klicke irgendwo, um weiterzumachen.</p>
     <button class="btn sec" id="btnAbort">Abbrechen, zurück ins Menü</button>
   </div>
 </div>
@@ -212,21 +219,27 @@ addEventListener('resize',resize);resize();
 /* ---------- Einstellungen & Speicher ---------- */
 // Online-Rangliste (Supabase). Beide Werte sind öffentlich gedacht (Schlüssel „anon“); Schreib- und Leserechte regelt die Datenbank.
 const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable_yMldLA6c86OzenOnzu5j_w_V2KlI1J9'};
-const DEF={share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#38e1ff',trackAuto:false,volume:50,
+// Karten-Kurse: Winkel (Grad nach rechts, nach oben) und Entfernung (m) der Callouts aus Sicht einer Position. Berechnet aus den Callout-Koordinaten von valorant-api.com, ohne Wände und Sichtlinien.
+// Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
+const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
+const DEF={mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
   chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 DB.settings=Object.assign({},DEF,DB.settings||{});DB.runs=DB.runs||[];DB.weak=DB.weak||{all:{n:0,e:1},c:{}};DB.weak.h=DB.weak.h||{};DB.wm=DB.wm||{};DB.rank=DB.rank||{v:5,all:{R:0,n:0},m:{}};DB.friends=DB.friends||{};
 const S=DB.settings;
+if(!S.ui2){if(S.targetColor==='#38e1ff')S.targetColor='#ff4655';S.ui2=true}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const YAW={valorant:0.07,cs2:0.022,apex:0.022,ow2:0.0066};
 function degPerCount(){const s=Math.max(0.01,+S.sens||0.01),d=Math.max(100,+S.dpi||800);return S.game==='cm'?360/(s/2.54*d):YAW[S.game]*s}
 function cm360(){return 360/degPerCount()/Math.max(100,+S.dpi||800)*2.54}
-const COLORS=['#38e1ff','#5dff9e','#ff5d6e','#ffd23f','#ff6bf0','#ffffff'];
+const COLORS=['#ff4655','#ffd166','#9b7bff','#4cc38a','#38bdf8','#e9e7e2'];
+const ACC='#ff4655';
 
 /* ---------- Übungen ---------- */
 const PLANE=10;
 const MODES={
+  map:{name:'Karten-Kurs',desc:'Köpfe an echten Winkeln und Entfernungen der Valorant-Karten. Ohne Bewegung, reines Zielen.',r:0.1},
   adapt:{name:'Valorant Training',desc:'Kleine Kopf-Ziele wie im Spiel, vor allem horizontale Bewegungen.',r:0.1},
   grid:{name:'Gridshot',desc:'3 Ziele gleichzeitig auf einem 3×3-Feld. Treffer, neues Ziel. Tempo und Klick-Rhythmus.',r:0.55},
   six:{name:'Sixshot',desc:'6 kleine Ziele, jedes Mal sofort nachgefüllt. Zielwechsel und Präzision.',r:0.38},
@@ -266,6 +279,16 @@ function rayHit(t,f){const c=t.x*f[0]+t.y*f[1]+t.z*f[2];if(c<=0)return null;
   const d2=t.x*t.x+t.y*t.y+t.z*t.z-c*c;return d2<=t.r*t.r?c:null}
 
 /* ---------- Ziele ---------- */
+function spawnMap(){
+  const sc=st.course;if(!sc)return;
+  let i;do{i=Math.floor(Math.random()*sc.p.length)}while(sc.p.length>1&&i===st.lastPt);st.lastPt=i;
+  const [name,dyaw,pitch,dist]=sc.p[i],R=Math.PI/180,crouch=Math.random()<0.4;
+  const yaw=(dyaw+Math.atan2(rnd(-0.4,0.4),dist)/R)*R;                         // seitlich bis ±0,4 m versetzt
+  const pt=(pitch+(crouch?-Math.atan2(0.45,dist)/R:rnd(0,0.4)))*R;               // stehend oder geduckt
+  const D=9;
+  targets.push({x:D*Math.sin(yaw)*Math.cos(pt),y:D*Math.sin(pt),z:D*Math.cos(yaw)*Math.cos(pt),r:Math.max(0.065,D*Math.tan(Math.atan(0.12/dist))),
+    born:runT,vx:0,vy:0,change:0,tvx:0,tvy:0,fname:name+' · '+Math.round(dist)+' m',expire:runT+2.2});   // Kopf ca. 0,12 m Radius, 2,2 s sichtbar
+}
 function newT(x,y,r){return{x,y,z:PLANE,r,born:runT,vx:0,vy:0,change:0,tvx:0,tvy:0}}
 function fillTargets(){
   const m=MODES[modeKey];
@@ -300,6 +323,8 @@ function fillTargets(){
     }
     if(!cands.length)cands.push(best);
     const pk=biasedPick(cands);{const t=newT(pk.x,pk.y,m.r);t.focus=pk.focus;t.fname=pk.fname;targets.push(t)}
+  }else if(modeKey==='map'){
+    spawnMap();
   }else if(modeKey==='adapt'){
     spawnAdapt();
   }else if(modeKey==='track'){
@@ -310,6 +335,7 @@ function fillTargets(){
 /* ---------- Ablauf ---------- */
 function start(key){
   modeKey=key;audio();resetRun();cam.yaw=0;cam.pitch=0;
+  const mp=MAPDATA[S.mapName]||MAPDATA.Ascent;st.course=mp[S.mapScen]||mp[0];
   cd=3;lastCdInt=4;timeLeft=S.duration;holding=false;
   state='countdown';
   ['#menu','#result','#pause'].forEach(s=>$(s).classList.add('hidden'));
@@ -339,7 +365,7 @@ function endRun(){
   const total=S.duration;
   const acc=tr?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
   const res={mode:modeKey,dur:total,score:Math.round(scoreNow()),sv:3,hits:st.hits,miss:st.miss,shots:st.shots,
-    hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
+    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
   const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
   const best=prev.length?Math.max(...prev):null;
   st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);save();
@@ -351,7 +377,7 @@ const RNAMES=['Eisen','Bronze','Silber','Gold','Platin','Diamant','Aufgestiegen'
 const RCOL=['#7b8089','#b07a45','#c7cfd8','#e9c24a','#3db7cc','#b681f2','#3fd18a','#ea4a5f','#ffe27a'];
 // Eichung: Referenzwert je Übung = typisches Ergebnis eines Platin-2-Spielers (Punkte pro Minute, aus echten Durchgängen).
 // Abstand der Stufen nach Voltaic-Benchmarks: unten größere Sprünge, oben kleinere (Faktor je Stufe, siehe G).
-const REF={adapt:6700,grid:12000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
+const REF={map:7000,adapt:6700,grid:12000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
 const G=i=>i<9?1.06:i<15?1.04:i<20?1.03:1.02;
 const LC=(()=>{const a=new Array(25).fill(0);for(let i=13;i<24;i++)a[i+1]=a[i]+Math.log(G(i));for(let i=13;i>0;i--)a[i-1]=a[i]-Math.log(G(i-1));return a})();
 function scoreToIdx(spm,ref){
@@ -364,9 +390,28 @@ const rIdx=R=>Math.min(24,Math.floor(R));
 const rBand=R=>rIdx(R)>=24?8:Math.floor(rIdx(R)/3);
 const rName=R=>rIdx(R)>=24?'Radiant':RNAMES[Math.floor(rIdx(R)/3)]+' '+(rIdx(R)%3+1);
 const rRR=R=>rIdx(R)>=24?Math.min(999,Math.floor((R-24)*100)):Math.floor((R-rIdx(R))*100);
+let badgeN=0;
+// Eigene Rang-Wappen im Stil der Valorant-Ränge (nicht die offiziellen Bilder von Riot): Schild, Symbol je Rang, Stufen als Spitzen
 function badge(R,size){
-  const b=rBand(R),col=RCOL[b],tier=b===8?'★':rIdx(R)%3+1;
-  return`<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="flex:none"><path d="M32 4 56 16V36C56 48 44 57 32 61 20 57 8 48 8 36V16Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="3"/><path d="M32 14 46 21V35C46 42 39 48 32 51 25 48 18 42 18 35V21Z" fill="${col}"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="#0b0e14" font-family="Segoe UI,sans-serif">${tier}</text></svg>`;
+  const b=rBand(R),col=RCOL[b],tier=b===8?0:rIdx(R)%3+1,id='bg'+(++badgeN);
+  const lite=`color-mix(in srgb,${col} 55%,#fff)`,dark=`color-mix(in srgb,${col} 45%,#000)`;
+  const star=(()=>{let d='';for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,r=i%2?7:15;d+=(i?'L':'M')+(32+Math.cos(a)*r).toFixed(1)+' '+(30+Math.sin(a)*r).toFixed(1)}return d+'Z'})();
+  const sym=[
+    '<rect x="19" y="21" width="26" height="4"/><rect x="19" y="29" width="26" height="4"/><rect x="19" y="37" width="26" height="4"/>',
+    '<path d="M18 24 32 34 46 24V31L32 41 18 31Z"/>',
+    '<path d="M18 20 32 29 46 20V26L32 35 18 26Z"/><path d="M18 31 32 40 46 31V37L32 46 18 37Z"/>',
+    '<path d="M31 17h2v28h-2z"/><path d="M29 23 14 18l4 12 11 3Z"/><path d="M35 23 50 18l-4 12-11 3Z"/><path d="M29 35 20 38l4 7 5-3Z"/><path d="M35 35 44 38l-4 7-5-3Z"/>',
+    '<path d="M32 16 46 30 32 44 18 30Z"/><path d="M32 23 39 30 32 37 25 30Z" fill="#101216"/>',
+    '<path d="M21 24 27 17H37L43 24 32 45Z"/><path d="M21 24H43M27 17 32 24 37 17M32 24V45" stroke="#101216" stroke-width="1.6" fill="none"/>',
+    '<path d="M17 43 19 22 27 32 32 17 37 32 45 22 47 43Z"/>',
+    '<path d="M32 15C37 22 46 25 44 36 42 44 37 47 32 47 27 47 22 44 20 36 18 28 25 25 27 19 29 22 30 20 32 15Z"/><path d="M32 29C34 33 38 34 37 39 36 42 34 43 32 43 30 43 28 42 27 39 26 35 30 34 32 29Z" fill="#101216"/>',
+    `<path d="${star}"/>`
+  ][b];
+  let pips='';for(let i=0;i<tier;i++)pips+=`<path d="M${32+(i-(tier-1)/2)*9-3.5} 55.5h7L${32+(i-(tier-1)/2)*9} 49Z"/>`;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lite}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+  <path d="M32 3 58 13V35C58 47 47 56 32 61 17 56 6 47 6 35V13Z" fill="#101216" stroke="url(#${id})" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 8 53 16V35C53 44 44 51 32 55.5 20 51 11 44 11 35V16Z" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1"/>
+  <g fill="url(#${id})">${sym}</g><g fill="${col}">${pips}</g></svg>`;
 }
 function skillIdx(r){
   if(r.mode==='track'?r.onT<6:r.hits<8)return null;            // zu wenig geschossen: keine Wertung
@@ -475,12 +520,13 @@ $('#btnShare').addEventListener('click',()=>{
 
 
 /* ---------- Online-Rangliste (Supabase) ---------- */
+const ONLINE_MODES=['adapt','grid','six','flick','micro','track'];   // 'map' kommt dazu, sobald die Datenbank es erlaubt (siehe online-einrichten.sql)
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
 async function uploadRuns(){   // alles, was noch nicht online ist; läuft nach jedem Durchgang und beim Start
   if(!onlineOn()||!S.share||!(S.name||'').trim())return;
-  const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3).slice(-200);
+  const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3&&ONLINE_MODES.includes(r.mode)).slice(-200);
   if(!todo.length)return;
   const rows=todo.map(r=>({uid:DB.uid,player:S.name.trim().slice(0,20),mode:r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
   try{
@@ -547,12 +593,12 @@ function drawProgress(){
   if(mt==='rank'){mn=Math.max(0,Math.floor(mn/3)*3-1);mx=Math.min(25,Math.ceil(mx/3)*3+1)}
   else{const pad=(mx-mn||1)*0.15;mn-=pad;mx+=pad;if(mt==='acc')mx=Math.min(100,mx)}
   const L=mt==='rank'?96:56,R=14,T=14,B=26,X=i=>L+i*(w-L-R)/Math.max(1,pts.length-1),Y=v=>h-B-(v-mn)/(mx-mn||1)*(h-T-B);
-  x.strokeStyle='#262f42';x.lineWidth=1;x.fillStyle='#8a96ad';x.font='13px Segoe UI';x.textAlign='right';
+  x.strokeStyle='#262b33';x.lineWidth=1;x.fillStyle='#8a96ad';x.font='13px Bahnschrift,Segoe UI';x.textAlign='right';
   if(mt==='rank'){for(let i=Math.ceil(mn);i<=mx;i++)if(i%3===0&&i<=24){const y=Y(i);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(i>=24?'Radiant':RNAMES[i/3]+' 1',L-6,y+4)}}
   else{for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(mt==='tph'?v.toFixed(2).replace('.',','):Math.round(v),L-6,y+4)}}
-  pts.forEach((p,i)=>{x.fillStyle='rgba(56,225,255,.45)';x.beginPath();x.arc(X(i),Y(p.v),3.5,0,7);x.fill()});
+  pts.forEach((p,i)=>{x.fillStyle='rgba(233,231,226,.35)';x.beginPath();x.arc(X(i),Y(p.v),3.5,0,7);x.fill()});
   const win=5,ma=pts.map((_,i)=>{const a=vals.slice(Math.max(0,i-win+1),i+1);return a.reduce((p,q)=>p+q,0)/a.length});
-  x.strokeStyle='#ffb347';x.lineWidth=3;x.lineJoin='round';x.beginPath();ma.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.strokeStyle=ACC;x.lineWidth=3;x.lineJoin='round';x.beginPath();ma.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
   const n=Math.min(10,Math.floor(pts.length/2)),a=vals.slice(0,n).reduce((p,q)=>p+q,0)/n,b=vals.slice(-n).reduce((p,q)=>p+q,0)/n;
   const fmtV=v=>mt==='rank'?rName(Math.max(0,Math.min(24.99,v))):mt==='tph'?f1(v,2)+' s':mt==='acc'?f1(v,1)+' %':fmt(Math.round(v));
   const better=mt==='tph'?b<a:b>a,pct=a?Math.abs((b-a)/a*100):0;
@@ -719,7 +765,7 @@ function shoot(){
   let near=null,nd=1e9;
   for(const t of targets){const c=toCam(b,t.x,t.y,t.z);if(c[2]<=0)continue;
     const ax=Math.atan2(c[0],c[2])*180/Math.PI,ay=Math.atan2(c[1],c[2])*180/Math.PI,d=Math.hypot(ax,ay);
-    if(d<nd){nd=d;near={t,x:-ax,y:-ay,rad:Math.atan(t.r/Math.hypot(t.x,t.y,t.z))*180/Math.PI*Math.hypot(t.x,t.y,t.z)/t.z}}}
+    if(d<nd){nd=d;near={t,x:-ax,y:-ay,rad:Math.atan(t.r/Math.hypot(t.x,t.y,t.z))*180/Math.PI}}}
   if(near&&nd<10)st.offs.push({x:near.x,y:near.y,rad:near.rad,hit:!!hit,fl:flickInfo(near.t)});
   if(near&&nd<10){const f=st.offs[st.offs.length-1].fl;if(f)learn(f.cat,Math.min(3,nd/near.rad)+0.5*Math.min(3,f.peak/near.rad),!!hit,Math.min(3,runT-st.tPrev))}   // Fehler = Klick-Abweichung + Mausüberschuss
   st.aim={yaw:cam.yaw,pitch:cam.pitch};st.path=[cam.yaw,cam.pitch];st.tPrev=runT;
@@ -745,6 +791,8 @@ function update(dt){
   }else if(state==='run'&&isLocked()){
     runT+=dt;timeLeft-=dt;
     if(modeKey==='track')updateTrack(dt);
+    if(modeKey==='map')for(const t of targets.slice())if(t.expire&&runT>t.expire){   // Kopf war zu lange sichtbar: verpasst
+      targets.splice(targets.indexOf(t),1);st.shots++;st.miss++;missFlash=performance.now();sMiss();fillTargets()}
     if(timeLeft<=0){timeLeft=0;endRun()}
   }
   for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.age+=dt;if(p.age>=p.life){fx.splice(i,1);continue}
@@ -807,12 +855,12 @@ function drawCrosshair(c,cx,cy,sc){
   draw(S.chColor,0);
 }
 function render(now){
-  ctx.fillStyle='#0b0e14';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0d0f12';ctx.fillRect(0,0,W,H);
   const idle=(state==='menu'||state==='result');
   const yaw=idle?Math.sin(now/5000)*0.25:cam.yaw,pitch=idle?Math.sin(now/7000)*0.06:cam.pitch;
   const b=basis(yaw,pitch),fpx=(W/2)/Math.tan(S.fov*Math.PI/360);
-  ctx.lineWidth=1;ctx.strokeStyle='rgba(110,135,190,.16)';drawSegs(LINES,b,fpx);
-  ctx.lineWidth=2;ctx.strokeStyle='rgba(110,135,190,.45)';drawSegs(EDGES,b,fpx);
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(160,165,175,.09)';drawSegs(LINES,b,fpx);
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(160,165,175,.28)';drawSegs(EDGES,b,fpx);
   // Ziele
   const col=S.targetColor,list=targets.map(t=>({t,c:toCam(b,t.x,t.y,t.z)})).sort((a,c)=>c.c[2]-a.c[2]);
   for(const{t,c}of list){
@@ -820,7 +868,7 @@ function render(now){
     const px=W/2+fpx*c[0]/c[2],py=H/2-fpx*c[1]/c[2],rr=fpx*t.r/c[2];
     const hot=modeKey==='track'&&onTarget&&(holding||S.trackAuto);
     const g=ctx.createRadialGradient(px-rr*.35,py-rr*.35,rr*.1,px,py,rr);
-    g.addColorStop(0,hot?'#fff':shade(col,1.35));g.addColorStop(.55,col);g.addColorStop(1,shade(col,.45));
+    g.addColorStop(0,hot?'#fff':shade(col,1.18));g.addColorStop(.6,col);g.addColorStop(1,shade(col,.62));
     ctx.save();
     if(hot){ctx.shadowColor=col;ctx.shadowBlur=rr*1.2}
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,Math.max(1,rr),0,7);ctx.fill();ctx.restore();
@@ -837,20 +885,21 @@ function render(now){
   if(hf<130){ctx.strokeStyle=`rgba(255,255,255,${1-hf/130})`;ctx.lineWidth=2;const o=gapH(),l=7;
     ctx.beginPath();for(const[sx,sy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(W/2+sx*o,H/2+sy*o);ctx.lineTo(W/2+sx*(o+l),H/2+sy*(o+l))}ctx.stroke()}
   // HUD
-  ctx.textBaseline='top';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=6;ctx.fillStyle='#e6ebf5';
-  ctx.font='700 13px "Segoe UI",sans-serif';ctx.textAlign='left';ctx.fillStyle='#8a96ad';
-  ctx.fillText('PUNKTE',24,18);ctx.textAlign='center';ctx.fillText(MODES[modeKey].name.toUpperCase(),W/2,18);
+  ctx.textBaseline='top';ctx.fillStyle='#e9e7e2';
+  ctx.font='600 12px Bahnschrift,"Segoe UI",sans-serif';ctx.textAlign='left';ctx.fillStyle='#8a96ad';
+  ctx.fillText('PUNKTE',24,18);ctx.textAlign='center';ctx.fillText((modeKey==='map'?S.mapName:MODES[modeKey].name).toUpperCase(),W/2,18);
   ctx.textAlign='right';ctx.fillText(modeKey==='track'?'AUF ZIEL':'GENAUIGKEIT',W-24,18);
-  ctx.fillStyle='#e6ebf5';ctx.font='700 30px "Segoe UI",sans-serif';
+  ctx.fillStyle='#e9e7e2';ctx.font='600 32px Bahnschrift,"Segoe UI",sans-serif';
   ctx.textAlign='left';ctx.fillText(Math.round(scoreNow()),24,34);
   ctx.textAlign='center';const tl=Math.max(0,Math.ceil(timeLeft));ctx.fillText(Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0'),W/2,34);
   ctx.textAlign='right';
   const acc=modeKey==='track'?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
   ctx.fillText(Math.round(acc*100)+'%',W-24,34);
   ctx.shadowBlur=0;
+  if(modeKey==='map'&&state==='run'&&targets[0]&&targets[0].fname){ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#8a96ad';ctx.font='600 14px "Segoe UI",sans-serif';ctx.fillText(targets[0].fname,W/2,H-22)}
   if(state==='countdown'){
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 90px "Segoe UI",sans-serif';
-    ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=14;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='700 96px Bahnschrift,"Segoe UI",sans-serif';
+    
     ctx.fillText(isLocked()?Math.max(1,Math.ceil(cd)):'…',W/2,H*0.3);ctx.shadowBlur=0;
     ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#8a96ad';ctx.fillText(MODES[modeKey].desc,W/2,H*0.3+70);
   }
@@ -861,7 +910,7 @@ const gapH=()=>S.chGap+S.chThick+3;
 function fmt(n){return Number(n).toLocaleString('de-DE')}
 function showResult(r,best,rinfo){
   const m=MODES[r.mode],tr=r.mode==='track';
-  $('#rMode').textContent=m.name+' · '+r.dur+' Sekunden';
+  $('#rMode').textContent=(r.mode==='map'&&r.map?m.name+' · '+r.map+' · '+r.scen:m.name)+' · '+r.dur+' Sekunden';
   $('#rScore').textContent=fmt(r.score);
   $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">Rekord: ${fmt(best)} (${fmt(r.score-best)} zum Rekord)</span>`;
   const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
@@ -876,16 +925,16 @@ function drawMap(tr){
   const c=$('#rC1'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
   $('#rC1t').textContent=tr?'Auf Ziel pro Sekunde':'Wo landen deine Schüsse?';
   if(tr){
-    const bins=st.bins,n=S.duration,bw=(w-20)/n;x.fillStyle='#262f42';x.fillRect(0,h-30,w,1);
+    const bins=st.bins,n=S.duration,bw=(w-20)/n;x.fillStyle='#262b33';x.fillRect(0,h-30,w,1);
     for(let i=0;i<n;i++){const bn=bins[i];const p=bn&&bn.all>0.2?bn.on/bn.all:0;
-      x.fillStyle=bn&&bn.all>0.2?'#38e1ff':'#262f42';x.fillRect(10+i*bw+1,h-30-p*(h-60),Math.max(1,bw-2),p*(h-60)+(bn?0:1))}
-    x.fillStyle='#8a96ad';x.font='14px Segoe UI';x.fillText('0 s',10,h-8);x.textAlign='right';x.fillText(n+' s',w-10,h-8);x.textAlign='left';
+      x.fillStyle=bn&&bn.all>0.2?ACC:'#262b33';x.fillRect(10+i*bw+1,h-30-p*(h-60),Math.max(1,bw-2),p*(h-60)+(bn?0:1))}
+    x.fillStyle='#8a96ad';x.font='14px Bahnschrift,Segoe UI';x.fillText('0 s',10,h-8);x.textAlign='right';x.fillText(n+' s',w-10,h-8);x.textAlign='left';
     $('#rC1p').textContent='Hohe Balken = lange auf dem Ziel.';return;
   }
   const o=st.offs;if(!o.length){$('#rC1p').textContent='Zu wenige Schüsse für die Karte.';return}
   const rad=o.reduce((a,p)=>a+p.rad,0)/o.length,span=Math.max(rad*3.2,4),sc=Math.min(w,h)/2/span,cx=w/2,cy=h/2;
-  x.strokeStyle='#262f42';x.lineWidth=1;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,0);x.lineTo(cx,h);x.stroke();
-  x.strokeStyle='#38e1ff';x.lineWidth=2;x.beginPath();x.arc(cx,cy,rad*sc,0,7);x.stroke();
+  x.strokeStyle='#262b33';x.lineWidth=1;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,0);x.lineTo(cx,h);x.stroke();
+  x.strokeStyle='#e9e7e2';x.lineWidth=2;x.beginPath();x.arc(cx,cy,rad*sc,0,7);x.stroke();
   for(const p of o){x.fillStyle=p.hit?'rgba(93,255,158,.8)':'rgba(255,93,110,.85)';x.beginPath();x.arc(cx+p.x*sc,cy-p.y*sc,4,0,7);x.fill()}
   $('#rC1p').textContent='Mitte des Kreises = Ziel. Grün = Treffer, rot = Fehlschuss.';
 }
@@ -895,22 +944,33 @@ function drawHistory(r){
   if(n<2){$('#rC2p').textContent='Ab dem zweiten Durchgang siehst du hier deine Entwicklung.';return}
   const vals=runs.map(q=>q.score),mn=Math.min(...vals),mx=Math.max(...vals),pad=34,rg=Math.max(1,mx-mn);
   const X=i=>pad+i*(w-pad*2)/(n-1),Y=v=>h-pad-(v-mn)/rg*(h-pad*2);
-  x.strokeStyle='#262f42';x.lineWidth=1;x.beginPath();x.moveTo(pad,h-pad);x.lineTo(w-pad,h-pad);x.stroke();
-  x.strokeStyle='#38e1ff';x.lineWidth=3;x.lineJoin='round';x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
-  vals.forEach((v,i)=>{x.fillStyle=i===n-1?'#fff':'#38e1ff';x.beginPath();x.arc(X(i),Y(v),i===n-1?6:3.5,0,7);x.fill()});
-  x.fillStyle='#8a96ad';x.font='14px Segoe UI';x.fillText(fmt(mx),4,Y(mx)-8);x.fillText(fmt(mn),4,Y(mn)+18);
+  x.strokeStyle='#262b33';x.lineWidth=1;x.beginPath();x.moveTo(pad,h-pad);x.lineTo(w-pad,h-pad);x.stroke();
+  x.strokeStyle=ACC;x.lineWidth=3;x.lineJoin='round';x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  vals.forEach((v,i)=>{x.fillStyle=i===n-1?'#fff':ACC;x.beginPath();x.arc(X(i),Y(v),i===n-1?6:3.5,0,7);x.fill()});
+  x.fillStyle='#8a96ad';x.font='14px Bahnschrift,Segoe UI';x.fillText(fmt(mx),4,Y(mx)-8);x.fillText(fmt(mn),4,Y(mn)+18);
   const first=vals.slice(0,Math.ceil(n/2)),last=vals.slice(Math.floor(n/2));
   const a=first.reduce((p,q)=>p+q,0)/first.length,b=last.reduce((p,q)=>p+q,0)/last.length;
   $('#rC2p').textContent=`Letzte ${n} Durchgänge. Ø erste Hälfte ${fmt(Math.round(a))}, zweite Hälfte ${fmt(Math.round(b))}.`;
 }
 
 /* ---------- Menü ---------- */
+function fillMaps(){
+  const ms=$('#mapSel');ms.innerHTML=Object.keys(MAPDATA).map(k=>`<option>${k}</option>`).join('');
+  if(!MAPDATA[S.mapName])S.mapName='Ascent';ms.value=S.mapName;
+  const ss=$('#scSel');ss.innerHTML=MAPDATA[S.mapName].map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+  if(!MAPDATA[S.mapName][S.mapScen])S.mapScen=0;ss.value=S.mapScen;
+  const c=MAPDATA[S.mapName][S.mapScen];
+  $('#mapInfo').textContent=`Standort: ${c.h}. ${c.p.length} Köpfe an den Winkeln der Callouts (${Math.round(Math.min(...c.p.map(q=>q[3])))} bis ${Math.round(Math.max(...c.p.map(q=>q[3])))} m), je 2,2 s sichtbar. Winkel und Entfernungen aus Callout-Koordinaten berechnet, ohne Wände.`;
+}
+$('#mapSel').addEventListener('change',()=>{S.mapName=$('#mapSel').value;S.mapScen=0;save();fillMaps();buildModes()});
+$('#scSel').addEventListener('change',()=>{S.mapScen=+$('#scSel').value;save();fillMaps();buildModes()});
 function buildModes(){
-  $('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawCompare();drawProgress();
+  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawCompare();drawProgress();
   const box=$('#modes');box.innerHTML='';
-  for(const k in MODES){const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score);
+  let idx=0;
+  for(const k in MODES){const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score);idx++;
     const d=document.createElement('div');d.className='card';
-    d.innerHTML=`<div class="ic"></div><div><h3>${m.name}${DB.rank.m[k]?` <span style="font-size:13px;font-weight:600;color:${RCOL[rBand(DB.rank.m[k].R)]}">· ${rName(DB.rank.m[k].R)}${DB.rank.m[k].n<3?'?':''}</span>`:''}</h3><p>${m.desc}</p></div><div class="best">Rekord (${S.duration} s)<b>${sc.length?fmt(Math.max(...sc)):'–'}</b>${sc.length} Durchgänge</div>`;
+    d.innerHTML=`<div class="ic">${String(idx).padStart(2,'0')}</div><div><h3>${m.name}${DB.rank.m[k]?` <span style="font-size:13px;font-weight:600;color:${RCOL[rBand(DB.rank.m[k].R)]}">· ${rName(DB.rank.m[k].R)}${DB.rank.m[k].n<3?'?':''}</span>`:''}</h3><p>${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</p></div><div class="best">Rekord (${S.duration} s)<b>${sc.length?fmt(Math.max(...sc)):'–'}</b>${sc.length} Durchgänge</div>`;
     d.addEventListener('click',()=>start(k));box.appendChild(d)}
 }
 function buildSwatches(){
@@ -939,7 +999,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 // Installation direkt an, öffnet ein Klick den Dialog, sonst erklärt der Knopf den Weg über das Browser-Menü.
 let installEv=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone||location.protocol==='file:';
-if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-Version: ZIP (ca. 160 MB) herunterladen, entpacken und Aim Trainer.exe starten. Windows warnt eventuell, weil die App nicht signiert ist: „Weitere Informationen“ und „Trotzdem ausführen“.'}
+if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-Version: ZIP (ca. 160 MB) entpacken, Aim Trainer.exe starten. Bei einer Windows-Warnung: Weitere Informationen, Trotzdem ausführen.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#btnInstall').classList.remove('hidden')});
 $('#btnInstall').addEventListener('click',async()=>{
   if(installEv){installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;return}
@@ -960,7 +1020,7 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
 }
 migrateRanks();
 buildModes();uploadRuns();buildSwatches();refreshUI();requestAnimationFrame(frame);
-window.__aim={ONLINE,uploadRuns,drawBoard,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+window.__aim={badge,ONLINE,uploadRuns,drawBoard,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
 </body>
