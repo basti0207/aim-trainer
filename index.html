@@ -520,7 +520,7 @@ $('#btnShare').addEventListener('click',()=>{
 
 
 /* ---------- Online-Rangliste (Supabase) ---------- */
-const ONLINE_MODES=['adapt','grid','six','flick','micro','track'];   // 'map' kommt dazu, sobald die Datenbank es erlaubt (siehe online-einrichten.sql)
+const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map'];   // muss zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
