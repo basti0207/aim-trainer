@@ -107,6 +107,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
           <h2 style="margin-top:18px">Mit Freunden vergleichen</h2>
         <div class="panel">
           <div class="row"><label style="width:90px">Dein Name</label><input type="text" data-key="name" placeholder="Name" maxlength="20" style="width:170px"></div>
+          <div class="row" id="shareRow" style="display:none"><label style="width:auto"><input type="checkbox" data-key="share"> Meine Durchgänge online teilen (mit diesem Namen)</label></div>
           <div class="row"><button class="btn sec" id="btnCode" style="margin:0">Meinen Code kopieren</button><span id="codeMsg" style="color:var(--dim);font-size:13px"></span></div>
           <div class="row"><input type="text" id="friendCode" placeholder="Code eines Freundes einfügen" style="flex:1"><button class="btn sec" id="btnAddF" style="margin:0">Hinzufügen</button></div>
           <div id="cmpTable"></div>
@@ -114,6 +115,8 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
         <h2 style="margin-top:18px">Rangliste</h2>
         <div class="panel">
           <div class="row"><label style="width:70px">Übung</label><select id="lbMode"></select></div>
+          <div class="row" id="lbSrcRow" style="display:none"><label style="width:70px">Quelle</label><select id="lbSrc"><option value="online">Online (alle Spieler)</option><option value="friends">Nur Freunde per Code</option></select></div>
+          <div id="lbHint" style="color:var(--dim);font-size:13px;margin:4px 0 6px"></div>
           <div id="lbTable"></div>
         </div>
         <h2 style="margin-top:18px">Fortschritt</h2>
@@ -207,7 +210,9 @@ function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=inne
 addEventListener('resize',resize);resize();
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF={game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#38e1ff',trackAuto:false,volume:50,
+// Online-Rangliste (Supabase). Beide Werte sind öffentlich gedacht (Schlüssel „anon“); Schreib- und Leserechte regelt die Datenbank.
+const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable_yMldLA6c86OzenOnzu5j_w_V2KlI1J9'};
+const DEF={share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#38e1ff',trackAuto:false,volume:50,
   chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -338,7 +343,7 @@ function endRun(){
   const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
   const best=prev.length?Math.max(...prev):null;
   st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);save();
-  lastRes=res;showResult(res,best,rinfo);
+  lastRes=res;showResult(res,best,rinfo);uploadRuns();
 }
 
 /* ---------- Ränge (Skala nach den Valorant-Rängen, eigene Schätzung) ---------- */
@@ -468,13 +473,36 @@ $('#btnShare').addEventListener('click',()=>{
   copyText(txt,ok=>{$('#btnShare').textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>$('#btnShare').textContent='Ergebnis kopieren',1800)});
 });
 
+
+/* ---------- Online-Rangliste (Supabase) ---------- */
+const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
+if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
+const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
+async function uploadRuns(){   // alles, was noch nicht online ist; läuft nach jedem Durchgang und beim Start
+  if(!onlineOn()||!S.share||!(S.name||'').trim())return;
+  const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3).slice(-200);
+  if(!todo.length)return;
+  const rows=todo.map(r=>({uid:DB.uid,player:S.name.trim().slice(0,20),mode:r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
+  try{
+    const res=await fetch(ONLINE.url+'/rest/v1/runs?on_conflict=uid,ts',{method:'POST',headers:Object.assign(sbHead(),{Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(rows)});
+    if(res.ok){todo.forEach(r=>r.up=true);save()}
+  }catch(e){}
+}
+async function onlineBoard(mode){
+  const q=o=>fetch(`${ONLINE.url}/rest/v1/runs?mode=eq.${mode}&select=player,uid,spm,acc,ts&order=spm.${o}&limit=${o==='desc'?10:5}`,{headers:sbHead()}).then(r=>r.ok?r.json():[]);
+  const [top,bad]=await Promise.all([q('desc'),q('asc')]);return{top,bad};
+}
 /* ---------- Rangliste aus allen Durchgängen (deine und die deiner Freunde) ---------- */
 function fillSelect(sel,withAll){
   const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
   if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
 }
-function drawBoard(){
-  const mode=$('#lbMode').value||'grid',me=(S.name||'Ich').slice(0,20),all=[];
+async function drawBoard(){
+  const mode=$('#lbMode').value||'grid';
+  $('#lbSrcRow').style.display=onlineOn()?'':'none';$('#shareRow').style.display=onlineOn()?'':'none';
+  if(onlineOn()&&$('#lbSrc').value==='online')return drawOnlineBoard(mode);
+  $('#lbHint').textContent='';
+  const me=(S.name||'Ich').slice(0,20),all=[];
   for(const r of DB.runs)if(r.mode===mode&&validRun(r))all.push({n:me,me:true,p:r.score/r.dur*60,acc:r.acc,ts:r.ts});
   for(const f of Object.values(DB.friends))for(const r of f.runs||[])if(r[0]===mode)all.push({n:f.n,me:false,p:r[2]/r[1]*60,acc:r[3],ts:r[4]});
   const box=$('#lbTable');
@@ -486,7 +514,19 @@ function drawBoard(){
   if(bad.length)h+='<tr><th colspan="5" style="padding-top:10px">Schwächste Versuche</th></tr>'+bad.map((x,i)=>row(x,all.length-bad.length+i+1)).join('');
   box.innerHTML=h+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">${all.length} Durchgänge von ${new Set(all.map(x=>x.n)).size} Spielern, sortiert nach Punkten pro Minute.</div>`;
 }
-$('#lbMode').addEventListener('change',drawBoard);
+async function drawOnlineBoard(mode){
+  const box=$('#lbTable'),mine=DB.uid;
+  $('#lbHint').textContent=(S.name||'').trim()?(S.share?'':'Teilen ist aus: Deine Durchgänge erscheinen hier nicht.'):'Trag oben deinen Namen ein, damit deine Durchgänge hier auftauchen.';
+  box.innerHTML='<div style="color:var(--dim);font-size:13px">Lade …</div>';
+  let d;try{d=await onlineBoard(mode)}catch(e){d=null}
+  if(!d){box.innerHTML='<div style="color:var(--dim);font-size:13px">Online-Rangliste gerade nicht erreichbar.</div>';return}
+  if(!d.top.length){box.innerHTML='<div style="color:var(--dim);font-size:13px">Noch keine Durchgänge in dieser Übung.</div>';return}
+  const row=(x,i)=>`<tr${x.uid===mine?' style="color:var(--acc)"':''}><td>${i}</td><td>${esc(x.player)}</td><td>${fmt(x.spm)}</td><td>${f1(x.acc,0)} %</td><td>${new Date(x.ts).toLocaleDateString('de-DE')}</td></tr>`;
+  let h='<table class="cmp"><tr><th>#</th><th>Spieler</th><th>P/min</th><th>Genau.</th><th>Datum</th></tr>'+d.top.map((x,i)=>row(x,i+1)).join('');
+  if(d.bad.length&&d.bad[0].spm<d.top[d.top.length-1].spm)h+='<tr><th colspan="5" style="padding-top:10px">Schwächste Versuche</th></tr>'+d.bad.reverse().map(x=>row(x,'–')).join('');
+  box.innerHTML=h+'</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Alle Spieler, sortiert nach Punkten pro Minute.</div>';
+}
+$('#lbMode').addEventListener('change',drawBoard);$('#lbSrc').addEventListener('change',drawBoard);
 
 /* ---------- Fortschritt über die Zeit ---------- */
 const METRICS={
@@ -919,8 +959,8 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
   DB.rank={v:5,all:{R:0,n:0},m:{}};for(const r of DB.runs){if(r.mode==='adapt'&&!r.hd)continue;updateRanks(r)}save();   // alte Valorant-Training-Durchgänge ohne Kopf-Größe lassen sich nicht einordnen
 }
 migrateRanks();
-buildModes();buildSwatches();refreshUI();requestAnimationFrame(frame);
-window.__aim={S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+buildModes();uploadRuns();buildSwatches();refreshUI();requestAnimationFrame(frame);
+window.__aim={ONLINE,uploadRuns,drawBoard,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
 </body>
