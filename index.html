@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aim Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0b0e14;--panel:#141923;--panel2:#1b2230;--line:#262f42;--txt:#e6ebf5;--dim:#8a96ad;--acc:#38e1ff;--good:#5dff9e;--bad:#ff5d6e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+canvas#c{position:fixed;inset:0;display:block;cursor:none}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(8,11,17,.82);backdrop-filter:blur(3px)}
+.screen.hidden{display:none}
+.wrap{width:min(1100px,96vw);padding:28px 0 40px}
+h1{margin:0;font-size:44px;letter-spacing:6px;font-weight:800}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);margin:2px 0 22px}
+h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:600}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.12s;display:flex;gap:14px;align-items:center}
+.card:hover{border-color:var(--acc);background:var(--panel2);transform:translateX(3px)}
+.card .ic{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,var(--acc) 40%,#0a5a6b);box-shadow:0 0 18px #38e1ff55}
+.card h3{margin:0;font-size:18px}
+.card p{margin:3px 0 0;color:var(--dim);font-size:13px;line-height:1.35}
+.card .best{margin-left:auto;text-align:right;font-size:12px;color:var(--dim);white-space:nowrap}
+.card .best b{display:block;font-size:20px;color:var(--txt)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.row label{width:128px;color:var(--dim);flex:none}
+.row input[type=text]{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;min-width:0}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.cmp th,.cmp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.cmp th{color:var(--dim);font-weight:600}
+.cmp .win{color:var(--good);font-weight:700}
+.cmp .x{cursor:pointer;color:var(--dim);margin-left:6px}
+.row input[type=number],.row select{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;width:100px}
+.row select{width:auto;min-width:130px}
+.row input[type=range]{flex:1;accent-color:var(--acc)}
+.row input[type=color]{width:36px;height:28px;border:1px solid var(--line);background:none;padding:0;border-radius:6px}
+.row output{width:46px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+.note{color:var(--acc);font-size:13px;margin:6px 0 0}
+.swatches{display:flex;gap:8px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff;box-shadow:0 0 10px currentColor}
+.cross{display:flex;gap:14px;align-items:center}
+#chprev{width:90px;height:90px;border-radius:8px;background:#0b0e14;border:1px solid var(--line);flex:none}
+.hint{color:var(--dim);font-size:13px;margin-top:16px;line-height:1.6}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+.center{align-items:center}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 40px;text-align:center;max-width:90vw}
+.btn{background:var(--acc);color:#04181d;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer;margin:6px}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.12)}
+#result .wrap{width:min(900px,96vw)}
+.big{font-size:72px;font-weight:800;line-height:1;margin:6px 0}
+.rec{display:inline-block;background:var(--good);color:#032812;font-weight:800;padding:3px 12px;border-radius:99px;font-size:13px;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
+.stat span{display:block;color:var(--dim);font-size:12px}
+.stat b{font-size:22px}
+.analysis{text-align:left;margin:0 0 14px}
+.analysis h2{margin-bottom:8px}
+.fi{display:flex;gap:10px;margin:9px 0;font-size:14px;line-height:1.45}
+.fi i{flex:none;font-style:normal;font-weight:800;font-size:11px;letter-spacing:1px;border-radius:5px;padding:3px 7px;height:fit-content;margin-top:2px}
+.fi.warn i{background:#ffb347;color:#2a1700}.fi.ok i{background:var(--good);color:#032812}.fi.tip i{background:var(--acc);color:#04181d}
+.fi small{display:block;color:var(--dim);margin-top:2px}
+.weak{display:flex;gap:16px;align-items:center}
+#weakc{width:170px;height:170px;flex:none}
+#weakt{font-size:13px;line-height:1.5;color:var(--dim)}
+#weakt b{color:var(--txt)}
+.panel canvas.wide{width:100%;height:auto;display:block}
+.rankbox{display:flex;gap:16px;align-items:center;justify-content:center;margin:12px 0;text-align:left}
+.rankbox b{font-size:22px;display:block}
+.rankbox small{color:var(--dim);display:block;margin-top:2px;font-size:12px}
+.rr{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:240px;margin:6px 0 2px}
+.rr i{display:block;height:100%;background:var(--acc)}
+.up{color:var(--good);font-weight:800}.down{color:var(--bad);font-weight:800}
+.rankpanel{display:flex;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.rankpanel b{font-size:20px;display:block}.rankpanel small{color:var(--dim);font-size:12px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+.charts .panel canvas{width:100%;height:auto;display:block}
+.charts .panel p{margin:8px 0 0;color:var(--dim);font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu" class="screen">
+  <div class="wrap">
+    <h1>AIM<span>TRAINER</span></h1>
+    <p class="sub">Nur für dich · läuft komplett lokal im Browser · Esc = Pause, R = Neustart</p>
+    <div class="cols">
+      <section>
+        <div id="rankPanel"></div>
+        <h2>Übungen</h2>
+        <div id="modes"></div>
+          <h2 style="margin-top:18px">Mit Freunden vergleichen</h2>
+        <div class="panel">
+          <div class="row"><label style="width:90px">Dein Name</label><input type="text" data-key="name" placeholder="Name" maxlength="20" style="width:170px"></div>
+          <div class="row"><button class="btn sec" id="btnCode" style="margin:0">Meinen Code kopieren</button><span id="codeMsg" style="color:var(--dim);font-size:13px"></span></div>
+          <div class="row"><input type="text" id="friendCode" placeholder="Code eines Freundes einfügen" style="flex:1"><button class="btn sec" id="btnAddF" style="margin:0">Hinzufügen</button></div>
+          <div id="cmpTable"></div>
+        </div>
+      </section>
+      <section>
+        <h2>Maus</h2>
+        <div class="panel">
+          <div class="row"><label>Spiel</label>
+            <select data-key="game">
+              <option value="valorant">Valorant</option>
+              <option value="cs2">CS2 / CS:GO</option>
+              <option value="apex">Apex Legends</option>
+              <option value="ow2">Overwatch 2</option>
+              <option value="cm">Direkt in cm/360°</option>
+            </select></div>
+          <div class="row"><label id="senslabel">Sensitivity</label><input type="number" data-key="sens" step="0.01" min="0.01" max="500"></div>
+          <div class="row"><label>Maus-DPI</label><input type="number" data-key="dpi" step="50" min="100" max="32000"></div>
+          <div class="note" id="cm360"></div>
+          <div class="row"><label>Sichtfeld (FOV)</label><input type="range" data-key="fov" min="70" max="130" step="1"><output data-out="fov"></output></div>
+        </div>
+        <h2>Übung</h2>
+        <div class="panel">
+          <div class="row"><label>Dauer</label>
+            <select data-key="duration" data-num="1"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></div>
+          <div class="row"><label>Kopf-Größe (Training)</label>
+            <select data-key="headDist" data-num="1"><option value="8">Kopf auf 8 m (leichter)</option><option value="12">Kopf auf 12 m</option><option value="20">Kopf auf 20 m (schwer)</option></select></div>
+          <div class="row"><label>Zielfarbe</label><div class="swatches" id="swatches"></div></div>
+          <div class="row"><label>Tracking</label><label style="width:auto"><input type="checkbox" data-key="trackAuto"> Automatisch feuern (ohne Maustaste halten)</label></div>
+          <div class="row"><label>Lautstärke</label><input type="range" data-key="volume" min="0" max="100" step="5"><output data-out="volume"></output></div>
+        </div>
+        <h2>Fadenkreuz</h2>
+        <div class="panel cross">
+          <canvas id="chprev" width="180" height="180"></canvas>
+          <div style="flex:1">
+            <div class="row"><label style="width:70px">Farbe</label><input type="color" data-key="chColor"></div>
+            <div class="row"><label style="width:70px">Länge</label><input type="range" data-key="chSize" min="2" max="30"><output data-out="chSize"></output></div>
+            <div class="row"><label style="width:70px">Dicke</label><input type="range" data-key="chThick" min="1" max="6"><output data-out="chThick"></output></div>
+            <div class="row"><label style="width:70px">Lücke</label><input type="range" data-key="chGap" min="0" max="16"><output data-out="chGap"></output></div>
+            <div class="row"><label style="width:70px">Optionen</label>
+              <label style="width:auto"><input type="checkbox" data-key="chDot"> Punkt</label>
+              <label style="width:auto"><input type="checkbox" data-key="chOutline"> Rand</label></div>
+          </div>
+        </div>
+        <button class="btn sec" id="btnFull">Vollbild</button>
+        <button class="btn sec" id="btnReset">Verlauf löschen</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen center hidden">
+  <div class="box">
+    <h1 style="font-size:34px">PAUSE</h1>
+    <p class="sub" id="pauseMsg">Klicke irgendwo, um weiterzumachen.</p>
+    <button class="btn sec" id="btnAbort">Abbrechen, zurück ins Menü</button>
+  </div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div class="wrap" style="text-align:center">
+    <h2 id="rMode"></h2>
+    <div class="big" id="rScore">0</div>
+    <div id="rRec" style="min-height:26px"></div>
+    <div id="rRank"></div>
+    <div class="stats" id="rStats"></div>
+    <div class="charts">
+      <div class="panel"><h2 id="rC1t"></h2><canvas id="rC1" width="440" height="320"></canvas><p id="rC1p"></p></div>
+      <div class="panel"><h2>Letzte Durchgänge (Punkte)</h2><canvas id="rC2" width="440" height="320"></canvas><p id="rC2p"></p></div>
+    </div>
+        <button class="btn" id="btnAgain">Nochmal (Enter)</button>
+    <button class="btn sec" id="btnShare">Ergebnis kopieren</button>
+    <button class="btn sec" id="btnMenu">Menü</button>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const cv=$('#c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+
+/* ---------- Einstellungen & Speicher ---------- */
+const DEF={game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#38e1ff',trackAuto:false,volume:50,
+  chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
+const KEY='aimtrainer.v1';
+let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+DB.settings=Object.assign({},DEF,DB.settings||{});DB.runs=DB.runs||[];DB.weak=DB.weak||{all:{n:0,e:1},c:{}};DB.weak.h=DB.weak.h||{};DB.wm=DB.wm||{};DB.rank=DB.rank||{v:4,all:{R:0,n:0},m:{}};DB.friends=DB.friends||{};
+const S=DB.settings;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const YAW={valorant:0.07,cs2:0.022,apex:0.022,ow2:0.0066};
+function degPerCount(){const s=Math.max(0.01,+S.sens||0.01),d=Math.max(100,+S.dpi||800);return S.game==='cm'?360/(s/2.54*d):YAW[S.game]*s}
+function cm360(){return 360/degPerCount()/Math.max(100,+S.dpi||800)*2.54}
+const COLORS=['#38e1ff','#5dff9e','#ff5d6e','#ffd23f','#ff6bf0','#ffffff'];
+
+/* ---------- Übungen ---------- */
+const PLANE=10;
+const MODES={
+  adapt:{name:'Valorant Training',desc:'Kleine Kopf-Ziele wie im Spiel, vor allem horizontale Bewegungen.',r:0.1},
+  grid:{name:'Gridshot',desc:'3 Ziele gleichzeitig auf einem 3×3-Feld. Treffer, neues Ziel. Tempo und Klick-Rhythmus.',r:0.55},
+  six:{name:'Sixshot',desc:'6 kleine Ziele, jedes Mal sofort nachgefüllt. Zielwechsel und Präzision.',r:0.38},
+  flick:{name:'Flicks',desc:'Ein Ziel, weit weg vom Fadenkreuz. Große Sprünge, Stopp, Klick.',r:0.5},
+  micro:{name:'Microflicks',desc:'Winzige Ziele dicht beieinander. Feine Korrekturen, ruhige Hand.',r:0.15},
+  track:{name:'Tracking',desc:'Ein Ziel schwebt unberechenbar. Dranbleiben, Maustaste halten.',r:0.7}
+};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const GX=[-3.8,0,3.8],GY=[-2.4,0,2.4];
+
+/* ---------- Zustand ---------- */
+const cam={yaw:0,pitch:0};
+let state='menu',prevState='run',modeKey='grid';
+let targets=[],fx=[],st,runT=0,timeLeft=0,cd=3,lastCdInt=4,holding=false,onTarget=false,hitFlash=-9,missFlash=-9,lastRes=null;
+const dbg={force:false};
+const isLocked=()=>dbg.force||document.pointerLockElement===cv;
+// Punkte: 100 pro Treffer mal Trefferquote. Tempo und Genauigkeit zählen gleich viel: 10 % mehr Treffer in der Zeit
+// bringen genauso viele Punkte wie 10 % mehr Genauigkeit. Die Genauigkeit wird am Anfang leicht zum Mittel gezogen,
+// damit der erste Fehlschuss nicht alles kippt. Tracking zählt nur die Zeit auf dem Ziel.
+function scoreNow(){return modeKey==='track'?st.score:st.score*(st.hits+2)/(st.shots+2)}
+function resetRun(){st={score:0,hits:0,miss:0,shots:0,lastKill:0,onT:0,holdT:0,offs:[],bins:[],lastSlot:-1,aim:{yaw:0,pitch:0},tr:{n:0,sA:0,sAbs:0,sP:0,sP2:0},loc:{},sum:{},path:[],tPrev:0,notes:[],locAll:{n:0,e:1},boost:new Array(16).fill(0),focus:''};targets=[];fx=[];runT=0}
+
+/* ---------- Ton ---------- */
+let AC;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function beep(f,d,type,vol,to){const ac=audio();if(!ac||S.volume<=0)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  const v=vol*S.volume/100;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.03)}
+const sHit=()=>beep(1700,0.07,'sine',0.35,1000),sMiss=()=>beep(170,0.09,'triangle',0.22,110),sTick=n=>beep(n?660:990,0.12,'sine',0.3);
+
+/* ---------- Mathe: Kamera ---------- */
+function basis(yaw,pitch){const sY=Math.sin(yaw),cY=Math.cos(yaw),sP=Math.sin(pitch),cP=Math.cos(pitch);
+  return{r:[cY,0,-sY],u:[-sP*sY,cP,-sP*cY],f:[sY*cP,sP,cY*cP]}}
+const toCam=(b,x,y,z)=>[x*b.r[0]+z*b.r[2],x*b.u[0]+y*b.u[1]+z*b.u[2],x*b.f[0]+y*b.f[1]+z*b.f[2]];
+function rayHit(t,f){const c=t.x*f[0]+t.y*f[1]+t.z*f[2];if(c<=0)return null;
+  const d2=t.x*t.x+t.y*t.y+t.z*t.z-c*c;return d2<=t.r*t.r?c:null}
+
+/* ---------- Ziele ---------- */
+function newT(x,y,r){return{x,y,z:PLANE,r,born:runT,vx:0,vy:0,change:0,tvx:0,tvy:0}}
+function fillTargets(){
+  const m=MODES[modeKey];
+  if(modeKey==='grid'){
+    while(targets.length<3){
+      const used=new Set(targets.map(t=>t.slot));const free=[];
+      for(let i=0;i<9;i++)if(!used.has(i)&&i!==st.lastSlot)free.push(i);
+      const pick=biasedPick(free.map(i=>({x:GX[i%3],y:GY[Math.floor(i/3)],slot:i}))),t=newT(pick.x,pick.y,m.r);t.slot=pick.slot;t.focus=pick.focus;t.fname=pick.fname;targets.push(t);
+    }
+  }else if(modeKey==='six'){
+    let guard=0;
+    while(targets.length<6&&guard++<500){
+      const cands=[];
+      for(let i=0;i<14;i++){const x=rnd(-5,5),y=rnd(-2.8,2.8);if(targets.every(t=>Math.hypot(t.x-x,t.y-y)>1.6))cands.push({x,y})}
+      const pk=biasedPick(cands);if(pk){const t=newT(pk.x,pk.y,m.r);t.focus=pk.focus;t.fname=pk.fname;targets.push(t)}
+    }
+  }else if(modeKey==='flick'||modeKey==='micro'){
+    const bx=modeKey==='flick'?6:3.2,by=modeKey==='flick'?3.2:2;
+    if(modeKey==='micro'){ // Microflicks: nächstes Ziel nur 0,8 bis 1,8 Einheiten (ca. 5 bis 10°) vom letzten entfernt
+      const o=st.lastPos||{x:0,y:0},cands=[];
+      for(let i=0;i<40&&cands.length<10;i++){const a=Math.random()*Math.PI*2,d=rnd(0.8,1.8),px=o.x+Math.cos(a)*d,py=o.y+Math.sin(a)*d;
+        if(Math.abs(px)<=bx&&Math.abs(py)<=by)cands.push({x:px,y:py})}
+      if(!cands.length)cands.push({x:Math.max(-bx,Math.min(bx,o.x*0.5)),y:Math.max(-by,Math.min(by,o.y*0.5))});
+      const pk=biasedPick(cands);st.lastPos=pk;{const t=newT(pk.x,pk.y,m.r);t.focus=pk.focus;t.fname=pk.fname;targets.push(t)}return;
+    }
+    const b=basis(cam.yaw,cam.pitch),cands=[];let best=null,bestAng=-1;
+    for(let i=0;i<60&&cands.length<12;i++){
+      const x=rnd(-bx,bx),y=rnd(-by,by),l=Math.hypot(x,y,PLANE),
+        ang=Math.acos(Math.max(-1,Math.min(1,(x*b.f[0]+y*b.f[1]+PLANE*b.f[2])/l)))*180/Math.PI;
+      if(ang>bestAng){bestAng=ang;best={x,y}}
+      if(ang>=18)cands.push({x,y});
+    }
+    if(!cands.length)cands.push(best);
+    const pk=biasedPick(cands);{const t=newT(pk.x,pk.y,m.r);t.focus=pk.focus;t.fname=pk.fname;targets.push(t)}
+  }else if(modeKey==='adapt'){
+    spawnAdapt();
+  }else if(modeKey==='track'){
+    const t=newT(0,0,m.r);t.change=0;targets.push(t);
+  }
+}
+
+/* ---------- Ablauf ---------- */
+function start(key){
+  modeKey=key;audio();resetRun();cam.yaw=0;cam.pitch=0;
+  cd=3;lastCdInt=4;timeLeft=S.duration;holding=false;
+  state='countdown';
+  ['#menu','#result','#pause'].forEach(s=>$(s).classList.add('hidden'));
+  lock();
+}
+function lockProblem(e){
+  if(dbg.force)return;
+  const name=(e&&e.name)||'';
+  if(state==='countdown'||state==='run'){prevState=state;state='paused';holding=false}
+  if(state!=='paused')return;
+  const framed=window.self!==window.top||name==='WrongDocumentError'||name==='NotSupportedError';
+  $('#pauseMsg').textContent='Maus konnte nicht eingefangen werden. '+(framed
+    ?'Dieses Fenster (z. B. eine Vorschau) erlaubt das nicht: Öffne index.html direkt in Chrome oder Edge (Doppelklick).'
+    :'Kurz warten (ca. 1 Sekunde) und nochmal klicken.');
+  $('#pause').classList.remove('hidden');
+}
+function lock(){
+  const plain=()=>{try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(lockProblem)}catch(e){lockProblem(e)}};
+  try{const p=cv.requestPointerLock({unadjustedMovement:true});
+    if(p&&p.catch)p.catch(()=>plain())}   // Rohdaten nicht möglich: normal versuchen
+  catch(e){plain()}
+}
+function beginRun(){state='run';runT=0;st.lastKill=0;st.aim={yaw:cam.yaw,pitch:cam.pitch};st.tPrev=0;fillTargets()}
+function endRun(){
+  state='result';holding=false;if(document.pointerLockElement)document.exitPointerLock();
+  const m=MODES[modeKey],tr=modeKey==='track';
+  const total=S.duration;
+  const acc=tr?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
+  const res={mode:modeKey,dur:total,score:Math.round(scoreNow()),sv:3,hits:st.hits,miss:st.miss,shots:st.shots,
+    hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
+  const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
+  const best=prev.length?Math.max(...prev):null;
+  st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);save();
+  lastRes=res;showResult(res,best,rinfo);
+}
+
+/* ---------- Ränge (Skala nach den Valorant-Rängen, eigene Schätzung) ---------- */
+const RNAMES=['Eisen','Bronze','Silber','Gold','Platin','Diamant','Aufgestiegen','Unsterblich'];
+const RCOL=['#7b8089','#b07a45','#c7cfd8','#e9c24a','#3db7cc','#b681f2','#3fd18a','#ea4a5f','#ffe27a'];
+// Eichung: Referenzwert je Übung = typisches Ergebnis eines Platin-2-Spielers (Punkte pro Minute, aus echten Durchgängen).
+// Abstand der Stufen nach Voltaic-Benchmarks: unten größere Sprünge, oben kleinere (Faktor je Stufe, siehe G).
+const REF={adapt:6700,grid:12000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
+const G=i=>i<9?1.06:i<15?1.04:i<20?1.03:1.02;
+const LC=(()=>{const a=new Array(25).fill(0);for(let i=13;i<24;i++)a[i+1]=a[i]+Math.log(G(i));for(let i=13;i>0;i--)a[i-1]=a[i]-Math.log(G(i-1));return a})();
+function scoreToIdx(spm,ref){
+  const x=Math.log(Math.max(1,spm)/ref);
+  if(x<=LC[0])return 0;if(x>=LC[24])return 24.99;
+  let i=0;while(i<24&&LC[i+1]<=x)i++;
+  return Math.min(24.99,i+(x-LC[i])/(LC[i+1]-LC[i]));
+}
+const rIdx=R=>Math.min(24,Math.floor(R));
+const rBand=R=>rIdx(R)>=24?8:Math.floor(rIdx(R)/3);
+const rName=R=>rIdx(R)>=24?'Radiant':RNAMES[Math.floor(rIdx(R)/3)]+' '+(rIdx(R)%3+1);
+const rRR=R=>rIdx(R)>=24?Math.min(999,Math.floor((R-24)*100)):Math.floor((R-rIdx(R))*100);
+function badge(R,size){
+  const b=rBand(R),col=RCOL[b],tier=b===8?'★':rIdx(R)%3+1;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="flex:none"><path d="M32 4 56 16V36C56 48 44 57 32 61 20 57 8 48 8 36V16Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="3"/><path d="M32 14 46 21V35C46 42 39 48 32 51 25 48 18 42 18 35V21Z" fill="${col}"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="#0b0e14" font-family="Segoe UI,sans-serif">${tier}</text></svg>`;
+}
+function skillIdx(r){
+  if(r.mode==='track'?r.onT<6:r.hits<8)return null;            // zu wenig geschossen: keine Wertung
+  if(r.mode==='track'){const miss=Math.max(1,100-r.acc);return Math.max(0,Math.min(24.99,13+Math.log(16/miss)/Math.log(1.075)))}   // 84 % auf dem Ziel = Platin 2
+  let spm=r.score/r.dur*60;
+  if(r.mode==='adapt')spm*=Math.pow((r.hd||12)/12,0.7);          // kleinere Köpfe (weiter weg) sind schwerer
+  return scoreToIdx(spm,REF[r.mode]);
+}
+function rateUpdate(o,skill){
+  const before=o.R;
+  if(o.n<3)o.R=o.n===0?skill:(o.R*o.n+skill)/(o.n+1);        // Einstufung: Mittel der ersten 3 Durchgänge
+  else o.R+=Math.max(-0.25,Math.min(0.35,0.15*(skill-o.R)));    // danach: Aufstieg und Abstieg in kleinen Schritten
+  o.R=Math.max(0,Math.min(25,o.R));o.n++;return before;
+}
+function updateRanks(r){
+  const sk=skillIdx(r);if(sk===null)return null;
+  const rk=DB.rank,mo=rk.m[r.mode]||(rk.m[r.mode]={R:0,n:0});
+  const bm=rateUpdate(mo,sk),ba=rateUpdate(rk.all,sk);
+  return{mode:{before:bm,after:mo.R,n:mo.n},all:{before:ba,after:rk.all.R,n:rk.all.n}};
+}
+function rankBlock(o,label){   // o: {before,after,n}
+  const R=o.after,prov=o.n<3?`Einstufung ${o.n}/3 · vorläufiger Rang`:'';
+  let delta='';
+  if(o.n>3){const d=Math.round((o.after-o.before)*100),up=rIdx(o.after)>rIdx(o.before),dn=rIdx(o.after)<rIdx(o.before);
+    delta=up?`<span class="up">▲ Befördert</span> · `:dn?`<span class="down">▼ Herabgestuft</span> · `:'';
+    delta+=`<span class="${d>=0?'up':'down'}">${d>=0?'+':''}${d} RR</span>`}
+  return`<div class="rankbox">${badge(R,72)}<div><small>${label}</small><b style="color:${RCOL[rBand(R)]}">${rName(R)}</b><div class="rr"><i style="width:${Math.min(100,rRR(R))}%"></i></div><small>${rRR(R)} RR${prov?' · '+prov:''}${delta?' · '+delta:''}</small></div></div>`;
+}
+function rankResultHTML(info){
+  if(!info)return'<small style="color:var(--dim)">Zu wenige Treffer für eine Rang-Wertung.</small>';
+  return rankBlock(info.mode,'Rang in dieser Übung')+`<small style="color:var(--dim)">Gesamtrang: <b style="color:${RCOL[rBand(info.all.after)]}">${rName(info.all.after)}</b> (${rRR(info.all.after)} RR)</small>`;
+}
+function rankPanelHTML(){
+  const a=DB.rank.all;if(!a.n)return`<div class="rankpanel"><div style="width:56px;height:56px;border-radius:50%;border:2px dashed var(--line);flex:none"></div><div><b>Noch ohne Rang</b><small>Spiele 3 Durchgänge zur Einstufung. Die Skala ist an die Valorant-Ränge angelehnt (eigene Schätzung, nicht offiziell).</small></div></div>`;
+  return`<div class="rankpanel">${badge(a.R,56)}<div><small>Dein Rang</small><b style="color:${RCOL[rBand(a.R)]}">${rName(a.R)}</b><div class="rr"><i style="width:${Math.min(100,rRR(a.R))}%"></i></div><small>${rRR(a.R)} RR${a.n<3?` · Einstufung ${a.n}/3`:''} · Skala angelehnt an die Valorant-Ränge</small></div></div>`;
+}
+
+/* ---------- Vergleichen mit Freunden (ohne Server: per Code zum Kopieren) ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bestSpm(mode){const a=DB.runs.filter(r=>r.mode===mode).map(r=>r.score/r.dur*60);return a.length?Math.round(Math.max(...a)):null}
+function myCard(){
+  const m={};
+  for(const k in MODES){const rk=DB.rank.m[k],b=bestSpm(k);if(rk||b)m[k]={R:rk?+rk.R.toFixed(2):null,n:rk?rk.n:0,b}}
+  return{v:1,n:(S.name||'Ich').slice(0,20),all:DB.rank.all.n?{R:+DB.rank.all.R.toFixed(2),n:DB.rank.all.n}:null,m};
+}
+const encodeCard=c=>'AT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(c))));
+function decodeCard(t){
+  try{
+    t=String(t).trim();if(!t.startsWith('AT1:'))return null;
+    const c=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+    if(c.v!==1||typeof c.n!=='string'||typeof c.m!=='object')return null;
+    c.n=c.n.slice(0,20);return c;
+  }catch(e){return null}
+}
+function copyText(t,done){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done(true)}catch(e){done(false)}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),fb);else fb();
+}
+function drawCompare(){
+  const fr=Object.values(DB.friends),box=$('#cmpTable');
+  if(!fr.length){box.innerHTML='<div style="color:var(--dim);font-size:13px;margin-top:8px">Noch keine Freunde. Schick deinen Code und füge hier den deines Freundes ein. Wer einen neuen Code einfügt, aktualisiert seine Werte.</div>';return}
+  const me=myCard(),rk=c=>c&&c.R!=null?`${rName(c.R)}${c.n<3?'?':''}`:'–';
+  let h=`<table class="cmp"><tr><th></th><th>${esc(me.n)} (du)</th>${fr.map(f=>`<th>${esc(f.n)}<span class="x" data-del="${esc(f.n.toLowerCase())}" title="Entfernen">×</span></th>`).join('')}</tr>`;
+  h+=`<tr><td>Gesamtrang</td><td>${rk(me.all)}</td>${fr.map(f=>`<td>${rk(f.all)}</td>`).join('')}</tr>`;
+  for(const k in MODES){
+    const mine=me.m[k],vals=[mine?mine.b:null].concat(fr.map(f=>f.m[k]?f.m[k].b:null)),mx=Math.max(...vals.map(v=>v||0));
+    if(!vals.some(v=>v))continue;
+    const cell=(c)=>{if(!c)return'<td>–</td>';const w=c.b&&c.b===mx&&vals.filter(v=>v===mx).length===1?' class="win"':'';return`<td${w}>${rk(c)}<br><span style="color:var(--dim)">${c.b?fmt(c.b)+' P/min':'–'}</span></td>`};
+    h+=`<tr><td>${MODES[k].name}</td>${cell(mine)}${fr.map(f=>cell(f.m[k])).join('')}</tr>`;
+  }
+  box.innerHTML=h+'</table>';
+  box.querySelectorAll('[data-del]').forEach(x=>x.addEventListener('click',()=>{delete DB.friends[x.dataset.del];save();drawCompare()}));
+}
+$('#btnCode').addEventListener('click',()=>copyText(encodeCard(myCard()),ok=>{$('#codeMsg').textContent=ok?'Code kopiert. Schick ihn deinem Freund.':'Kopieren ging nicht.'}));
+$('#btnAddF').addEventListener('click',()=>{
+  const c=decodeCard($('#friendCode').value);
+  if(!c){$('#friendCode').style.borderColor='var(--bad)';return}
+  $('#friendCode').style.borderColor='';$('#friendCode').value='';
+  DB.friends[c.n.toLowerCase()]=c;save();drawCompare();
+});
+$('#btnShare').addEventListener('click',()=>{
+  const r=lastRes;if(!r)return;
+  const rk=DB.rank.m[r.mode],txt=`${S.name||'Ich'} · ${MODES[r.mode].name} ${r.dur} s: ${fmt(r.score)} Punkte, ${f1(r.acc,0)} % Genauigkeit${rk?' ('+rName(rk.R)+')':''}`;
+  copyText(txt,ok=>{$('#btnShare').textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>$('#btnShare').textContent='Ergebnis kopieren',1800)});
+});
+function toMenu(){
+  state='menu';if(document.pointerLockElement)document.exitPointerLock();
+  ['#result','#pause'].forEach(s=>$(s).classList.add('hidden'));$('#menu').classList.remove('hidden');buildModes();
+}
+
+/* ---------- Eingaben ---------- */
+document.addEventListener('mousemove',e=>{
+  if((state!=='run'&&state!=='countdown')||!isLocked())return;
+  if(Math.abs(e.movementX)>1500||Math.abs(e.movementY)>1500)return;
+  const k=degPerCount()*Math.PI/180;
+  cam.yaw+=e.movementX*k;cam.pitch-=e.movementY*k;
+  cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch));
+  if(cam.yaw>Math.PI)cam.yaw-=2*Math.PI;else if(cam.yaw<-Math.PI)cam.yaw+=2*Math.PI;
+  if(state==='run'&&st){const p=st.path;p.push(cam.yaw,cam.pitch);if(p.length>8000)p.splice(2,p.length-4000)}   // reine Mausbewegung, auch ohne Klick
+});
+cv.addEventListener('mousedown',e=>{
+  if(e.button!==0)return;
+  if(state==='run'&&isLocked()){holding=true;if(modeKey!=='track')shoot()}
+});
+addEventListener('mouseup',e=>{if(e.button===0)holding=false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerlockchange',()=>{
+  if(isLocked()){if(state==='paused'){state=prevState;$('#pause').classList.add('hidden')}}
+  else if(state==='run'||state==='countdown'){prevState=state;state='paused';holding=false;
+    $('#pauseMsg').textContent='Klicke irgendwo, um weiterzumachen.';$('#pause').classList.remove('hidden')}
+});
+document.addEventListener('pointerlockerror',()=>{
+  // Chrome meldet hier auch den ersten Versuch mit Rohdaten; dann wartet noch der zweite Versuch.
+  setTimeout(()=>{if(!isLocked()&&(state==='countdown'))lockProblem()},400);
+});
+$('#pause').addEventListener('mousedown',e=>{if(e.target.closest('#btnAbort'))return;lock()});
+$('#btnAbort').addEventListener('click',toMenu);
+$('#btnAgain').addEventListener('click',()=>start(modeKey));
+$('#btnMenu').addEventListener('click',toMenu);
+addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  if((e.key==='r'||e.key==='R')&&(state==='run'||state==='countdown'||state==='paused')){start(modeKey)}
+  else if(e.key==='Enter'&&state==='result'){start(modeKey)}
+});
+$('#btnFull').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+$('#btnReset').addEventListener('click',()=>{if(confirm('Wirklich den ganzen Verlauf und alle Rekorde löschen?')){DB.runs=[];DB.weak={all:{n:0,e:1},c:{},h:{}};DB.wm={};DB.rank={v:4,all:{R:0,n:0},m:{}};save();buildModes()}});
+
+/* ---------- Schießen ---------- */
+/* ---------- Lerneffekt: Schwächen je Bewegungsart ---------- */
+const DIRN=['rechts','rechts-oben','oben','links-oben','links','links-unten','unten','rechts-unten'];
+const catId=(vx,vy,L)=>(((Math.round(Math.atan2(vy,vx)/(Math.PI/4))%8)+8)%8)*2+(L<8?0:1);
+const catName=id=>(id&1?'weite Flicks':'kurze Korrekturen')+' nach '+DIRN[id>>1];
+let learnCount=0;
+function learn(id,e,hit,tt){
+  const w=DB.weak,upd=(o,al)=>{if(o.n===0)o.e=e;else o.e+=(e-o.e)*al;o.n++};
+  upd(w.all,0.04);upd(w.c[id]||(w.c[id]={n:0,e:0}),0.12);
+  const sm=st.sum[id]||(st.sum[id]={n:0,sumE:0,sumT:0});sm.n++;sm.sumE+=e;sm.sumT+=tt||0;
+  upd(st.locAll,0.1);upd(st.loc[id]||(st.loc[id]={n:0,e:0}),0.4);          // nur dieser Durchgang, reagiert schnell
+  if(!hit)st.boost[id]+=1.2;else if(e>0.75)st.boost[id]+=0.3;               // sofortiger Schub nach Fehlern
+  st.boost[id]=Math.min(2.5,st.boost[id]);
+  if(++learnCount%8===0)save();
+}
+/* Lernkurve: Pro Durchgang wird je Bewegungsart ein Wert gespeichert (Fehler und Zeit relativ zu deinen anderen
+   Bewegungen im selben Durchgang, 1,0 = dein Schnitt, höher = schwächer, niedriger = stärker). Daraus entsteht ein
+   geglätteter Verlauf: Ein einzelner Durchgang verschiebt ihn nur ein Stück, nachhaltige Besserung senkt ihn stetig. */
+const HIST=20;
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function lvlSeries(h){const o=[];let l=null;for(const q of h){const a=0.05+0.3*Math.min(1,q.n/6);l=l===null?q.rel:l+(q.rel-l)*a;o.push(l)}return o}
+// Robuster Langzeitwert: Ausreißer-Durchgänge fallen heraus, neuere zählen etwas mehr, und erst nach etwa 8 Durchgängen
+// zählt der Wert voll. Eine schlechte Runde macht also nie sofort eine Schwäche (oder Stärke).
+function lvlOf(h){
+  if(!h||h.length<2)return null;
+  const q=h.map((e,i)=>({v:e.rel,w:Math.min(e.n,10)*Math.pow(0.9,h.length-1-i)}));
+  if(q.length>=5){q.sort((a,b)=>a.v-b.v);q.shift();q.pop()}
+  const mean=q.reduce((a,e)=>a+e.v*e.w,0)/q.reduce((a,e)=>a+e.w,0);
+  return 1+(mean-1)*Math.min(1,(h.length-1)/7);
+}
+function lvlTrend(h){if(!h||h.length<3)return 0;const sr=lvlSeries(h);return sr[sr.length-1]-sr[Math.max(0,sr.length-4)]}
+const modeH=(mode,id)=>(DB.wm[mode]&&DB.wm[mode].h[id])||null;
+function cellLvl(id,mode){   // Stand je Übung, gemischt mit deinem Gesamtstand
+  const g=lvlOf(DB.weak.h[id]),m=mode?lvlOf(modeH(mode,id)):null;
+  if(m!==null&&g!==null)return 0.6*m+0.4*g;return m!==null?m:g;
+}
+function rankCells(mode){
+  const out=[];for(let id=0;id<16;id++){const lv=cellLvl(id,mode);if(lv!==null)out.push({id,lv,tr:lvlTrend(DB.weak.h[id])})}
+  return out.sort((a,b)=>b.lv-a.lv);
+}
+const trendTxt=q=>q.tr<-0.04?'bessert sich ↘':q.tr>0.04?'wird schlechter ↗':'gleichbleibend →';
+function commitRunHistory(mode){
+  const changes=[],cells=Object.entries(st.sum).filter(([,v])=>v.n>=3);
+  if(cells.length<3)return changes;
+  const baseE=avg(cells.map(([,v])=>v.sumE/v.n));                          // Mittel der Bewegungsarten, nicht der Schüsse
+  const baseT=[0,1].map(c=>{const a=cells.filter(([k])=>(+k&1)===c).map(([,v])=>v.sumT/v.n);return a.length>=2?avg(a):null});
+  const mh=(DB.wm[mode]||(DB.wm[mode]={h:{}})).h;
+  for(const [k,v] of cells){
+    const id=+k,accRel=(v.sumE/v.n)/Math.max(0.05,baseE),bt=baseT[id&1],tRel=bt?(v.sumT/v.n)/Math.max(0.05,bt):1;
+    const rel=Math.max(0.5,Math.min(2,0.75*accRel+0.25*tRel)),entry={n:v.n,rel:+rel.toFixed(3),t:+(v.sumT/v.n).toFixed(2)};
+    const gh=DB.weak.h[id]||(DB.weak.h[id]=[]),before=lvlOf(gh);
+    gh.push(entry);if(gh.length>HIST)gh.shift();
+    const m2=mh[id]||(mh[id]=[]);m2.push(entry);if(m2.length>HIST)m2.shift();
+    changes.push({id,rel,before,after:lvlOf(gh)});
+  }
+  return changes;
+}
+const DIRBASE=[3,1.2,0.6,1.2,3,1.2,0.6,1.2];   // Valorant: überwiegend horizontale Bewegungen
+// Gewicht einer Bewegungsart: stetig aus der Lernkurve (schwächer = öfter), plus schnelle Reaktion im laufenden Durchgang
+function cellWeight(id){
+  const lv=cellLvl(id,modeKey);let k=lv===null?1.4:Math.max(0.35,Math.min(6,Math.exp(2.2*(lv-1))));
+  const l=st.loc[id];
+  if(l&&l.n>=2&&st.locAll.n>=5){const kl=Math.max(0.25,Math.min(6,1+6*(l.e/Math.max(0.05,st.locAll.e)-1)));k=Math.max(k,kl)}
+  return k*(1+st.boost[id]);
+}
+function spawnAdapt(){
+  const R=Math.PI/180,wt=[],kr=[];let tot=0;
+  for(let id=0;id<16;id++){
+    const k=cellWeight(id);kr.push(k);st.boost[id]*=0.88;
+    wt.push(k*DIRBASE[id>>1]);tot+=wt[id];
+  }
+  const mk=(x,y,id)=>{const t=newT(x,y,headR());if(id>=0&&kr[id]>=1.5){t.focus=true;t.fname=catName(id)}targets.push(t)};
+  for(let tries=0;tries<60;tries++){
+    let r=Math.random()*tot,id=0;for(;id<15;id++){if((r-=wt[id])<=0)break}
+    const ang=((id>>1)*45+rnd(-18,18))*R,L=(id&1)?rnd(14,38):rnd(2,6);
+    const ty=st.aim.yaw+Math.cos(ang)*L*R/Math.max(0.3,Math.cos(st.aim.pitch)),tp=st.aim.pitch+Math.sin(ang)*L*R;
+    if(Math.abs(ty)>0.8)continue;
+    const x=PLANE*Math.tan(ty),y=PLANE*Math.tan(tp)/Math.cos(ty);
+    if(Math.abs(x)<=8.6&&Math.abs(y)<=2.8){mk(x,y,id);return}
+  }
+  mk(rnd(-5,5),rnd(-1.5,1.5),-1);
+}
+// Schwächen auch in allen anderen Übungen: Kandidaten-Positionen, bevorzugt in schwachen Bewegungsarten
+function catOfPos(x,y){
+  const R=180/Math.PI,ty=Math.atan2(x,PLANE),tp=Math.atan2(y,Math.hypot(x,PLANE));
+  const vx=wrapA(ty-st.aim.yaw)*Math.cos((st.aim.pitch+tp)/2)*R,vy=(tp-st.aim.pitch)*R,L=Math.hypot(vx,vy);
+  return L<2.5?-1:catId(vx,vy,L);
+}
+function biasedPick(cands){
+  if(!cands.length)return null;
+  const ids=cands.map(c=>catOfPos(c.x,c.y)),ws=ids.map(id=>id<0?1:Math.max(0.4,Math.min(6,cellWeight(id))));
+  for(let i=0;i<16;i++)st.boost[i]*=0.9;
+  let idx;
+  if(Math.random()<0.25)idx=ws.indexOf(Math.max(...ws));                  // gelegentlich gezielt die größte Schwäche
+  else{let r=Math.random()*ws.reduce((a,b)=>a+b,0);idx=cands.length-1;for(let i=0;i<cands.length;i++){if((r-=ws[i])<=0){idx=i;break}}}
+  const c=cands[idx];c.focus=ids[idx]>=0&&ws[idx]>=1.5;c.fname=ids[idx]>=0?catName(ids[idx]):'';return c;
+}
+const headR=()=>PLANE*0.12/Math.max(4,S.headDist||12);
+const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+// Flickstrecke vom letzten Schuss zum Ziel; "along" > 0 heißt: Fadenkreuz liegt hinter dem Ziel (Overflick)
+function flickInfo(t){
+  const R=180/Math.PI,ty=Math.atan2(t.x,t.z),tp=Math.atan2(t.y,Math.hypot(t.x,t.z));
+  const vx=wrapA(ty-st.aim.yaw)*Math.cos((st.aim.pitch+tp)/2)*R,vy=(tp-st.aim.pitch)*R,L=Math.hypot(vx,vy);
+  if(L<2.5)return null;
+  const ox=wrapA(cam.yaw-ty)*Math.cos((cam.pitch+tp)/2)*R,oy=(cam.pitch-tp)*R;
+  // Weg der Maus seit dem letzten Schuss: wie weit ist das Fadenkreuz über das Ziel hinausgeschossen (auch wenn danach zurückgezogen wurde)?
+  const ux=vx/L,uy=vy/L,pth=st.path;let peak=0;
+  for(let i=0;i<pth.length;i+=2){const qx=wrapA(pth[i]-ty)*Math.cos((pth[i+1]+tp)/2)*R,qy=(pth[i+1]-tp)*R,sv=qx*ux+qy*uy;if(sv>peak)peak=sv}
+  return{L,cat:catId(vx,vy,L),along:(ox*vx+oy*vy)/L,across:(-ox*vy+oy*vx)/L,peak};
+}
+function shoot(){
+  const b=basis(cam.yaw,cam.pitch);let hit=null,bd=1e9;
+  for(const t of targets){const d=rayHit(t,b.f);if(d!==null&&d<bd){bd=d;hit=t}}
+  st.shots++;
+  // Abweichung zum nächsten Ziel merken (für die Treffer-Karte)
+  let near=null,nd=1e9;
+  for(const t of targets){const c=toCam(b,t.x,t.y,t.z);if(c[2]<=0)continue;
+    const ax=Math.atan2(c[0],c[2])*180/Math.PI,ay=Math.atan2(c[1],c[2])*180/Math.PI,d=Math.hypot(ax,ay);
+    if(d<nd){nd=d;near={t,x:-ax,y:-ay,rad:Math.atan(t.r/Math.hypot(t.x,t.y,t.z))*180/Math.PI*Math.hypot(t.x,t.y,t.z)/t.z}}}
+  if(near&&nd<10)st.offs.push({x:near.x,y:near.y,rad:near.rad,hit:!!hit,fl:flickInfo(near.t)});
+  if(near&&nd<10){const f=st.offs[st.offs.length-1].fl;if(f)learn(f.cat,Math.min(3,nd/near.rad)+0.5*Math.min(3,f.peak/near.rad),!!hit,Math.min(3,runT-st.tPrev))}   // Fehler = Klick-Abweichung + Mausüberschuss
+  st.aim={yaw:cam.yaw,pitch:cam.pitch};st.path=[cam.yaw,cam.pitch];st.tPrev=runT;
+  if(hit){
+    st.hits++;const dt=runT-st.lastKill;st.lastKill=runT;
+    st.score+=100;
+    hitFlash=performance.now();sHit();burst(hit);
+    targets.splice(targets.indexOf(hit),1);if(hit.slot!==undefined)st.lastSlot=hit.slot;
+    fillTargets();
+  }else{st.miss++;missFlash=performance.now();sMiss()}
+}
+function burst(t){
+  const col=S.targetColor;
+  for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,s=rnd(1.5,4.5);
+    fx.push({x:t.x,y:t.y,z:t.z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rnd(-2,2),age:0,life:rnd(0.35,0.6),col})}
+}
+
+/* ---------- Update ---------- */
+function update(dt){
+  if(state==='countdown'&&isLocked()){
+    cd-=dt;const n=Math.ceil(cd);if(n!==lastCdInt&&n>0){lastCdInt=n;sTick(0)}
+    if(cd<=0){sTick(1);beginRun()}
+  }else if(state==='run'&&isLocked()){
+    runT+=dt;timeLeft-=dt;
+    if(modeKey==='track')updateTrack(dt);
+    if(timeLeft<=0){timeLeft=0;endRun()}
+  }
+  for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.age+=dt;if(p.age>=p.life){fx.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=6*dt}
+}
+const TBX=5.4,TBY=3;
+function updateTrack(dt){
+  const t=targets[0];if(!t)return;
+  t.change-=dt;
+  if(t.change<=0){t.change=rnd(0.3,1.1);const a=Math.random()*Math.PI*2,sp=rnd(2.5,7);t.tvx=Math.cos(a)*sp;t.tvy=Math.sin(a)*sp*0.55}
+  const k=Math.min(1,dt*5);t.vx+=(t.tvx-t.vx)*k;t.vy+=(t.tvy-t.vy)*k;
+  t.x+=t.vx*dt;t.y+=t.vy*dt;
+  if(t.x<-TBX){t.x=-TBX;t.vx=Math.abs(t.vx);t.tvx=Math.abs(t.tvx)}
+  if(t.x>TBX){t.x=TBX;t.vx=-Math.abs(t.vx);t.tvx=-Math.abs(t.tvx)}
+  if(t.y<-TBY){t.y=-TBY;t.vy=Math.abs(t.vy);t.tvy=Math.abs(t.tvy)}
+  if(t.y>TBY){t.y=TBY;t.vy=-Math.abs(t.vy);t.tvy=-Math.abs(t.tvy)}
+  const b=basis(cam.yaw,cam.pitch);onTarget=rayHit(t,b.f)!==null;
+  const firing=holding||S.trackAuto;
+  if(firing){st.holdT+=dt;const sec=Math.min(S.duration-1,Math.floor(S.duration-timeLeft));
+    if(st.bins[sec]===undefined)st.bins[sec]={on:0,all:0};st.bins[sec].all+=dt;
+    if(onTarget){st.onT+=dt;st.score+=dt*100;st.bins[sec].on+=dt}
+    const c=toCam(b,t.x,t.y,t.z),sp=Math.hypot(t.vx,t.vy);
+    if(c[2]>0&&sp>0.5){const ex=-Math.atan2(c[0],c[2])*180/Math.PI,ey=-Math.atan2(c[1],c[2])*180/Math.PI,d=Math.hypot(ex,ey);
+      if(d<8){const ux=t.vx/sp,uy=t.vy/sp,al=ex*ux+ey*uy,pe=-ex*uy+ey*ux,q=st.tr;q.n++;q.sA+=al;q.sAbs+=d;q.sP+=pe;q.sP2+=pe*pe}}}
+}
+
+/* ---------- Raum ---------- */
+const RX=10,RY=6,RZ0=-8,RZ1=14,LINES=[],EDGES=[];
+(function(){
+  const L=(a,b,arr)=>arr.push([a[0],a[1],a[2],b[0],b[1],b[2]]);
+  for(let x=-RX;x<=RX;x+=2){L([x,-RY,RZ1],[x,RY,RZ1],LINES);L([x,-RY,RZ0],[x,RY,RZ0],LINES);L([x,-RY,RZ0],[x,-RY,RZ1],LINES);L([x,RY,RZ0],[x,RY,RZ1],LINES)}
+  for(let y=-RY;y<=RY;y+=2){L([-RX,y,RZ1],[RX,y,RZ1],LINES);L([-RX,y,RZ0],[RX,y,RZ0],LINES);L([-RX,y,RZ0],[-RX,y,RZ1],LINES);L([RX,y,RZ0],[RX,y,RZ1],LINES)}
+  for(let z=RZ0;z<=RZ1;z+=2){L([-RX,-RY,z],[RX,-RY,z],LINES);L([-RX,RY,z],[RX,RY,z],LINES);L([-RX,-RY,z],[-RX,RY,z],LINES);L([RX,-RY,z],[RX,RY,z],LINES)}
+  const c=[];for(const x of[-RX,RX])for(const y of[-RY,RY])for(const z of[RZ0,RZ1])c.push([x,y,z]);
+  for(const a of c)for(const b of c){const d=(a[0]!==b[0])+(a[1]!==b[1])+(a[2]!==b[2]);if(d===1&&(a[0]<b[0]||a[1]<b[1]||a[2]<b[2]))L(a,b,EDGES)}
+})();
+
+/* ---------- Zeichnen ---------- */
+function drawSegs(segs,b,fpx){
+  ctx.beginPath();const N=0.05;
+  for(const s of segs){
+    let a=toCam(b,s[0],s[1],s[2]),c=toCam(b,s[3],s[4],s[5]);
+    if(a[2]<N&&c[2]<N)continue;
+    if(a[2]<N){const t=(N-a[2])/(c[2]-a[2]);a=[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,N]}
+    else if(c[2]<N){const t=(N-c[2])/(a[2]-c[2]);c=[c[0]+(a[0]-c[0])*t,c[1]+(a[1]-c[1])*t,N]}
+    ctx.moveTo(W/2+fpx*a[0]/a[2],H/2-fpx*a[1]/a[2]);ctx.lineTo(W/2+fpx*c[0]/c[2],H/2-fpx*c[1]/c[2]);
+  }
+  ctx.stroke();
+}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  r=Math.min(255,Math.round(r*k));g=Math.min(255,Math.round(g*k));b=Math.min(255,Math.round(b*k));return`rgb(${r},${g},${b})`}
+function drawCrosshair(c,cx,cy,sc){
+  const sz=S.chSize*sc,th=S.chThick*sc,gap=S.chGap*sc;
+  const draw=(col,ex)=>{c.fillStyle=col;
+    const t=th+ex*2;
+    c.fillRect(cx-th/2-ex,cy-gap-sz-ex,t,sz+ex*2);c.fillRect(cx-th/2-ex,cy+gap-ex,t,sz+ex*2);
+    c.fillRect(cx-gap-sz-ex,cy-th/2-ex,sz+ex*2,t);c.fillRect(cx+gap-ex,cy-th/2-ex,sz+ex*2,t);
+    if(S.chDot){const d=Math.max(th,2*sc);c.fillRect(cx-d/2-ex,cy-d/2-ex,d+ex*2,d+ex*2)}};
+  if(S.chOutline)draw('rgba(0,0,0,.85)',Math.max(1,sc*0.8));
+  draw(S.chColor,0);
+}
+function render(now){
+  ctx.fillStyle='#0b0e14';ctx.fillRect(0,0,W,H);
+  const idle=(state==='menu'||state==='result');
+  const yaw=idle?Math.sin(now/5000)*0.25:cam.yaw,pitch=idle?Math.sin(now/7000)*0.06:cam.pitch;
+  const b=basis(yaw,pitch),fpx=(W/2)/Math.tan(S.fov*Math.PI/360);
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(110,135,190,.16)';drawSegs(LINES,b,fpx);
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(110,135,190,.45)';drawSegs(EDGES,b,fpx);
+  // Ziele
+  const col=S.targetColor,list=targets.map(t=>({t,c:toCam(b,t.x,t.y,t.z)})).sort((a,c)=>c.c[2]-a.c[2]);
+  for(const{t,c}of list){
+    if(c[2]<0.1)continue;
+    const px=W/2+fpx*c[0]/c[2],py=H/2-fpx*c[1]/c[2],rr=fpx*t.r/c[2];
+    const hot=modeKey==='track'&&onTarget&&(holding||S.trackAuto);
+    const g=ctx.createRadialGradient(px-rr*.35,py-rr*.35,rr*.1,px,py,rr);
+    g.addColorStop(0,hot?'#fff':shade(col,1.35));g.addColorStop(.55,col);g.addColorStop(1,shade(col,.45));
+    ctx.save();
+    if(hot){ctx.shadowColor=col;ctx.shadowBlur=rr*1.2}
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,Math.max(1,rr),0,7);ctx.fill();ctx.restore();
+  }
+  // Splitter
+  for(const p of fx){const c=toCam(b,p.x,p.y,p.z);if(c[2]<0.1)continue;
+    const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.arc(W/2+fpx*c[0]/c[2],H/2-fpx*c[1]/c[2],Math.max(1,fpx*0.07/c[2]*a+1),0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  if(state==='menu'||state==='result')return;
+  drawCrosshair(ctx,W/2,H/2,1);
+  // Treffermarker
+  const hf=now-hitFlash;
+  if(hf<130){ctx.strokeStyle=`rgba(255,255,255,${1-hf/130})`;ctx.lineWidth=2;const o=gapH(),l=7;
+    ctx.beginPath();for(const[sx,sy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(W/2+sx*o,H/2+sy*o);ctx.lineTo(W/2+sx*(o+l),H/2+sy*(o+l))}ctx.stroke()}
+  // HUD
+  ctx.textBaseline='top';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=6;ctx.fillStyle='#e6ebf5';
+  ctx.font='700 13px "Segoe UI",sans-serif';ctx.textAlign='left';ctx.fillStyle='#8a96ad';
+  ctx.fillText('PUNKTE',24,18);ctx.textAlign='center';ctx.fillText(MODES[modeKey].name.toUpperCase(),W/2,18);
+  ctx.textAlign='right';ctx.fillText(modeKey==='track'?'AUF ZIEL':'GENAUIGKEIT',W-24,18);
+  ctx.fillStyle='#e6ebf5';ctx.font='700 30px "Segoe UI",sans-serif';
+  ctx.textAlign='left';ctx.fillText(Math.round(scoreNow()),24,34);
+  ctx.textAlign='center';const tl=Math.max(0,Math.ceil(timeLeft));ctx.fillText(Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0'),W/2,34);
+  ctx.textAlign='right';
+  const acc=modeKey==='track'?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
+  ctx.fillText(Math.round(acc*100)+'%',W-24,34);
+  ctx.shadowBlur=0;
+  if(state==='countdown'){
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 90px "Segoe UI",sans-serif';
+    ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=14;
+    ctx.fillText(isLocked()?Math.max(1,Math.ceil(cd)):'…',W/2,H*0.3);ctx.shadowBlur=0;
+    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#8a96ad';ctx.fillText(MODES[modeKey].desc,W/2,H*0.3+70);
+  }
+}
+const gapH=()=>S.chGap+S.chThick+3;
+
+/* ---------- Ergebnis ---------- */
+function fmt(n){return Number(n).toLocaleString('de-DE')}
+function showResult(r,best,rinfo){
+  const m=MODES[r.mode],tr=r.mode==='track';
+  $('#rMode').textContent=m.name+' · '+r.dur+' Sekunden';
+  $('#rScore').textContent=fmt(r.score);
+  $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">Rekord: ${fmt(best)} (${fmt(r.score-best)} zum Rekord)</span>`;
+  const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
+    :[['Genauigkeit',r.acc.toFixed(1).replace('.',',')+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',',')+' s':'–']];
+  $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
+  $('#rRank').innerHTML=rankResultHTML(rinfo);
+  $('#result').classList.remove('hidden');
+  drawMap(tr);drawHistory(r);
+}
+const f1=(v,d=1)=>(+v).toFixed(d).replace('.',',');
+function drawMap(tr){
+  const c=$('#rC1'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+  $('#rC1t').textContent=tr?'Auf Ziel pro Sekunde':'Wo landen deine Schüsse?';
+  if(tr){
+    const bins=st.bins,n=S.duration,bw=(w-20)/n;x.fillStyle='#262f42';x.fillRect(0,h-30,w,1);
+    for(let i=0;i<n;i++){const bn=bins[i];const p=bn&&bn.all>0.2?bn.on/bn.all:0;
+      x.fillStyle=bn&&bn.all>0.2?'#38e1ff':'#262f42';x.fillRect(10+i*bw+1,h-30-p*(h-60),Math.max(1,bw-2),p*(h-60)+(bn?0:1))}
+    x.fillStyle='#8a96ad';x.font='14px Segoe UI';x.fillText('0 s',10,h-8);x.textAlign='right';x.fillText(n+' s',w-10,h-8);x.textAlign='left';
+    $('#rC1p').textContent='Hohe Balken = lange auf dem Ziel.';return;
+  }
+  const o=st.offs;if(!o.length){$('#rC1p').textContent='Zu wenige Schüsse für die Karte.';return}
+  const rad=o.reduce((a,p)=>a+p.rad,0)/o.length,span=Math.max(rad*3.2,4),sc=Math.min(w,h)/2/span,cx=w/2,cy=h/2;
+  x.strokeStyle='#262f42';x.lineWidth=1;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.moveTo(cx,0);x.lineTo(cx,h);x.stroke();
+  x.strokeStyle='#38e1ff';x.lineWidth=2;x.beginPath();x.arc(cx,cy,rad*sc,0,7);x.stroke();
+  for(const p of o){x.fillStyle=p.hit?'rgba(93,255,158,.8)':'rgba(255,93,110,.85)';x.beginPath();x.arc(cx+p.x*sc,cy-p.y*sc,4,0,7);x.fill()}
+  $('#rC1p').textContent='Mitte des Kreises = Ziel. Grün = Treffer, rot = Fehlschuss.';
+}
+function drawHistory(r){
+  const c=$('#rC2'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
+  const runs=DB.runs.filter(q=>q.mode===r.mode&&q.dur===r.dur).slice(-20),n=runs.length;
+  if(n<2){$('#rC2p').textContent='Ab dem zweiten Durchgang siehst du hier deine Entwicklung.';return}
+  const vals=runs.map(q=>q.score),mn=Math.min(...vals),mx=Math.max(...vals),pad=34,rg=Math.max(1,mx-mn);
+  const X=i=>pad+i*(w-pad*2)/(n-1),Y=v=>h-pad-(v-mn)/rg*(h-pad*2);
+  x.strokeStyle='#262f42';x.lineWidth=1;x.beginPath();x.moveTo(pad,h-pad);x.lineTo(w-pad,h-pad);x.stroke();
+  x.strokeStyle='#38e1ff';x.lineWidth=3;x.lineJoin='round';x.beginPath();vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  vals.forEach((v,i)=>{x.fillStyle=i===n-1?'#fff':'#38e1ff';x.beginPath();x.arc(X(i),Y(v),i===n-1?6:3.5,0,7);x.fill()});
+  x.fillStyle='#8a96ad';x.font='14px Segoe UI';x.fillText(fmt(mx),4,Y(mx)-8);x.fillText(fmt(mn),4,Y(mn)+18);
+  const first=vals.slice(0,Math.ceil(n/2)),last=vals.slice(Math.floor(n/2));
+  const a=first.reduce((p,q)=>p+q,0)/first.length,b=last.reduce((p,q)=>p+q,0)/last.length;
+  $('#rC2p').textContent=`Letzte ${n} Durchgänge. Ø erste Hälfte ${fmt(Math.round(a))}, zweite Hälfte ${fmt(Math.round(b))}.`;
+}
+
+/* ---------- Menü ---------- */
+function buildModes(){
+  $('#rankPanel').innerHTML=rankPanelHTML();drawCompare();
+  const box=$('#modes');box.innerHTML='';
+  for(const k in MODES){const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score);
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="ic"></div><div><h3>${m.name}${DB.rank.m[k]?` <span style="font-size:13px;font-weight:600;color:${RCOL[rBand(DB.rank.m[k].R)]}">· ${rName(DB.rank.m[k].R)}${DB.rank.m[k].n<3?'?':''}</span>`:''}</h3><p>${m.desc}</p></div><div class="best">Rekord (${S.duration} s)<b>${sc.length?fmt(Math.max(...sc)):'–'}</b>${sc.length} Durchgänge</div>`;
+    d.addEventListener('click',()=>start(k));box.appendChild(d)}
+}
+function buildSwatches(){
+  const box=$('#swatches');box.innerHTML='';
+  for(const c of COLORS){const s=document.createElement('div');s.className='sw'+(c===S.targetColor?' on':'');s.style.background=c;s.style.color=c;
+    s.addEventListener('click',()=>{S.targetColor=c;save();buildSwatches()});box.appendChild(s)}
+}
+function refreshUI(){
+  $('#senslabel').textContent=S.game==='cm'?'cm pro 360°':'Sensitivity';
+  const v=cm360();$('#cm360').textContent=`= ${v.toFixed(1).replace('.',',')} cm pro 360°  (${degPerCount().toFixed(4)}° pro Mauszähler)`;
+  document.querySelectorAll('[data-out]').forEach(o=>o.textContent=S[o.dataset.out]);
+  const c=$('#chprev').getContext('2d');c.clearRect(0,0,180,180);drawCrosshair(c,90,90,2);
+}
+document.querySelectorAll('[data-key]').forEach(el=>{
+  const k=el.dataset.key;
+  if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
+  el.addEventListener('input',()=>{
+    let v;if(el.type==='checkbox')v=el.checked;
+    else if(el.type==='number'||el.type==='range'||el.dataset.num){v=parseFloat(el.value);if(isNaN(v))return}
+    else v=el.value;
+    S[k]=v;save();refreshUI();if(k==='duration')buildModes()});
+});
+
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+/* ---------- Schleife ---------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render(now);requestAnimationFrame(frame)}
+function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verlauf neu berechnen
+  if(DB.rank.v===4)return;
+  for(const r of DB.runs){   // alte Punkte auf die neue Wertung (Treffer × Trefferquote) umrechnen
+    if(r.sv!==3&&r.mode!=='track')r.score=Math.round(r.hits*r.acc);
+    r.sv=3;
+  }
+  DB.rank={v:4,all:{R:0,n:0},m:{}};for(const r of DB.runs){if(r.mode==='adapt'&&!r.hd)continue;updateRanks(r)}save();   // alte Valorant-Training-Durchgänge ohne Kopf-Größe lassen sich nicht einordnen
+}
+migrateRanks();
+buildModes();buildSwatches();refreshUI();requestAnimationFrame(frame);
+window.__aim={S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+})();
+</script>
+</body>
+</html>
