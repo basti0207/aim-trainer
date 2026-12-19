@@ -56,7 +56,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .btn{background:var(--acc);color:#04181d;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer;margin:6px}
 .btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 .btn:hover{filter:brightness(1.12)}
-.btn.hidden{display:none}
+.btn.hidden{display:none!important}
 #result .wrap{width:min(900px,96vw)}
 .big{font-size:72px;font-weight:800;line-height:1;margin:6px 0}
 .rec{display:inline-block;background:var(--good);color:#032812;font-weight:800;padding:3px 12px;border-radius:99px;font-size:13px;letter-spacing:1px}
@@ -97,6 +97,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
     <h1>AIM<span>TRAINER</span></h1>
     <p class="sub">Nur für dich · läuft komplett lokal im Browser · Esc = Pause, R = Neustart</p>
     <button class="btn hidden" id="btnInstall" style="margin:0 0 6px">App installieren</button>
+    <a class="btn hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip" style="margin:0 8px 6px 0;display:inline-block;text-decoration:none">Für Windows herunterladen</a>
     <div id="installMsg" style="color:var(--dim);font-size:13px;margin:0 0 14px;max-width:640px"></div>
     <div class="cols">
       <section>
@@ -812,11 +813,11 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 // Installation direkt an, öffnet ein Klick den Dialog, sonst erklärt der Knopf den Weg über das Browser-Menü.
 let installEv=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone||location.protocol==='file:';
-if(!isApp)$('#btnInstall').classList.remove('hidden');
+if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-Version: ZIP (ca. 160 MB) herunterladen, entpacken und Aim Trainer.exe starten. Windows warnt eventuell, weil die App nicht signiert ist: „Weitere Informationen“ und „Trotzdem ausführen“.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#btnInstall').classList.remove('hidden')});
 $('#btnInstall').addEventListener('click',async()=>{
   if(installEv){installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;return}
-  $('#installMsg').textContent='Dein Browser bietet die Installation gerade nicht direkt an. Chrome oder Edge: Menü (drei Punkte) öffnen und „App installieren“ oder „Aim Trainer installieren“ wählen (in Edge unter „Apps“). Safari: Teilen und „Zum Home-Bildschirm“. In einer Vorschau oder einem eingebetteten Fenster geht es nicht: dann die Seite im normalen Browser öffnen.';
+  $('#installMsg').textContent='Windows-Version: ZIP herunterladen, entpacken und Aim Trainer.exe starten. Alternativ als App installieren: Dein Browser bietet die Installation gerade nicht direkt an. Chrome oder Edge: Menü (drei Punkte) öffnen und „App installieren“ oder „Aim Trainer installieren“ wählen (in Edge unter „Apps“). Safari: Teilen und „Zum Home-Bildschirm“. In einer Vorschau oder einem eingebetteten Fenster geht es nicht: dann die Seite im normalen Browser öffnen.';
 });
 addEventListener('appinstalled',()=>{$('#btnInstall').classList.add('hidden');$('#installMsg').textContent=''});
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
