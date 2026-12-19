@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <title>Aim Trainer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#0b0e14;--panel:#141923;--panel2:#1b2230;--line:#262f42;--txt:#e6ebf5;--dim:#8a96ad;--acc:#38e1ff;--good:#5dff9e;--bad:#ff5d6e}
 *{box-sizing:border-box}
@@ -800,6 +804,7 @@ document.querySelectorAll('[data-key]').forEach(el=>{
     S[k]=v;save();refreshUI();if(k==='duration')buildModes()});
 });
 
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});   // macht die Seite installierbar und offline nutzbar
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /* ---------- Schleife ---------- */
 let last=performance.now();
