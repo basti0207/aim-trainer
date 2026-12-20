@@ -105,11 +105,13 @@ h2{font-family:var(--f);font-size:11px;letter-spacing:.22em;text-transform:upper
         <div id="rankPanel"></div>
         <h2>Übungen</h2>
         <div id="modes"></div>
+        <div id="mapBox">
           <h2 style="margin-top:26px">Karten-Kurs</h2>
         <div class="panel">
           <div class="row"><label style="width:70px">Karte</label><select id="mapSel"></select></div>
           <div class="row"><label style="width:70px">Kurs</label><select id="scSel" style="min-width:230px"></select></div>
           <div id="mapInfo" style="color:var(--dim);font-size:12px;margin-top:4px"></div>
+        </div>
         </div>
         <h2 style="margin-top:26px">Mit Freunden vergleichen</h2>
         <div class="panel">
@@ -246,6 +248,10 @@ function degPerCount(){const s=Math.max(0.01,+S.sens||0.01),d=Math.max(100,+S.dp
 function cm360(){return 360/degPerCount()/Math.max(100,+S.dpi||800)*2.54}
 const COLORS=['#ff4655','#ffd166','#9b7bff','#4cc38a','#38bdf8','#e9e7e2'];
 const ACC='#ff4655';
+// Einfache Fassung: Karten-Kurs und Valorant Training sind ausgeblendet (nicht gelöscht). Mit ?voll=1 an der Adresse der Webseite sind sie wieder da.
+const FULL=/[?&]voll=1/.test(location.search);
+const HIDDEN_MODES=['map','adapt'];
+const shown=k=>FULL||!HIDDEN_MODES.includes(k);
 
 /* ---------- Übungen ---------- */
 const PLANE=10;
@@ -472,7 +478,7 @@ function bestSpm(mode){const a=DB.runs.filter(r=>r.mode===mode).map(r=>r.score/r
 const validRun=r=>r.mode==='track'?r.onT>=6:r.hits>=8;
 function myCard(){
   const m={};
-  for(const k in MODES){const rk=DB.rank.m[k],b=bestSpm(k);if(rk||b)m[k]={R:rk?+rk.R.toFixed(2):null,n:rk?rk.n:0,b}}
+  for(const k in MODES){if(!shown(k))continue;const rk=DB.rank.m[k],b=bestSpm(k);if(rk||b)m[k]={R:rk?+rk.R.toFixed(2):null,n:rk?rk.n:0,b}}
   // alle bisherigen Durchgänge (die letzten 200) gehen automatisch mit: [Übung, Dauer, Punkte, Genauigkeit, Zeitpunkt]
   const runs=DB.runs.filter(validRun).slice(-200).map(r=>[r.mode,r.dur,r.score,r.acc,r.ts]);
   return{v:2,n:(S.name||'Ich').slice(0,20),all:DB.rank.all.n?{R:+DB.rank.all.R.toFixed(2),n:DB.rank.all.n}:null,m,runs};
@@ -509,6 +515,7 @@ function drawCompare(){
   let h=`<table class="cmp"><tr><th></th><th>${esc(me.n)} (du)</th>${fr.map(f=>`<th>${esc(f.n)}<span class="x" data-del="${esc(f.n.toLowerCase())}" title="Entfernen">×</span></th>`).join('')}</tr>`;
   h+=`<tr><td>Gesamtrang</td><td>${rk(me.all)}</td>${fr.map(f=>`<td>${rk(f.all)}</td>`).join('')}</tr>`;
   for(const k in MODES){
+    if(!shown(k))continue;
     const mine=me.m[k],vals=[mine?mine.b:null].concat(fr.map(f=>f.m[k]?f.m[k].b:null)),mx=Math.max(...vals.map(v=>v||0));
     if(!vals.some(v=>v))continue;
     const cell=(c)=>{if(!c)return'<td>–</td>';const w=c.b&&c.b===mx&&vals.filter(v=>v===mx).length===1?' class="win"':'';return`<td${w}>${rk(c)}<br><span style="color:var(--dim)">${c.b?fmt(c.b)+' P/min':'–'}</span></td>`};
@@ -552,7 +559,7 @@ async function onlineBoard(mode){
 }
 /* ---------- Rangliste aus allen Durchgängen (deine und die deiner Freunde) ---------- */
 function fillSelect(sel,withAll){
-  const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
+  const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).filter(shown).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
   if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
 }
 async function drawBoard(){
@@ -597,7 +604,7 @@ const METRICS={
 function drawProgress(){
   const mode=$('#pgMode').value||'all',mt=$('#pgMetric').value||'rank',M=METRICS[mt];
   const c=$('#pgc'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
-  let runs=DB.runs.filter(r=>validRun(r)&&(mode==='all'||r.mode===mode)).slice(-80);
+  let runs=DB.runs.filter(r=>validRun(r)&&shown(r.mode)&&(mode==='all'||r.mode===mode)).slice(-80);
   const pts=runs.map(r=>({v:M.f(r),r})).filter(p=>p.v!=null&&Number.isFinite(p.v));
   const txt=$('#pgText');
   if(pts.length<2){txt.textContent='Ab zwei Durchgängen siehst du hier deinen Verlauf.';return}
@@ -991,6 +998,7 @@ function drawHistory(r){
 
 /* ---------- Menü ---------- */
 function fillMaps(){
+  $('#mapBox').style.display=FULL?'':'none';
   const ms=$('#mapSel');ms.innerHTML=Object.keys(MAPDATA).map(k=>`<option>${k}</option>`).join('');
   if(!MAPDATA[S.mapName])S.mapName='Ascent';ms.value=S.mapName;
   const ss=$('#scSel');ss.innerHTML=MAPDATA[S.mapName].map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
@@ -1004,7 +1012,7 @@ function buildModes(){
   fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawCompare();drawProgress();
   const box=$('#modes');box.innerHTML='';
   let idx=0;
-  for(const k in MODES){const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score);idx++;
+  for(const k in MODES){if(!shown(k))continue;const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score);idx++;
     const d=document.createElement('div');d.className='card';
     d.innerHTML=`<div class="ic">${String(idx).padStart(2,'0')}</div><div><h3>${m.name}${DB.rank.m[k]?` <span style="font-size:13px;font-weight:600;color:${RCOL[rBand(DB.rank.m[k].R)]}">· ${rName(DB.rank.m[k].R)}${DB.rank.m[k].n<3?'?':''}</span>`:''}</h3><p>${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</p></div><div class="best">Rekord (${S.duration} s)<b>${sc.length?fmt(Math.max(...sc)):'–'}</b>${sc.length} Durchgänge</div>`;
     d.addEventListener('click',()=>start(k));box.appendChild(d)}
