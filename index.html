@@ -150,6 +150,8 @@ h2{font-family:var(--f);font-size:11px;letter-spacing:.22em;text-transform:upper
           <div class="row"><label id="senslabel">Sensitivity</label><input type="number" data-key="sens" step="0.01" min="0.01" max="500"></div>
           <div class="row"><label>Maus-DPI</label><input type="number" data-key="dpi" step="50" min="100" max="32000"></div>
           <div class="note" id="cm360"></div>
+          <div class="row"><button class="btn sec" id="btnCalib" style="margin:0">Sens prüfen (10 cm)</button><span id="calibNote" style="color:var(--dim);font-size:12px"></span></div>
+          <div class="row"><label>FOV wie Valorant</label><label style="width:auto"><input type="checkbox" data-key="fovV"> Höhe fest, Breite je nach Fenster</label></div>
           <div class="row"><label>Sichtfeld (FOV)</label><input type="range" data-key="fov" min="70" max="130" step="1"><output data-out="fov"></output></div>
         </div>
         <h2>Übung</h2>
@@ -190,6 +192,15 @@ h2{font-family:var(--f);font-size:11px;letter-spacing:.22em;text-transform:upper
   </div>
 </div>
 
+<div id="calib" class="screen center hidden">
+  <div class="box" style="width:min(560px,92vw)">
+    <h1 style="font-size:24px;justify-content:center">Sens prüfen</h1>
+    <p id="calibMsg" style="margin:14px 0;color:var(--dim);line-height:1.5"></p>
+    <div class="big" id="calibNum" style="font-size:54px">0,0 cm</div>
+    <div id="calibBtns"></div>
+  </div>
+</div>
+
 <div id="result" class="screen hidden">
   <div class="wrap" style="text-align:center">
     <h2 id="rMode"></h2>
@@ -222,7 +233,7 @@ const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable
 // Karten-Kurse: Winkel (Grad nach rechts, nach oben) und Entfernung (m) der Callouts aus Sicht einer Position. Berechnet aus den Callout-Koordinaten von valorant-api.com, ohne Wände und Sichtlinien.
 // Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
 const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
-const DEF={mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
+const DEF={fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
   chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -248,7 +259,7 @@ const MODES={
   track:{name:'Tracking',desc:'Ein Ziel schwebt unberechenbar. Dranbleiben, Maustaste halten.',r:0.7}
 };
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const GX=[-3.8,0,3.8],GY=[-2.4,0,2.4];
+const GX=[-2.3,0,2.3],GY=[-2.3,0,2.3];   // quadratisches 3×3: gleicher Abstand waagerecht und senkrecht (ca. 13°, rund 2 Zieldurchmesser)
 
 /* ---------- Zustand ---------- */
 const cam={yaw:0,pitch:0};
@@ -338,11 +349,12 @@ function start(key){
   const mp=MAPDATA[S.mapName]||MAPDATA.Ascent;st.course=mp[S.mapScen]||mp[0];
   cd=3;lastCdInt=4;timeLeft=S.duration;holding=false;
   state='countdown';
-  ['#menu','#result','#pause'].forEach(s=>$(s).classList.add('hidden'));
+  ['#menu','#result','#pause','#calib'].forEach(s=>$(s).classList.add('hidden'));
   lock();
 }
 function lockProblem(e){
   if(dbg.force)return;
+  if(state==='calib'){calibShow('Maus konnte nicht eingefangen werden. Öffne die Seite im normalen Browser (Chrome oder Edge) oder nimm die Windows-App.',[['Zurück',calibClose,1]]);return}
   const name=(e&&e.name)||'';
   if(state==='countdown'||state==='run'){prevState=state;state='paused';holding=false}
   if(state!=='paused')return;
@@ -377,7 +389,7 @@ const RNAMES=['Eisen','Bronze','Silber','Gold','Platin','Diamant','Aufgestiegen'
 const RCOL=['#7b8089','#b07a45','#c7cfd8','#e9c24a','#3db7cc','#b681f2','#3fd18a','#ea4a5f','#ffe27a'];
 // Eichung: Referenzwert je Übung = typisches Ergebnis eines Platin-2-Spielers (Punkte pro Minute, aus echten Durchgängen).
 // Abstand der Stufen nach Voltaic-Benchmarks: unten größere Sprünge, oben kleinere (Faktor je Stufe, siehe G).
-const REF={map:7000,adapt:6700,grid:12000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
+const REF={map:7000,adapt:6700,grid:14000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
 const G=i=>i<9?1.06:i<15?1.04:i<20?1.03:1.02;
 const LC=(()=>{const a=new Array(25).fill(0);for(let i=13;i<24;i++)a[i+1]=a[i]+Math.log(G(i));for(let i=13;i>0;i--)a[i-1]=a[i]-Math.log(G(i-1));return a})();
 function scoreToIdx(spm,ref){
@@ -612,13 +624,36 @@ function toMenu(){
 
 /* ---------- Eingaben ---------- */
 document.addEventListener('mousemove',e=>{
+  if(state==='calib'&&calibStep===1&&isLocked()){calibSum+=e.movementX;$('#calibNum').textContent=f1(Math.abs(calibSum)/Math.max(100,+S.dpi||800)*2.54,1)+' cm'}
   if((state!=='run'&&state!=='countdown')||!isLocked())return;
   if(Math.abs(e.movementX)>1500||Math.abs(e.movementY)>1500)return;
-  const k=degPerCount()*Math.PI/180;
-  cam.yaw+=e.movementX*k;cam.pitch-=e.movementY*k;
+  const k=degPerCount()*Math.PI/180,cs=S.countScale||1;
+  cam.yaw+=e.movementX*cs*k;cam.pitch-=e.movementY*cs*k;
   cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch));
   if(cam.yaw>Math.PI)cam.yaw-=2*Math.PI;else if(cam.yaw<-Math.PI)cam.yaw+=2*Math.PI;
   if(state==='run'&&st){const p=st.path;p.push(cam.yaw,cam.pitch);if(p.length>8000)p.splice(2,p.length-4000)}   // reine Mausbewegung, auch ohne Klick
+});
+let calibStep=0,calibSum=0;
+function calibShow(msg,btns,num){$('#calibMsg').innerHTML=msg;if(num!==undefined)$('#calibNum').textContent=num;
+  const b=$('#calibBtns');b.innerHTML='';for(const[t,fn,sec]of btns){const x=document.createElement('button');x.className='btn'+(sec?' sec':'');x.textContent=t;x.addEventListener('click',fn);b.appendChild(x)}}
+function startCalib(){
+  state='calib';calibStep=0;calibSum=0;$('#menu').classList.add('hidden');$('#calib').classList.remove('hidden');
+  calibShow('Leg ein Lineal neben die Maus. <b>Linksklick</b> zum Start, dann die Maus <b>genau 10 cm nach rechts</b> ziehen (nicht anheben), dann <b>Linksklick</b> zum Ende. Esc bricht ab.',[],'0,0 cm');lock();
+}
+function calibDone(){
+  calibStep=2;const dpi=Math.max(100,+S.dpi||800),exp=dpi*10/2.54,got=Math.abs(calibSum),ratio=got/exp;
+  if(document.pointerLockElement)document.exitPointerLock();
+  const dpr=window.devicePixelRatio||1,info=`Erwartet bei ${dpi} DPI: ${Math.round(exp)} Zähler, gemessen: ${Math.round(got)} (${f1(ratio*100,0)} %). Bildschirmskalierung des Browsers: ${Math.round(dpr*100)} %.`;
+  if(got<exp*0.2)calibShow('Zu wenig Bewegung gemessen. Nochmal versuchen. '+info,[['Nochmal',startCalib],['Zurück',calibClose,1]]);
+  else if(Math.abs(ratio-1)<=0.05)calibShow('<b>Passt.</b> Dein Browser meldet deine Mausbewegung so, wie es zu deiner DPI gehört. '+info,[['Fertig',calibClose],['Nochmal',startCalib,1]]);
+  else{const f=+(1/ratio).toFixed(3);calibShow(`<b>Abweichung.</b> ${info}<br>Mit einer Korrektur von ×${f1(f,3)} fühlt sich die Sens wie im Spiel an, wenn dein Lineal und deine DPI-Angabe stimmen.`,[['Korrektur übernehmen',()=>{S.countScale=f;save();refreshUI();calibClose()}],['Verwerfen',calibClose,1],['Nochmal',startCalib,1]])}
+}
+function calibClose(){calibStep=0;state='menu';$('#calib').classList.add('hidden');$('#menu').classList.remove('hidden');if(document.pointerLockElement)document.exitPointerLock();refreshUI()}
+$('#btnCalib').addEventListener('click',startCalib);
+document.addEventListener('mousedown',e=>{
+  if(state!=='calib'||e.button!==0||!isLocked())return;
+  if(calibStep===0){calibStep=1;calibSum=0;calibShow('Läuft. Jetzt genau 10 cm nach rechts ziehen, dann Linksklick.',[],'0,0 cm')}
+  else if(calibStep===1)calibDone();
 });
 cv.addEventListener('mousedown',e=>{
   if(e.button!==0)return;
@@ -627,6 +662,7 @@ cv.addEventListener('mousedown',e=>{
 addEventListener('mouseup',e=>{if(e.button===0)holding=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{
+  if(state==='calib'){if(!isLocked()&&calibStep<2)calibClose();return}
   if(isLocked()){if(state==='paused'){state=prevState;$('#pause').classList.add('hidden')}}
   else if(state==='run'||state==='countdown'){prevState=state;state='paused';holding=false;
     $('#pauseMsg').textContent='Klicke irgendwo, um weiterzumachen.';$('#pause').classList.remove('hidden')}
@@ -856,9 +892,9 @@ function drawCrosshair(c,cx,cy,sc){
 }
 function render(now){
   ctx.fillStyle='#0d0f12';ctx.fillRect(0,0,W,H);
-  const idle=(state==='menu'||state==='result');
+  const idle=(state==='menu'||state==='result'||state==='calib');
   const yaw=idle?Math.sin(now/5000)*0.25:cam.yaw,pitch=idle?Math.sin(now/7000)*0.06:cam.pitch;
-  const b=basis(yaw,pitch),fpx=(W/2)/Math.tan(S.fov*Math.PI/360);
+  const b=basis(yaw,pitch),fpx=(W/2)/(Math.tan(S.fov*Math.PI/360)*(S.fovV?(W/H)/(16/9):1));   // Valorant hält die vertikale Sicht fest: bei 16:9 genau der eingestellte Wert, bei anderen Fensterformen ändert sich die Breite
   ctx.lineWidth=1;ctx.strokeStyle='rgba(160,165,175,.09)';drawSegs(LINES,b,fpx);
   ctx.lineWidth=2;ctx.strokeStyle='rgba(160,165,175,.28)';drawSegs(EDGES,b,fpx);
   // Ziele
@@ -878,7 +914,7 @@ function render(now){
     const a=1-p.age/p.life;ctx.globalAlpha=a;ctx.fillStyle=p.col;
     ctx.beginPath();ctx.arc(W/2+fpx*c[0]/c[2],H/2-fpx*c[1]/c[2],Math.max(1,fpx*0.07/c[2]*a+1),0,7);ctx.fill()}
   ctx.globalAlpha=1;
-  if(state==='menu'||state==='result')return;
+  if(state==='menu'||state==='result'||state==='calib')return;
   drawCrosshair(ctx,W/2,H/2,1);
   // Treffermarker
   const hf=now-hitFlash;
@@ -980,6 +1016,7 @@ function buildSwatches(){
 }
 function refreshUI(){
   $('#senslabel').textContent=S.game==='cm'?'cm pro 360°':'Sensitivity';
+  $('#calibNote').textContent=(S.countScale&&Math.abs(S.countScale-1)>0.001)?`Korrektur ×${f1(S.countScale,3)} aktiv`:'';
   const v=cm360();$('#cm360').textContent=`= ${v.toFixed(1).replace('.',',')} cm pro 360°  (${degPerCount().toFixed(4)}° pro Mauszähler)`;
   document.querySelectorAll('[data-out]').forEach(o=>o.textContent=S[o.dataset.out]);
   const c=$('#chprev').getContext('2d');c.clearRect(0,0,180,180);drawCrosshair(c,90,90,2);
