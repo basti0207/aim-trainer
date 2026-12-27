@@ -119,6 +119,8 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
     <nav id="nav"><button data-tab="play" class="on"><span>Spielen</span></button><button data-tab="sens"><span>Sens-Finder</span></button><button data-tab="board"><span>Rangliste</span></button><button data-tab="prog"><span>Fortschritt</span></button><button data-tab="set"><span>Einstellungen</span></button></nav>
     <div class="tab" id="t-play">
       <div id="rankPanel"></div>
+      <p id="serie" style="margin:-8px 0 16px;color:var(--dim);font-size:14px"></p>
+      <div id="modesT" class="cards"></div>
       <h2>Roboter <span class="jp">ロボット</span></h2><p class="lead">Kopf, Körper und Beine zählen einzeln. Mit WASD kannst du dich bewegen, im Stand schießt du am genauesten.</p>
       <div id="modesM" class="cards"></div>
       <h2>Klassisch <span class="jp">基本</span></h2>
@@ -138,8 +140,10 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
       <div class="panel">
           <div class="row" style="flex-wrap:wrap"><label for="lbName" style="width:90px">Dein Name</label><input type="text" id="lbName" data-key="name" maxlength="20" style="width:170px"><span id="lbHint" style="color:var(--dim);font-size:13px"></span></div>
       </div>
+      <h2>Tages-Duell heute <span class="jp">決闘</span></h2>
+      <div class="panel"><div id="duTable" style="overflow-x:auto"></div></div>
       <h2>Alle auf einen Blick <span class="jp">友達</span></h2>
-      <div class="panel"><div id="cmpTable" style="overflow-x:auto"></div></div>
+      <div class="panel"><div class="row"><label for="lbZeit" style="width:90px">Zeitraum</label><select id="lbZeit"><option value="woche">Diese Woche (ab Montag)</option><option value="immer">Insgesamt</option></select></div><div id="cmpTable" style="overflow-x:auto"></div></div>
       <h2>Beste je Übung <span class="jp">最高</span></h2>
       <div class="panel">
           <div class="row"><label for="lbMode" style="width:90px">Übung</label><select id="lbMode"></select></div>
@@ -157,6 +161,7 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
           <canvas id="pgc" width="900" height="300" style="width:100%;height:auto;display:block;margin-top:6px"></canvas>
           <div id="pgText" style="color:var(--dim);font-size:13px;margin-top:6px"></div>
       </div>
+      <div class="panel"><h2>Daten sichern <span class="jp">保存</span></h2><p class="note" style="color:var(--dim);margin-top:0">Rekorde, Einstellungen und Sens-Tests liegen nur auf diesem PC. Mit einer Sicherung nimmst du sie auf einen anderen mit.</p><button class="btn sec" id="btnSichern">Daten sichern</button><button class="btn sec" id="btnLaden">Sicherung laden</button><input type="file" id="sichIn" accept=".json,application/json" hidden><p id="sichMsg" class="note" role="status"></p></div>
       <button class="btn sec" id="btnReset">Verlauf löschen</button>
     </div>
     <div class="tab hidden" id="t-set"><div class="setgrid">
@@ -189,6 +194,7 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
               <label style="width:auto"><input type="checkbox" data-key="chOutline"> Rand</label></div>
           </div>
         </div>
+        <div class="panel"><div class="row"><label for="chIn" style="width:auto">Code aus Valorant</label><input type="text" id="chIn" placeholder="0;P;c;5;h;0;..." style="flex:1"><button class="btn sec" id="chOk" style="margin:0;padding:7px 14px">Übernehmen</button></div><button class="btn sec" id="chAus" style="display:none;margin:4px 0">Code entfernen</button><div class="note" id="chMsg" style="color:var(--dim)" role="status"></div></div>
       </div>
       <div><h2>Übung <span class="jp">設定</span></h2><div class="panel">
           <div class="row"><label>Dauer</label>
@@ -202,7 +208,7 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
       </div>
       <h2>Roboter-Übungen <span class="jp">武器</span></h2><div class="panel">
         <div class="row"><label>Waffe</label><select data-key="weapon"><option value="gewehr">Sturmgewehr (Dauerfeuer, steigt beim Sprühen)</option><option value="pistole">Schwere Pistole (Einzelschuss)</option></select></div>
-        <div class="row"><label>Schwierigkeit</label><select data-key="diff"><option value="leicht">Leicht</option><option value="mittel">Mittel</option><option value="schwer">Schwer</option></select></div>
+        <div class="row"><label>Schwierigkeit</label><select data-key="diff"><option value="auto">Passt sich an (empfohlen)</option><option value="leicht">Leicht</option><option value="mittel">Mittel</option><option value="schwer">Schwer</option></select></div>
         <div class="row"><label>Trefferregel</label><label style="width:auto"><input type="checkbox" data-key="hsOnly"> Nur Kopftreffer zählen</label></div>
         <div class="note" style="color:var(--dim)">Roboter haben 150 Leben. Gewehr: Kopf 160, Körper 40, Beine 34. Pistole: Kopf 159, Körper 55, Beine 46.</div>
       </div>
@@ -250,8 +256,9 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
     <div class="big" id="rScore">0</div>
     <div id="rRec" style="min-height:26px"></div>
     <div id="rRank"></div>
+    <p id="rTipp" style="margin:12px auto 0;max-width:640px;color:var(--sun);font-size:15px"></p>
     <div class="stats" id="rStats"></div>
-    <div class="charts">
+    <div class="charts" id="rCharts">
       <div class="panel"><h2 id="rC1t"></h2><canvas id="rC1" width="440" height="320"></canvas><p id="rC1p"></p></div>
       <div class="panel"><h2>Letzte Durchgänge (Punkte)</h2><canvas id="rC2" width="440" height="320"></canvas><p id="rC2p"></p></div>
     </div>
@@ -471,13 +478,15 @@ const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable
 // Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
 const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
 const DEF={fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
-  weapon:'gewehr',diff:'mittel',hsOnly:false,move:true,gun:false,low:false,theme:'abend',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
+  weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,theme:'abend',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 DB.settings=Object.assign({},DEF,DB.settings||{});DB.runs=DB.runs||[];DB.weak=DB.weak||{all:{n:0,e:1},c:{}};DB.weak.h=DB.weak.h||{};DB.wm=DB.wm||{};DB.rank=DB.rank||{v:5,all:{R:0,n:0},m:{}};DB.friends=DB.friends||{};
 const S=DB.settings;
 if(!S.ui2){if(S.targetColor==='#38e1ff')S.targetColor='#ff4655';S.ui2=true}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+if(!S.ui3){if(S.diff==='mittel')S.diff='auto';S.ui3=true}
+let speicherZu=false,AW=null,awFertig=false,DAU=60;   // DAU: Dauer der laufenden Runde
+function save(){if(speicherZu)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const YAW={valorant:0.07,cs2:0.022,apex:0.022,ow2:0.0066};
 function degPerCount(){const s=Math.max(0.01,+S.sens||0.01),d=Math.max(100,+S.dpi||800);return S.game==='cm'?360/(s/2.54*d):YAW[S.game]*s}
 function cm360(){return 360/degPerCount()/Math.max(100,+S.dpi||800)*2.54}
@@ -498,6 +507,7 @@ const MODES={
   flick:{name:'Flicks',desc:'Ein Ziel, weit weg vom Fadenkreuz. Große Sprünge, Stopp, Klick.',r:0.5},
   micro:{name:'Microflicks',desc:'Winzige Ziele dicht beieinander. Feine Korrekturen, ruhige Hand.',r:0.15},
   track:{name:'Tracking',desc:'Ein Ziel schwebt unberechenbar. Dranbleiben, Maustaste halten.',r:0.7},
+  duell:{name:'Tages-Duell',desc:'Heute bekommen alle dieselben Ziele in derselben Reihenfolge.',r:0.3},
   head:{name:'Kopfjagd',desc:'Drei Roboter stehen vor dir. Kopftreffer schalten sofort aus, Körpertreffer brauchen mehrere Schüsse.',m3:1},
   mflick:{name:'Rundum-Flicks',desc:'Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.',m3:1},
   strafe:{name:'Strafe-Duell',desc:'Ein Roboter läuft hin und her und stoppt manchmal. Mitgehen, treffen.',m3:1},
@@ -521,7 +531,7 @@ const isLocked=()=>dbg.force||document.pointerLockElement===cv;
 // Punkte: 100 pro Treffer mal Trefferquote. Tempo und Genauigkeit zählen gleich viel: 10 % mehr Treffer in der Zeit
 // bringen genauso viele Punkte wie 10 % mehr Genauigkeit. Die Genauigkeit wird am Anfang leicht zum Mittel gezogen,
 // damit der erste Fehlschuss nicht alles kippt. Tracking zählt nur die Zeit auf dem Ziel.
-function scoreNow(){return isTr(modeKey)?st.score:isM(modeKey)?st.score*(.6+.4*(st.hits+2)/(st.shots+2)):st.score*(st.hits+2)/(st.shots+2)}
+function scoreNow(){return isTr(modeKey)?st.score*(st.D?st.D.mal:1):isM(modeKey)?st.score*st.D.mal*(.6+.4*(st.hits+2)/(st.shots+2)):st.score*(st.hits+2)/(st.shots+2)}
 function resetRun(){st={score:0,hits:0,miss:0,shots:0,lastKill:0,onT:0,holdT:0,offs:[],bins:[],lastSlot:-1,aim:{yaw:0,pitch:0},tr:{n:0,sA:0,sAbs:0,sP:0,sP2:0},loc:{},sum:{},path:[],tPrev:0,notes:[],locAll:{n:0,e:1},boost:new Array(16).fill(0),focus:''};targets=[];fx=[];runT=0}
 
 /* ---------- Ton ---------- */
@@ -554,6 +564,7 @@ function spawnMap(){
 function newT(x,y,r){return{x,y,z:PLANE,r,born:runT,vx:0,vy:0,change:0,tvx:0,tvy:0}}
 function fillTargets(){
   if(isM(modeKey)){fillBots();return}
+  if(modeKey==='duell'){const q=st.du[st.duI++%st.du.length];targets.push(newT(q.x,q.y,q.r));return}
   const m=MODES[modeKey];
   if(modeKey==='grid'){
     while(targets.length<3){
@@ -597,12 +608,15 @@ function fillTargets(){
 
 /* ---------- Ablauf ---------- */
 function start(key){
+  if(key==='duell'&&duVersuche()>=DUMAX){toMenu();return}
+  if(AW&&AWP[AW.i]!==key)AW=null;if(!AW)awFertig=false;DAU=AW||key==='duell'?60:S.duration;
   modeKey=key;audio();resetRun();cam.yaw=0;cam.pitch=0;resetM();for(const k in keys)keys[k]=false;
   const mp=MAPDATA[S.mapName]||MAPDATA.Ascent;st.course=mp[S.mapScen]||mp[0];
-  cd=3;lastCdInt=4;timeLeft=S.duration;holding=false;
+  if(key==='duell'){st.du=duellZiele(tagKey(Date.now()));st.duI=0}
+  cd=3;lastCdInt=4;timeLeft=DAU;holding=false;
   state='countdown';
   ['#menu','#result','#pause','#calib'].forEach(s=>$(s).classList.add('hidden'));
-  lock();
+  if(!isLocked())lock();
 }
 function lockProblem(e){
   if(dbg.force)return;
@@ -624,16 +638,17 @@ function lock(){
 }
 function beginRun(){state='run';runT=0;st.lastKill=0;st.aim={yaw:cam.yaw,pitch:cam.pitch};st.tPrev=0;fillTargets()}
 function endRun(){
-  state='result';holding=false;if(document.pointerLockElement)document.exitPointerLock();
+  state='result';holding=false;if(document.pointerLockElement&&!(AW&&AW.i<AWP.length-1))document.exitPointerLock();
   const m=MODES[modeKey],tr=isTr(modeKey);
-  const total=S.duration;
+  const total=DAU;
   const acc=tr?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
   const res={mode:modeKey,dur:total,score:Math.round(scoreNow()),sv:3,hits:st.hits,miss:st.miss,shots:st.shots,
-    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'?st.leaks:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
+    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'?st.leaks:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,lv:isM(modeKey)?+st.D.s.toFixed(2):undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
   const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
   const best=prev.length?Math.max(...prev):null;
-  st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);save();
-  lastRes=res;showResult(res,best,rinfo);uploadRuns();
+  st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);
+  tagMerken(res.ts);if(modeKey==='duell')DB.duell={tag:tagKey(res.ts),n:duVersuche()+1};const hin=stufeNach(res);save();uploadRuns();
+  lastRes=res;if(AW){awWeiter(res,best);return}showResult(res,best,rinfo);$('#rTipp').textContent=hin||schwaecheSatz(modeKey);
 }
 
 /* ---------- Ränge (Skala nach den Valorant-Rängen, eigene Schätzung) ---------- */
@@ -683,7 +698,7 @@ function skillIdx(r){
   if(isTr(r.mode)){const miss=Math.max(1,100-r.acc);return Math.max(0,Math.min(24.99,13+Math.log(16/miss)/Math.log(1.075)))}   // 84 % auf dem Ziel = Platin 2
   let spm=r.score/r.dur*60;
   if(r.mode==='adapt')spm*=Math.pow((r.hd||12)/12,0.7);          // kleinere Köpfe (weiter weg) sind schwerer
-  return scoreToIdx(spm,REF[r.mode]);
+  return scoreToIdx(spm,refOf(r.mode));
 }
 function rateUpdate(o,skill){
   const before=o.R;
@@ -696,6 +711,7 @@ function rateUpdate(o,skill){
   o.R=Math.max(0,Math.min(25,o.R));o.n++;return before;
 }
 function updateRanks(r){
+  if(r.mode==='duell')return null;   // das Duell zählt nur für die Rangliste
   const sk=skillIdx(r);if(sk===null)return null;
   const rk=DB.rank,mo=rk.m[r.mode]||(rk.m[r.mode]={R:0,n:0});
   if(isM(r.mode)){const b=rateUpdate(mo,sk);r.sk=+sk.toFixed(2);return{mode:{before:b,after:mo.R,n:mo.n},all:null}}
@@ -736,7 +752,7 @@ $('#btnShare').addEventListener('click',()=>{
 
 
 /* ---------- Online-Rangliste (Supabase) ---------- */
-const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','mflick','strafe','peek','stop','spray','swarm','arena','mtrack'];   // muss zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
+const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','mflick','strafe','peek','stop','spray','swarm','duell','mtrack'];   // das Tages-Duell heißt in der Datenbank „arena“; sonst muss die Liste zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
@@ -749,7 +765,7 @@ async function uploadPart(m3){   // alles, was noch nicht online ist; läuft nac
   if(!onlineOn()||!S.share||dbg.force||TESTORT)return;
   const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3&&ONLINE_MODES.includes(r.mode)&&isM(r.mode)===m3).slice(-200);
   if(!todo.length)return;
-  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
+  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode==='duell'?'arena':r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
   try{
     const res=await fetch(ONLINE.url+'/rest/v1/runs?on_conflict=uid,ts',{method:'POST',headers:Object.assign(sbHead(),{Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(rows)});
     if(res.ok){todo.forEach(r=>r.up=true);save()}
@@ -760,23 +776,25 @@ const BR={rows:[],last:0,ok:null,lauf:null};
 const brettOffen=()=>state==='menu'&&!$('#menu').classList.contains('hidden')&&!$('#t-board').classList.contains('hidden');
 function ladeBrett(){return BR.lauf||(BR.lauf=(async()=>{
   try{for(let i=0;i<40;i++){const res=await fetch(`${ONLINE.url}/rest/v1/runs?select=id,uid,player,mode,spm,acc,ts&id=gt.${BR.last}&order=id.asc&limit=1000`,{headers:sbHead()});if(!res.ok)throw 0;
-    const d=await res.json();if(!d.length)break;BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true}catch(e){BR.ok=false}
+    const d=await res.json();if(!d.length)break;BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true;eiche()}catch(e){BR.ok=false}
   drawBoard()})().finally(()=>{BR.lauf=null}))}
 /* Spieler zusammenfassen: Es gilt der neueste Name. Gleicher Name auf App und Webseite ist derselbe Spieler */
-function spielerListe(){
+function spielerListe(ab,duell){   // ab: nur Runden seit diesem Zeitpunkt; duell: nur das heutige Tages-Duell
   const nm={},sp={},ich=DB.uid,da=new Set(BR.rows.filter(q=>q.uid===ich).map(q=>q.ts));
-  const rows=BR.rows.concat(DB.runs.filter(q=>validRun(q)&&q.sv===3&&!da.has(q.ts)).map(q=>({uid:ich,player:pname(),mode:q.mode,spm:Math.round(q.score/q.dur*60),acc:q.acc,ts:q.ts})));   // eigene Runden sind sofort da, auch ohne Internet
+  const rows=BR.rows.concat(DB.runs.filter(q=>validRun(q)&&q.sv===3&&!da.has(q.ts)).map(q=>({uid:ich,player:pname(),mode:q.mode==='duell'?'arena':q.mode,spm:Math.round(q.score/q.dur*60),acc:q.acc,ts:q.ts})));   // eigene Runden sind sofort da, auch ohne Internet
   for(const q of rows)if(!nm[q.uid]||q.ts>nm[q.uid].ts)nm[q.uid]={ts:q.ts,n:q.player};nm[ich]={ts:0,n:pname()};
-  for(const q of rows){if(!MODES[q.mode]||!shown(q.mode))continue;const n=nm[q.uid].n.trim(),k=n.toLowerCase(),p=sp[k]||(sp[k]={n,ich:false,zuletzt:0,m:{}}),m=p.m[q.mode]||(p.m[q.mode]={spm:-1,acc:0,ts:0,n:0});
+  const heute=tagKey(Date.now());
+  for(const q of rows){if(duell?q.mode!=='arena'||tagKey(q.ts)!==heute:q.mode==='arena'||!MODES[q.mode]||!shown(q.mode)||q.ts<(ab||0))continue;const n=nm[q.uid].n.trim(),k=n.toLowerCase(),p=sp[k]||(sp[k]={n,ich:false,zuletzt:0,m:{}}),m=p.m[q.mode]||(p.m[q.mode]={spm:-1,acc:0,ts:0,n:0});
     if(q.uid===ich)p.ich=true;p.zuletzt=Math.max(p.zuletzt,q.ts);m.n++;if(q.spm>m.spm)Object.assign(m,{spm:q.spm,acc:q.acc,ts:q.ts})}
   return Object.values(sp);
 }
 const vorZeit=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5+.5);return d<=0?'heute':d===1?'gestern':`vor ${d} Tagen`};
 function drawBoard(){
   $('#lbName').placeholder=autoName;$('#lbHint').textContent=!S.share?'Speichern ist aus: Andere sehen deine neuen Runden nicht.':(S.name||'').trim()?'Neuer Name gilt ab der nächsten Runde.':`Ohne Namen erscheinst du als „${autoName}“.`;
-  const P=spielerListe(),a=$('#cmpTable'),b=$('#lbTable'),leer=t=>`<div style="color:var(--dim);font-size:13px">${t}</div>`,mode=$('#lbMode').value||'grid';
+  const woche=$('#lbZeit').value==='woche',mo=new Date();mo.setHours(0,0,0,0);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const P=spielerListe(woche?+mo:0),a=$('#cmpTable'),b=$('#lbTable'),leer=t=>`<div style="color:var(--dim);font-size:13px">${t}</div>`,mode=$('#lbMode').value||'grid';
   const off=BR.ok===false?leer('Die Online-Rangliste ist gerade nicht erreichbar. Neue Runden werden später automatisch nachgetragen.'):'';
-  if(!P.length){a.innerHTML=b.innerHTML=off||leer(BR.ok?'Noch keine Runden.':'Lade …');return}
+  const D=spielerListe(0,true).sort((x,y)=>y.m.arena.spm-x.m.arena.spm);$('#duTable').innerHTML=D.length?'<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte</th><th>Genauigkeit</th></tr>'+D.slice(0,50).map((p,i)=>`<tr${p.ich?' style="color:var(--acc)"':''}><td>${i+1}</td><td>${esc(p.n)}</td><td>${fmt(p.m.arena.spm)}</td><td>${f1(p.m.arena.acc,0)} %</td></tr>`).join('')+'</table>':leer('Heute hat noch niemand das Tages-Duell gespielt. Du findest es unter Spielen.');
+  if(!P.length){a.innerHTML=b.innerHTML=off||leer(BR.ok?(woche?'Diese Woche hat noch niemand gespielt. Wer jetzt spielt, steht ganz oben.':'Noch keine Runden.'):'Lade …');return}
   const ks=Object.keys(MODES).filter(k=>shown(k)&&P.some(p=>p.m[k])),top=k=>Math.max(...P.map(p=>p.m[k]?p.m[k].spm:-1)),siege=p=>ks.filter(k=>p.m[k]&&p.m[k].spm===top(k)).length,ich=p=>p.ich?' style="color:var(--acc)"':'';
   P.sort((x,y)=>siege(y)-siege(x)||y.zuletzt-x.zuletzt);
   a.innerHTML=off+`<table class="cmp"><tr><th>Spieler</th>${ks.map(k=>`<th>${MODES[k].name}</th>`).join('')}<th>Zuletzt</th></tr>`+P.slice(0,50).map(p=>`<tr><td${ich(p)}><b>${esc(p.n)}</b>${p.ich?' (du)':''}</td>${ks.map(k=>{const m=p.m[k];return m?`<td${P.length>1&&m.spm===top(k)?' class="win"':''}>${fmt(m.spm)}</td>`:'<td style="color:var(--dim)">–</td>'}).join('')}<td style="color:var(--dim);white-space:nowrap">${vorZeit(p.zuletzt)}</td></tr>`).join('')+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Bestwerte in Punkten pro Minute, Grün ist der beste Wert.${P.length===1&&P[0].ich?' Sobald ein Freund mit der neuen Version spielt, taucht er hier von allein auf.':''}</div>`;
@@ -785,11 +803,11 @@ function drawBoard(){
 }
 setInterval(()=>{if(brettOffen()&&!document.hidden)uploadRuns()},30000);   // solange die Rangliste offen ist, laufend aktualisieren
 addEventListener('online',()=>uploadRuns());
-function fillSelect(sel,withAll){
-  const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).filter(shown).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
+function fillSelect(sel,withAll,ohne){
+  const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).filter(k=>shown(k)&&k!==ohne).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
   if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
 }
-$('#lbMode').addEventListener('change',drawBoard);$('#lbName').addEventListener('input',()=>setTimeout(drawBoard));document.querySelector('[data-key=share]').addEventListener('input',()=>setTimeout(()=>{drawBoard();uploadRuns()}));
+$('#lbMode').addEventListener('change',drawBoard);$('#lbZeit').addEventListener('change',drawBoard);$('#lbName').addEventListener('input',()=>setTimeout(drawBoard));document.querySelector('[data-key=share]').addEventListener('input',()=>setTimeout(()=>{drawBoard();uploadRuns()}));
 
 /* ---------- Fortschritt über die Zeit ---------- */
 const METRICS={
@@ -823,6 +841,7 @@ function drawProgress(){
 }
 $('#pgMode').addEventListener('change',drawProgress);$('#pgMetric').addEventListener('change',drawProgress);
 function toMenu(){
+  AW=null;awFertig=false;$('#btnAgain').style.display='';
   state='menu';if(document.pointerLockElement)document.exitPointerLock();
   ['#result','#pause'].forEach(s=>$(s).classList.add('hidden'));$('#menu').classList.remove('hidden');buildModes();
 }
@@ -878,12 +897,12 @@ document.addEventListener('pointerlockerror',()=>{
 });
 $('#pause').addEventListener('mousedown',e=>{if(e.target.closest('#btnAbort'))return;lock()});
 $('#btnAbort').addEventListener('click',toMenu);
-$('#btnAgain').addEventListener('click',()=>start(modeKey));
+$('#btnAgain').addEventListener('click',()=>nochmal());
 $('#btnMenu').addEventListener('click',toMenu);
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   if((e.key==='Backspace'||((e.key==='r'||e.key==='R')&&!isM(modeKey)))&&(state==='run'||state==='countdown'||state==='paused')){start(modeKey)}
-  else if(e.key==='Enter'&&state==='result'){start(modeKey)}
+  else if(e.key==='Enter'&&state==='result'&&document.activeElement.tagName!=='BUTTON'){nochmal()}
 });
 $('#btnFull').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
 $('#btnReset').addEventListener('click',()=>{if(confirm('Wirklich den ganzen Verlauf und alle Rekorde löschen?')){DB.runs=[];DB.weak={all:{n:0,e:1},c:{},h:{}};DB.wm={};DB.rank={v:5,all:{R:0,n:0},m:{}};save();buildModes()}});
@@ -1054,7 +1073,7 @@ function updateTrack(dt){
   if(t.y>TBY){t.y=TBY;t.vy=-Math.abs(t.vy);t.tvy=-Math.abs(t.tvy)}
   const b=basis(cam.yaw,cam.pitch);onTarget=rayHit(t,b.f)!==null;
   const firing=holding||S.trackAuto;
-  if(firing){st.holdT+=dt;const sec=Math.min(S.duration-1,Math.floor(S.duration-timeLeft));
+  if(firing){st.holdT+=dt;const sec=Math.min(DAU-1,Math.floor(DAU-timeLeft));
     if(st.bins[sec]===undefined)st.bins[sec]={on:0,all:0};st.bins[sec].all+=dt;
     if(onTarget){st.onT+=dt;st.score+=dt*100;st.bins[sec].on+=dt}
     const c=toCam(b,t.x,t.y,t.z),sp=Math.hypot(t.vx,t.vy);
@@ -1088,6 +1107,7 @@ function drawSegs(segs,b,fpx){
 function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
   r=Math.min(255,Math.round(r*k));g=Math.min(255,Math.round(g*k));b=Math.min(255,Math.round(b*k));return`rgb(${r},${g},${b})`}
 function drawCrosshair(c,cx,cy,sc){
+  if(S.chCode){chZeichne(c,cx,cy,sc*(c===ctx?Math.max(.5,H/1080):1),S.chCode);return}
   const sz=S.chSize*sc,th=S.chThick*sc,gap=S.chGap*sc;
   const draw=(col,ex)=>{c.fillStyle=col;
     const t=th+ex*2;
@@ -1146,7 +1166,7 @@ function render(now){
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='700 130px Bahnschrift,"Segoe UI",sans-serif';
     
     ctx.fillStyle='#ffd35c';hudText(isLocked()?Math.max(1,Math.ceil(cd)):'…',W/2,H*0.3);ctx.shadowBlur=0;
-    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);
+    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);if(AW){ctx.fillStyle='#ffd35c';hudText(`Aufwärmen ${AW.i+1} von ${AWP.length}: ${MODES[modeKey].name}`,W/2,H*0.3-100)}
   }
 }
 const gapH=()=>S.chGap+S.chThick+3;
@@ -1157,12 +1177,14 @@ function showResult(r,best,rinfo){
   const m=MODES[r.mode],tr=isTr(r.mode);
   $('#rMode').textContent=(r.mode==='map'&&r.map?m.name+' · '+r.map+' · '+r.scen:m.name)+' · '+r.dur+' Sekunden';
   $('#rScore').textContent=fmt(r.score);
-  $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">Rekord: ${fmt(best)} (${fmt(r.score-best)} zum Rekord)</span>`;
+  $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">${r.score===best?'Rekord eingestellt':`Noch ${fmt(best-r.score+1)} Punkte bis zu einem neuen Rekord (${fmt(best)})`}</span>`;
   const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
     :[['Genauigkeit',r.acc.toFixed(1).replace('.',',')+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',',')+' s':'–']];
   if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand geschossen',(r.still||0)+' %']);
+  if(isM(r.mode))items.push(['Schwierigkeit',stufeName(r.lv)]);
   $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
-  $('#rRank').innerHTML=rankResultHTML(rinfo);
+  $('#rRank').innerHTML=r.mode==='duell'?`<small style="color:var(--dim)">${duVersuche()>=DUMAX?'Das war dein letzter Versuch für heute.':`Versuch ${duVersuche()} von ${DUMAX}.`} Wie du gegen die anderen stehst, siehst du unter Rangliste.</small>`:rankResultHTML(rinfo);
+  $('#rCharts').style.display=$('#btnShare').style.display='';$('#btnAgain').style.display=r.mode==='duell'&&duVersuche()>=DUMAX?'none':'';
   $('#result').classList.remove('hidden');
   drawMap(tr);drawHistory(r);
 }
@@ -1171,7 +1193,7 @@ function drawMap(tr){
   const c=$('#rC1'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
   $('#rC1t').textContent=tr?'Auf Ziel pro Sekunde':'Wo landen deine Schüsse?';
   if(tr){
-    const bins=st.bins,n=S.duration,bw=(w-20)/n;x.fillStyle='#453a66';x.fillRect(0,h-30,w,1);
+    const bins=st.bins,n=lastRes.dur,bw=(w-20)/n;x.fillStyle='#453a66';x.fillRect(0,h-30,w,1);
     for(let i=0;i<n;i++){const bn=bins[i];const p=bn&&bn.all>0.2?bn.on/bn.all:0;
       x.fillStyle=bn&&bn.all>0.2?ACC:'#453a66';x.fillRect(10+i*bw+1,h-30-p*(h-60),Math.max(1,bw-2),p*(h-60)+(bn?0:1))}
     x.fillStyle='#b5a9c9';x.font='14px Bahnschrift,Segoe UI';x.fillText('0 s',10,h-8);x.textAlign='right';x.fillText(n+' s',w-10,h-8);x.textAlign='left';
@@ -1212,9 +1234,9 @@ function fillMaps(){
 $('#mapSel').addEventListener('change',()=>{S.mapName=$('#mapSel').value;S.mapScen=0;save();fillMaps();buildModes()});
 $('#scSel').addEventListener('change',()=>{S.mapScen=+$('#scSel').value;save();fillMaps();buildModes()});
 function buildModes(){
-  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawBoard();drawProgress();
+  buildTop();  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false,'duell');fillSelect('#pgMode',true);drawBoard();drawProgress();
   $('#modes').innerHTML='';$('#modesM').innerHTML='';if(!GFX||!window.ROBOTER)$('#modesM').innerHTML='';
-  for(const k in MODES){if(!shown(k))continue;const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score),rk=DB.rank.m[k];
+  for(const k in MODES){if(!shown(k)||k==='duell')continue;const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score),rk=DB.rank.m[k];
     const d=document.createElement('button');d.className='card';
     d.innerHTML=`<h3>${m.name}</h3><p>${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</p><div class="best"><span>${sc.length?`Rekord in ${S.duration} s`:'Noch nicht gespielt'}${rk?`<br><span style="color:${RCOL[rBand(rk.R)]}">${rName(rk.R)}${rk.n<3?'?':''}</span>`:''}</span>${sc.length?`<b>${fmt(Math.max(...sc))}</b>`:''}</div>`;
     d.addEventListener('click',()=>{d.blur();start(k)});(m.m3?$('#modesM'):$('#modes')).appendChild(d)}
@@ -1231,7 +1253,7 @@ function refreshUI(){
   $('#calibNote').textContent=(S.countScale&&Math.abs(S.countScale-1)>0.001)?`Korrektur ×${f1(S.countScale,3)} aktiv`:'';
   const v=cm360();$('#cm360').textContent=`= ${v.toFixed(1).replace('.',',')} cm pro 360°  (${degPerCount().toFixed(4)}° pro Mauszähler)`;
   document.querySelectorAll('[data-out]').forEach(o=>o.textContent=S[o.dataset.out]);
-  const c=$('#chprev').getContext('2d');c.clearRect(0,0,180,180);drawCrosshair(c,90,90,2);
+  const c=$('#chprev').getContext('2d');c.clearRect(0,0,180,180);drawCrosshair(c,90,90,2);chUi();
 }
 document.querySelectorAll('[data-key]').forEach(el=>{
   const k=el.dataset.key;
@@ -1265,7 +1287,7 @@ const HPMAX=150,/* sp Tempo, ex Zeit zum Treffen, z Entfernung, er Streuung, rc 
  DIFF={leicht:{sp:.45,ex:2.3,z:.58,er:.25,rc:.25},mittel:{sp:.65,ex:1.7,z:.72,er:.5,rc:.5},schwer:{sp:1,ex:1,z:1,er:1,rc:1}};
 let bots=[],dead=[],shards=[],pops=[],tracers=[],world=null,cool=0,sprayN=0,lastShot=-9,kick=0,bobT=0;
 const pl={x:0,y:0,z:0,vx:0,vy:0,vz:0,cr:0,gr:true},rec={p:0,y:0,tp:0,ty:0},keys={};
-const dif=()=>DIFF[S.diff]||DIFF.mittel,wp=()=>WEAP[S.weapon]||WEAP.gewehr,eyePos=()=>isM(modeKey)?[pl.x,pl.y+1.6-.45*pl.cr,pl.z]:[0,0,0];
+const dif=()=>st&&st.D||DIFF.mittel,wp=()=>WEAP[S.weapon]||WEAP.gewehr,eyePos=()=>isM(modeKey)?[pl.x,pl.y+1.6-.45*pl.cr,pl.z]:[0,0,0];
 const vYaw=()=>cam.yaw+(isM(modeKey)?rec.y:0),vPitch=()=>Math.max(-1.55,Math.min(1.55,cam.pitch+(isM(modeKey)?rec.p:0)));
 const plSpeed=()=>Math.hypot(pl.vx,pl.vz),moveErr=()=>pl.gr?Math.max(0,Math.min(1,(plSpeed()/5.4-.27)/.5)):1.4;
 /* Kisten: Mitte x,y,z und Größe. zone = Bereich, in dem du laufen kannst */
@@ -1282,7 +1304,7 @@ function makeWorld(k){
     w.zone=[-19.6,19.6,-19.6,19.6];w.spots=[[-17,17],[17,-17],[17,17],[-17,-17],[0,17.5],[0,-17.5],[17.5,0],[-17.5,0],[-9,10.5],[9,-10.5],[-12.5,-8],[12.5,8],[-5,3],[5,-3],[-6,-14],[6,14],[12,-3],[-12,3]]}
   return w;
 }
-function resetM(){bots=[];dead=[];shards=[];pops=[];tracers=[];cool=0;sprayN=0;lastShot=-9;kick=0;Object.assign(rec,{p:0,y:0,tp:0,ty:0});
+function resetM(){if(isM(modeKey))st.D=diffVon(stufeVon(modeKey));bots=[];dead=[];shards=[];pops=[];tracers=[];cool=0;sprayN=0;lastShot=-9;kick=0;Object.assign(rec,{p:0,y:0,tp:0,ty:0});
   Object.assign(pl,{x:0,y:0,z:modeKey==='arena'?-6:0,vx:0,vy:0,vz:0,cr:0,gr:true});world=isM(modeKey)?makeWorld(modeKey):null;
   Object.assign(st,{kills:0,hs:0,streak:0,maxStreak:0,still:0,leaks:0,nextAt:0,group:0,side:1,ttk:0})}
 const GRAU=[.66,.68,.71],ROT=[.88,.13,.18];
@@ -1429,6 +1451,113 @@ addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{f
 /* Figur im Menü mit der Maus drehen */
 addEventListener('mousedown',e=>{if(state==='menu'&&e.target.id==='menu'||e.target.id==='stage')show.drag=e.clientX});addEventListener('mousemove',e=>{if(show.drag&&state==='menu'){show.yaw-=(e.clientX-show.drag)*.008;show.drag=e.clientX}});addEventListener('mouseup',()=>{show.drag=0});
 /*MODELLE>>*/
+/*<<EXTRAS*/
+/* ---------- Extras: Aufwärmen, Tages-Duell, Trainingsserie, Schwächen-Satz, Rang-Eichung, Fadenkreuz-Code, Datensicherung ---------- */
+const tagKey=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+/* ----- Aufwärmen: 5 Übungen zu je 60 s ohne Unterbrechung ----- */
+const AWP=['grid','micro','head','strafe','track'];
+function awStart(){AW={i:0,res:[]};awFertig=false;start(AWP[0])}
+function awWeiter(res,best){   // nach jeder Übung; true = es geht direkt weiter
+  if(!AW)return false;AW.res.push({res,best});if(++AW.i<AWP.length){start(AWP[AW.i]);return true}
+  const L=AW.res;AW=null;awFertig=true;$('#rMode').textContent='Aufwärmen · 5 Minuten';$('#rScore').textContent='Fertig';
+  const re=L.filter(q=>q.best===null||q.res.score>q.best).length;$('#rRec').innerHTML=re?`<span class="rec">${re===1?'1 NEUER REKORD':re+' NEUE REKORDE'}</span>`:'<span style="color:var(--dim)">Du bist warm. Viel Erfolg in Valorant!</span>';
+  $('#rRank').innerHTML='';$('#rTipp').textContent='';$('#rStats').innerHTML=L.map(q=>`<div class="stat"><span>${MODES[q.res.mode].name}</span><b>${fmt(q.res.score)}</b><span>${f1(q.res.acc,0)} %${q.best!==null&&q.res.score>q.best?' · Rekord':''}</span></div>`).join('');
+  $('#rCharts').style.display='none';$('#btnShare').style.display='none';$('#result').classList.remove('hidden');return true;
+}
+const nochmal=()=>awFertig?awStart():start(modeKey);
+/* ----- Tages-Duell: Jeder bekommt am selben Tag genau dieselben Ziele in derselben Reihenfolge ----- */
+const DUMAX=3,duVersuche=()=>DB.duell&&DB.duell.tag===tagKey(Date.now())?DB.duell.n:0;
+function duellZiele(tag){
+  const r=SensKern.rng([...tag].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,17)),a=[];let x=0,y=0;
+  for(let i=0;i<400;i++){let nx=x,ny=y;for(let g=0;g<40;g++){const w=r()*6.2832,d=r()<.4?1+r()*1.5:3+r()*5;nx=x+Math.cos(w)*d;ny=y+Math.sin(w)*d*.6;if(Math.abs(nx)<=5.5&&Math.abs(ny)<=2.8)break;nx=-x*.5;ny=-y*.5}x=nx;y=ny;a.push({x,y,r:[.22,.3,.38][Math.floor(r()*3)]})}
+  return a;
+}
+/* ----- Trainingsserie ----- */
+function tagMerken(t){const k=tagKey(t);if(!DB.tage.includes(k)){DB.tage.push(k);DB.tage=DB.tage.slice(-400)}}
+function serie(){const s=new Set(DB.tage||[]),d=new Date();d.setHours(12,0,0,0);if(!s.has(tagKey(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(tagKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function serieText(){
+  const n=serie(),h=DB.runs.filter(r=>tagKey(r.ts)===tagKey(Date.now())).length,T=n===1?'1 Tag':n+' Tage';
+  if(!n)return'Heute ist ein guter Tag, um eine Trainingsserie zu starten.';
+  return h?`Trainingsserie: <b>${T}</b>. Heute ${h===1?'1 Runde':h+' Runden'} gespielt.`:`Trainingsserie: <b>${T}</b>. Spiel heute eine Runde, dann werden es ${n+1}.`;
+}
+/* ----- Ein Satz zur größten Schwäche, nur wenn sie über mehrere Durchgänge klar ist ----- */
+function schwaecheSatz(mode){
+  if(!['grid','six','flick','micro'].includes(mode))return'';
+  const q=rankCells(mode)[0];if(!q||q.lv<1.08||(DB.weak.h[q.id]||[]).length<4)return'';
+  return`Tipp: ${q.id&1?'Weite Flicks':'Kurze Korrekturen'} nach ${DIRN[q.id>>1].replace('-',' ')} fallen dir gerade am schwersten. Der Trainer gibt dir davon mehr.`;
+}
+/* ----- Karten für Aufwärmen und Duell im Menü ----- */
+function buildTop(){
+  $('#serie').innerHTML=serieText();const box=$('#modesT');box.innerHTML='';
+  const k=(n,d,l,b,f,aus)=>{const e=document.createElement('button');e.className='card';e.disabled=!!aus;if(aus)e.style.opacity=.6;e.innerHTML=`<h3>${n}</h3><p>${d}</p><div class="best"><span>${l}</span>${b?`<b>${b}</b>`:''}</div>`;e.addEventListener('click',()=>{e.blur();f()});box.appendChild(e)};
+  if(GFX&&window.ROBOTER)k('Aufwärmen','5 Übungen am Stück, je 60 Sekunden. Ideal direkt vor Valorant.','Gridshot, Microflicks, Kopfjagd, Strafe-Duell, Tracking','',awStart);
+  const n=duVersuche(),h=DB.runs.filter(r=>r.mode==='duell'&&tagKey(r.ts)===tagKey(Date.now())).map(r=>r.score);
+  k('Tages-Duell','Alle bekommen heute genau dieselben Ziele. Der beste von 3 Versuchen zählt.',n>=DUMAX?'Morgen gibt es ein neues Duell':`Noch ${DUMAX-n===1?'1 Versuch':DUMAX-n+' Versuche'}`,h.length?fmt(Math.max(...h)):'',()=>start('duell'),n>=DUMAX);
+}
+/* ----- Ränge der Roboter-Übungen an echten Runden eichen: Wer in den klassischen Übungen z. B. Platin ist, soll mit seinem
+   typischen Ergebnis auch dort etwa Platin sein. Die Schätzung zählt anfangs mit und verliert mit jeder Runde an Gewicht ----- */
+const REFM=['head','strafe','peek'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
+const faktorVon=i=>{const k=Math.min(23,Math.floor(i));return Math.exp(LC[k]+(LC[k+1]-LC[k])*Math.min(1,i-k))};
+function eiche(){
+  const sp={},med=a=>SensKern.quant(a,.5);for(const q of BR.rows){const p=sp[q.uid]||(sp[q.uid]={});(p[q.mode]||(p[q.mode]=[])).push(q.spm)}
+  const neu={};let anders=false;
+  for(const m of REFM){let s=6*Math.log(REF[m]),w=6;for(const p of Object.values(sp)){const kl=['grid','six','micro'].filter(k=>p[k]&&p[k].length>=2);if(!kl.length||!p[m]||p[m].length<2)continue;
+      const i=kl.reduce((a,k)=>a+scoreToIdx(med(p[k]),REF[k]),0)/kl.length,g=Math.min(15,p[m].length);s+=g*Math.log(med(p[m])/faktorVon(i));w+=g}
+    neu[m]=Math.round(Math.max(REF[m]*.4,Math.min(REF[m]*2.5,Math.exp(s/w))));if(Math.abs(neu[m]/refOf(m)-1)>.02)anders=true}
+  if(!anders)return;DB.ref=neu;for(const m of REFM)delete DB.rank.m[m];for(const r of DB.runs)if(REFM.includes(r.mode))updateRanks(r);save();if(state==='menu')buildModes();
+}
+/* ----- Schwierigkeit „Passt sich an“: Stufe 0 leicht, 1 mittel, 2 schwer, fließend dazwischen; ändert sich nur zwischen den Runden ----- */
+const MAL=[.7,1,1.6],misch2=(a,b,k)=>a+(b-a)*k;   // Punkte-Faktor je Stufe, damit schwerer spielen sich lohnt und Ranglisten fair bleiben
+const stufeVon=m=>S.diff==='leicht'?0:S.diff==='schwer'?2:S.diff==='mittel'?1:Math.max(0,Math.min(2,(DB.stufe&&DB.stufe[m])??1));
+function diffVon(s){const i=Math.min(1,Math.floor(s)),k=s-i,A=[DIFF.leicht,DIFF.mittel,DIFF.schwer],o={mal:misch2(MAL[i],MAL[i+1],k),s};for(const q of['sp','ex','z','er','rc'])o[q]=misch2(A[i][q],A[i+1][q],k);return o}
+function stufeNach(r){
+  if(S.diff!=='auto'||!isM(r.mode)||(isTr(r.mode)?r.holdT<10:r.kills<6&&r.shots<20))return'';
+  const alt=stufeVon(r.mode),d=r.acc>=62?.15:r.acc<=42?-.15:0,neu=+Math.max(0,Math.min(2,alt+d)).toFixed(2);(DB.stufe||(DB.stufe={}))[r.mode]=neu;
+  return neu>alt?'Stark! Die nächste Runde wird etwas schwerer und bringt mehr Punkte.':neu<alt?'Die nächste Runde wird etwas leichter.':'';
+}
+const stufeName=s=>s<.25?'Leicht':s<.75?'Leicht bis mittel':s<1.25?'Mittel':s<1.75?'Mittel bis schwer':'Schwer';
+/* ----- Fadenkreuz-Code aus Valorant (nur das normale Fadenkreuz, ohne Zielfernrohr und ohne Bewegungsfehler) ----- */
+const CHF=['#ffffff','#00ff00','#7fff00','#dfff00','#ffff00','#00ffff','#ff00ff','#ff0000'];
+function chLesen(t){
+  const q=String(t).trim().split(';').map(v=>v.trim());if(q[0]!=='0'||q.length<3||q.length>300)return null;
+  const i=q.indexOf('P');if(i<0)return null;const p={};
+  for(let k=i+1;k+1<q.length&&!/^[AS]$/.test(q[k]);k+=2){if(!/^[01]?[a-z]$/.test(q[k]))return null;p[q[k]]=q[k+1]}
+  const z=(k,d,lo,hi)=>{const v=p[k]===undefined?d:parseFloat(p[k]);return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d},an=(k,d)=>z(k,d,0,1)>=.5;
+  const c=z('c',0,0,8),u=/^([0-9a-f]{6})/i.exec(p.u||''),l=(n,d)=>({t:z(n+'t',d.t,0,10),l:z(n+'l',d.l,0,20),v:an(n+'g',0)?z(n+'v',d.l,0,20):null,o:z(n+'o',d.o,0,40),a:an(n+'b',1)?z(n+'a',d.a,0,1):0});
+  return{farbe:c===8&&u?'#'+u[1].toLowerCase():CHF[c]||'#ffffff',rand:an('h',1)?{t:z('t',1,0,6),a:z('o',.5,0,1)}:null,punkt:an('d',0)?{t:z('z',2,1,6),a:z('a',1,0,1)}:null,innen:l('0',{t:2,l:6,o:3,a:.8}),aussen:l('1',{t:2,l:2,o:10,a:.35})};
+}
+function chZeichne(c,cx,cy,sc,k){   // 1 Einheit = 1 Bildpunkt bei 1080 Zeilen
+  const teil=(x,y,w,h,a)=>{if(w<=0||h<=0||a<=0)return;if(k.rand&&k.rand.a>0&&k.rand.t>0){const e=k.rand.t*sc;c.globalAlpha=k.rand.a*a;c.fillStyle='#000';c.beginPath();c.rect(x-e,y-e,w+2*e,h+2*e);c.rect(x+w,y,-w,h);c.fill('evenodd')}c.globalAlpha=a;c.fillStyle=k.farbe;c.fillRect(x,y,w,h)};
+  for(const g of[k.aussen,k.innen]){const t=g.t*sc,l=g.l*sc,v=(g.v===null?g.l:g.v)*sc,o=g.o*sc;teil(cx-o-l,cy-t/2,l,t,g.a);teil(cx+o,cy-t/2,l,t,g.a);teil(cx-t/2,cy-o-v,t,v,g.a);teil(cx-t/2,cy+o,t,v,g.a)}
+  if(k.punkt){const t=k.punkt.t*sc;teil(cx-t/2,cy-t/2,t,t,k.punkt.a)}c.globalAlpha=1;
+}
+function chUi(){$('#chAus').style.display=S.chCode?'':'none';$('#chMsg').textContent=S.chCode?'Code aus Valorant ist aktiv. Die Regler wirken erst wieder, wenn du ihn entfernst.':''}
+$('#chOk').addEventListener('click',()=>{const k=chLesen($('#chIn').value);if(!k){$('#chMsg').textContent='Das ist kein gültiger Fadenkreuz-Code. In Valorant: Einstellungen, Fadenkreuz, Profilcode kopieren.';return}S.chCode=k;S.chText=$('#chIn').value.trim();$('#chIn').value='';save();refreshUI();chUi()});
+$('#chAus').addEventListener('click',()=>{S.chCode=null;S.chText='';save();refreshUI();chUi()});
+/* ----- Daten sichern und auf einem anderen PC laden ----- */
+$('#btnSichern').addEventListener('click',()=>{save();const t=JSON.stringify({art:'aim-trainer',v:1,am:Date.now(),haupt:DB,sens:SFD}),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=`aim-trainer-${tagKey(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#sichMsg').textContent=`${DB.runs.length} Runden gesichert. Bewahr die Datei gut auf.`});
+function sichPruefe(t){   // nur bekannte, saubere Werte übernehmen
+  let q;try{q=JSON.parse(t)}catch(e){return null}const h=q&&q.haupt;if(!q||q.art!=='aim-trainer'||q.v!==1||!h||!Array.isArray(h.runs)||typeof h.settings!=='object'||!h.settings)return null;
+  h.runs=h.runs.filter(r=>r&&MODES[r.mode]&&['dur','score','ts'].every(k=>Number.isFinite(r[k]))&&r.dur>0).slice(-600);for(const r of h.runs)for(const k of['acc','hits','miss','shots','onT','holdT'])r[k]=Number(r[k])||0;
+  const d={};for(const k in DEF)if(typeof h.settings[k]===typeof DEF[k])d[k]=h.settings[k];for(const k of['ui2','ui3'])d[k]=true;if(!/^#[0-9a-f]{6}$/i.test(d.targetColor||''))delete d.targetColor;const ck=typeof h.settings.chText==='string'&&chLesen(h.settings.chText);if(ck){d.chCode=ck;d.chText=h.settings.chText}h.settings=d;
+  if(typeof h.uid!=='string'||!/^[\w-]{8,80}$/.test(h.uid))delete h.uid;
+  return{haupt:h,sens:q.sens&&Array.isArray(q.sens.fertig)?q.sens:null,am:q.am};
+}
+$('#sichIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const q=f.size<3e7?sichPruefe(await f.text()):null;if(!q){$('#sichMsg').textContent='Diese Datei ist keine Sicherung vom Aim Trainer.';return}
+  if(!confirm(`Sicherung vom ${new Date(q.am).toLocaleDateString('de-DE')} mit ${q.haupt.runs.length} Runden laden? Deine jetzigen Daten hier (${DB.runs.length} Runden) werden dadurch ersetzt.`))return;
+  try{localStorage.setItem(KEY,JSON.stringify(q.haupt));if(q.sens)localStorage.setItem(SFKEY,JSON.stringify(q.sens));speicherZu=true;location.reload()}catch(x){$('#sichMsg').textContent='Laden hat nicht geklappt, der Speicher ist voll.'}
+});
+$('#btnLaden').addEventListener('click',()=>$('#sichIn').click());
+/* ----- Mehrere Sens-Tests vergleichen ----- */
+function sfMerke(s){const a=SensKern.auswertung(s);if(a.fehler)return;(SFD.verlauf||(SFD.verlauf=[])).push({ende:s.ende,basis:a.basis,dpi:a.dpi,beste:a.beste,von:a.von,bis:a.bis,rat:a.rat,sicher:a.sicher});SFD.verlauf=SFD.verlauf.slice(-20)}
+function sfVerlauf(){
+  if(!SFD.verlauf){SFD.verlauf=[];SFD.fertig.forEach(sfMerke)}const V=SFD.verlauf;if(V.length<2)return'';
+  const e=v=>v.rat==='wechseln'?v.beste:v.basis,um=(v,x,d)=>x*v.dpi/d,[a,b]=V.slice(-2),d=b.dpi,x=um(a,e(a),d),y=e(b),nah=Math.abs(Math.log(x/y))<=.15,m=SensKern.rund(Math.sqrt(x*y));
+  const satz=nah?(Math.abs(Math.log(m/b.basis))>.06?`Die letzten beiden Tests zeigen beide zu etwa <b>${sfKomma(m)}</b>. Damit lohnt sich der Wechsel.`:`Die letzten beiden Tests sagen beide: Bleib bei etwa <b>${sfKomma(m)}</b>.`):`Die letzten beiden Tests sind sich nicht einig (<b>${sfKomma(SensKern.rund(x))}</b> und <b>${sfKomma(y)}</b>). Mach an einem anderen Tag noch einen, bevor du etwas änderst.`;
+  return`<p style="margin:4px 0 8px">${satz}</p><div style="overflow-x:auto"><table class="cmp"><tr><th>Datum</th><th>Damalige Sens</th><th>Ergebnis</th><th>Guter Bereich</th><th>Sicherheit</th></tr>${V.slice(-8).reverse().map(v=>`<tr><td>${new Date(v.ende).toLocaleDateString('de-DE')}</td><td>${sfKomma(v.basis)} (${v.dpi} DPI)</td><td><b>${v.rat==='wechseln'?sfKomma(v.beste):'bleiben'}</b></td><td>${sfKomma(v.von)} bis ${sfKomma(v.bis)}</td><td>${v.sicher}</td></tr>`).join('')}</table></div>`;
+}
+/*EXTRAS>>*/
 /*<<SENS*/
 /* ---------- Sens-Finder, Rechenkern: Mausrechnung, Ziele der Übungen, Flick-Messung, Suche nach der besten Sens.
    Ohne Browser, daher einzeln testbar (sens-test.js) ---------- */
@@ -1681,7 +1810,7 @@ function sfErgebnis(el,a,s,knoepfe){
 const SFKEY='aimtrainer.sens.v2';   // eigener Speicher, Rekorde und Ränge bleiben unberührt
 let SFD={akt:null,fertig:[]};try{SFD=Object.assign(SFD,JSON.parse(localStorage.getItem(SFKEY)))}catch(e){}
 const sf={ph:'zu',roh:null,sens:.125,y:0,p:0,teil:'',ti:0,i:0,zahl:0,leer:0,m:{},r:null,sp:[],n:0,t0:0,z:[],erg:{},weiter:null,altMode:'grid',raw:0,dts:[],lt:0,kalAn:false,tr:null};
-function sfSave(){try{localStorage.setItem(SFKEY,JSON.stringify(SFD));return true}catch(e){return false}}
+function sfSave(){if(speicherZu)return true;try{localStorage.setItem(SFKEY,JSON.stringify(SFD));return true}catch(e){return false}}
 const sfKomma=v=>String(v).replace('.',',');
 /* ----- Menü ----- */
 function sfKnopf(t,f,sec){const b=document.createElement('button');b.className='btn'+(sec?' sec':'');b.textContent=t;b.addEventListener('click',f);return b}
@@ -1700,7 +1829,7 @@ function sfMenu(){
     const cm=()=>{const[v,d]=sfEingabe();$('#sfCm').textContent=v>0&&d>0?`Das sind ${f1(SensKern.cm360(v,d),1)} cm Mausweg für eine volle Drehung.`:''};cm();$('#sfSens').addEventListener('input',cm);$('#sfDpi').addEventListener('input',cm);
     p.append(sfKnopf('Test starten',sfNeu));
   }
-  const f=SFD.fertig;a.style.display=f.length?'':'none';a.innerHTML='<p style="margin:4px 0 8px"><b>Fertige Tests</b></p>';
+  const f=SFD.fertig;a.style.display=f.length?'':'none';a.innerHTML='<p style="margin:4px 0 8px"><b>Fertige Tests</b></p>'+sfVerlauf();
   f.slice().reverse().forEach(q=>a.append(sfKnopf('Ergebnis vom '+new Date(q.ende).toLocaleDateString('de-DE'),()=>sfZeige(q),1)));
 }
 const sfEingabe=()=>[$('#sfSens').value,$('#sfDpi').value].map(v=>/^\s*\d*[.,]?\d+\s*$/.test(v)?parseFloat(v.replace(',','.')):NaN);
@@ -1786,7 +1915,7 @@ function sfRundeFertig(){
   if(n>=SensKern.MIN&&n%2===0&&SensKern.auswertung(s).fertig){sfFertig();return}
   sfTor(sfSave()?'':'<b style="color:var(--bad)">Speichern hat nicht geklappt. Schließ das Programm nicht, sonst geht die letzte Runde verloren.</b><br>');
 }
-function sfFertig(){const s=SFD.akt;s.ende=Date.now();s.plan=null;SFD.fertig.push(s);SFD.fertig=SFD.fertig.slice(-5);SFD.akt=null;const ok=sfSave();sf.ph='zu';targets=[];sfLos();sfZeige(s,!ok)}
+function sfFertig(){const s=SFD.akt;s.ende=Date.now();s.plan=null;sfMerke(s);SFD.fertig.push(s);SFD.fertig=SFD.fertig.slice(-5);SFD.akt=null;const ok=sfSave();sf.ph='zu';targets=[];sfLos();sfZeige(s,!ok)}
 /* Tracking: Zeit auf dem Ziel, die ersten 1,5 s zum Aufspüren zählen nicht */
 function sfSpur(t){
   const q=sf.tr,dt=Math.min(.1,Math.max(0,(t-q.t)/1000));q.t=t;q.rest+=dt;while(q.rest>=1/120){q.rest-=1/120;sf.zl=[q.gehe()]}sfBild();
@@ -1868,8 +1997,8 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
   DB.rank={v:5,all:{R:0,n:0},m:{}};for(const r of DB.runs){if(r.mode==='adapt'&&!r.hd)continue;updateRanks(r)}save();   // alte Valorant-Training-Durchgänge ohne Kopf-Größe lassen sich nicht einordnen
 }
 migrateRanks();
-buildModes();uploadRuns();buildSwatches();refreshUI();requestAnimationFrame(frame);
-window.__aim={sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+if(!DB.tage)DB.tage=[...new Set(DB.runs.map(q=>tagKey(q.ts)))].sort();buildModes();uploadRuns();ladeBrett();buildSwatches();refreshUI();requestAnimationFrame(frame);
+window.__aim={duellZiele,serie,serieText,schwaecheSatz,eiche,refOf,chLesen,sichPruefe,sfVerlauf,stufeVon,diffVon,awStart,tagKey,spielerListe,get AW(){return AW},sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
 </body>
