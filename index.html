@@ -97,7 +97,7 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
 .charts .panel p{margin:8px 0 0;color:var(--dim);font-size:13px;min-height:18px}
 #stage{position:fixed;right:0;top:0;bottom:0;width:38vw;cursor:grab}
 #stage:active{cursor:grabbing}
-@media(max-width:900px){#menu{background:rgba(18,13,34,.88)}#menu .wrap{width:auto;margin:0;padding:22px 18px 50px}#stage{display:none}.charts{grid-template-columns:1fr}.setgrid{grid-template-columns:1fr}}
+@media(max-width:900px){#menu{background:rgba(18,13,34,.88)}#menu .wrap{width:100%;min-width:0;margin:0;padding:22px 18px 50px}#stage{display:none}.charts{grid-template-columns:1fr}.setgrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -134,21 +134,18 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
     </div>
     <div class="tab hidden" id="t-sens"><div id="sfBody"></div></div>
     <div class="tab hidden" id="t-board">
-      <h2>Rangliste <span class="jp">順位</span></h2>
+      <h2>Rangliste <span class="jp">順位</span></h2><p class="lead">Jede Runde wird automatisch gespeichert. Hier siehst du immer alle, die den Trainer spielen.</p>
       <div class="panel">
-          <div class="row"><label style="width:70px">Übung</label><select id="lbMode"></select></div>
-          <div class="row" id="lbSrcRow" style="display:none"><label style="width:70px">Quelle</label><select id="lbSrc"><option value="online">Online (alle Spieler)</option><option value="friends">Nur Freunde per Code</option></select></div>
-          <div id="lbHint" style="color:var(--dim);font-size:13px;margin:4px 0 6px"></div>
-          <div id="lbTable"></div>
+          <div class="row" style="flex-wrap:wrap"><label for="lbName" style="width:90px">Dein Name</label><input type="text" id="lbName" data-key="name" maxlength="20" style="width:170px"><span id="lbHint" style="color:var(--dim);font-size:13px"></span></div>
       </div>
-      <h2>Mit Freunden vergleichen <span class="jp">友達</span></h2>
+      <h2>Alle auf einen Blick <span class="jp">友達</span></h2>
+      <div class="panel"><div id="cmpTable" style="overflow-x:auto"></div></div>
+      <h2>Beste je Übung <span class="jp">最高</span></h2>
       <div class="panel">
-          <div class="row"><label style="width:90px">Dein Name</label><input type="text" data-key="name" placeholder="Name" maxlength="20" style="width:170px"></div>
-          <div class="row" id="shareRow" style="display:none"><label style="width:auto"><input type="checkbox" data-key="share"> Meine Durchgänge online teilen (mit diesem Namen)</label></div>
-          <div class="row"><button class="btn sec" id="btnCode" style="margin:0">Meinen Code kopieren</button><span id="codeMsg" style="color:var(--dim);font-size:13px"></span></div>
-          <div class="row"><input type="text" id="friendCode" placeholder="Code eines Freundes einfügen" style="flex:1"><button class="btn sec" id="btnAddF" style="margin:0">Hinzufügen</button></div>
-          <div id="cmpTable"></div>
+          <div class="row"><label for="lbMode" style="width:90px">Übung</label><select id="lbMode"></select></div>
+          <div id="lbTable" style="overflow-x:auto"></div>
       </div>
+      <div class="row" style="font-size:13px"><label style="width:auto;flex:1"><input type="checkbox" data-key="share"> Meine Runden automatisch online speichern (für alle mit dem Link sichtbar)</label></div>
     </div>
     <div class="tab hidden" id="t-prog">
       <h2>Fortschritt <span class="jp">成長</span></h2>
@@ -724,68 +721,16 @@ function rankPanelHTML(){
   return`<div class="rankpanel">${badge(a.R,56)}<div><small>Dein Rang</small><b style="color:${RCOL[rBand(a.R)]}">${rName(a.R)}</b><div class="rr"><i style="width:${Math.min(100,rRR(a.R))}%"></i></div><small>${rRR(a.R)} RR${a.n<3?` · Einstufung ${a.n}/3`:''} · Skala angelehnt an die Valorant-Ränge</small></div></div>`;
 }
 
-/* ---------- Vergleichen mit Freunden (ohne Server: per Code zum Kopieren) ---------- */
+/* ---------- Helfer für Rangliste und Fortschritt ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function bestSpm(mode){const a=DB.runs.filter(r=>r.mode===mode).map(r=>r.score/r.dur*60);return a.length?Math.round(Math.max(...a)):null}
 const validRun=r=>isTr(r.mode)?r.onT>=6:r.hits>=8;
-function myCard(){
-  const m={};
-  for(const k in MODES){if(!shown(k))continue;const rk=DB.rank.m[k],b=bestSpm(k);if(rk||b)m[k]={R:rk?+rk.R.toFixed(2):null,n:rk?rk.n:0,b}}
-  // alle bisherigen Durchgänge (die letzten 200) gehen automatisch mit: [Übung, Dauer, Punkte, Genauigkeit, Zeitpunkt]
-  const runs=DB.runs.filter(validRun).slice(-200).map(r=>[r.mode,r.dur,r.score,r.acc,r.ts]);
-  return{v:2,n:(S.name||'Ich').slice(0,20),all:DB.rank.all.n?{R:+DB.rank.all.R.toFixed(2),n:DB.rank.all.n}:null,m,runs};
-}
-const b64=u8=>{let t='';u8.forEach(x=>t+=String.fromCharCode(x));return btoa(t)};
-const unb64=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
-async function pipe(data,Stream){const st=new Stream('deflate-raw'),w=st.writable.getWriter();w.write(data);w.close();return new Uint8Array(await new Response(st.readable).arrayBuffer())}
-async function encodeCard(c){
-  const json=JSON.stringify(c);
-  if(window.CompressionStream)return'AT2:'+b64(await pipe(new TextEncoder().encode(json),CompressionStream));
-  return'AT1:'+btoa(unescape(encodeURIComponent(json)));
-}
-async function decodeCard(t){
-  try{
-    t=String(t).trim();let json;
-    if(t.startsWith('AT2:'))json=new TextDecoder().decode(await pipe(unb64(t.slice(4)),DecompressionStream));
-    else if(t.startsWith('AT1:'))json=decodeURIComponent(escape(atob(t.slice(4))));
-    else return null;
-    const c=JSON.parse(json);
-    if((c.v!==1&&c.v!==2)||typeof c.n!=='string'||typeof c.m!=='object')return null;
-    c.n=c.n.slice(0,20);
-    c.runs=(Array.isArray(c.runs)?c.runs:[]).slice(-200).filter(r=>Array.isArray(r)&&MODES[r[0]]&&r.slice(1,5).every(Number.isFinite)&&r[1]>0);
-    return c;
-  }catch(e){return null}
-}
 function copyText(t,done){
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done(true)}catch(e){done(false)}ta.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),fb);else fb();
 }
-function drawCompare(){
-  const fr=Object.values(DB.friends),box=$('#cmpTable');drawBoard();
-  if(!fr.length){box.innerHTML='<div style="color:var(--dim);font-size:13px;margin-top:8px">Noch keine Freunde. Schick deinen Code und füge hier den deines Freundes ein. Der Code enthält alle deine Durchgänge, daraus entsteht die Rangliste. Wer einen neuen Code einfügt, aktualisiert seine Werte.</div>';return}
-  const me=myCard(),rk=c=>c&&c.R!=null?`${rName(c.R)}${c.n<3?'?':''}`:'–';
-  let h=`<table class="cmp"><tr><th></th><th>${esc(me.n)} (du)</th>${fr.map(f=>`<th>${esc(f.n)}<span class="x" data-del="${esc(f.n.toLowerCase())}" title="Entfernen">×</span></th>`).join('')}</tr>`;
-  h+=`<tr><td>Gesamtrang</td><td>${rk(me.all)}</td>${fr.map(f=>`<td>${rk(f.all)}</td>`).join('')}</tr>`;
-  for(const k in MODES){
-    if(!shown(k))continue;
-    const mine=me.m[k],vals=[mine?mine.b:null].concat(fr.map(f=>f.m[k]?f.m[k].b:null)),mx=Math.max(...vals.map(v=>v||0));
-    if(!vals.some(v=>v))continue;
-    const cell=(c)=>{if(!c)return'<td>–</td>';const w=c.b&&c.b===mx&&vals.filter(v=>v===mx).length===1?' class="win"':'';return`<td${w}>${rk(c)}<br><span style="color:var(--dim)">${c.b?fmt(c.b)+' P/min':'–'}</span></td>`};
-    h+=`<tr><td>${MODES[k].name}</td>${cell(mine)}${fr.map(f=>cell(f.m[k])).join('')}</tr>`;
-  }
-  box.innerHTML=h+'</table>';drawBoard();
-  box.querySelectorAll('[data-del]').forEach(x=>x.addEventListener('click',()=>{delete DB.friends[x.dataset.del];save();drawCompare()}));
-}
-$('#btnCode').addEventListener('click',async()=>copyText(await encodeCard(myCard()),ok=>{$('#codeMsg').textContent=ok?'Code kopiert (enthält alle deine Durchgänge). Schick ihn deinem Freund.':'Kopieren ging nicht.'}));
-$('#btnAddF').addEventListener('click',async()=>{
-  const c=await decodeCard($('#friendCode').value);
-  if(!c){$('#friendCode').style.borderColor='var(--bad)';return}
-  $('#friendCode').style.borderColor='';$('#friendCode').value='';
-  DB.friends[c.n.toLowerCase()]=c;save();drawCompare();
-});
 $('#btnShare').addEventListener('click',()=>{
   const r=lastRes;if(!r)return;
-  const rk=DB.rank.m[r.mode],txt=`${S.name||'Ich'} · ${MODES[r.mode].name} ${r.dur} s: ${fmt(r.score)} Punkte, ${f1(r.acc,0)} % Genauigkeit${rk?' ('+rName(rk.R)+')':''}`;
+  const rk=DB.rank.m[r.mode],txt=`${pname()} · ${MODES[r.mode].name} ${r.dur} s: ${fmt(r.score)} Punkte, ${f1(r.acc,0)} % Genauigkeit${rk?' ('+rName(rk.R)+')':''}`;
   copyText(txt,ok=>{$('#btnShare').textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>$('#btnShare').textContent='Ergebnis kopieren',1800)});
 });
 
@@ -795,56 +740,56 @@ const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','m
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
-async function uploadRuns(){await uploadPart(false);await uploadPart(true)}
+// Ohne eigenen Namen bekommt jeder einen festen Spielernamen, damit niemand erst etwas eintragen muss
+const autoName='Spieler '+(1000+[...DB.uid].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%9000),pname=()=>(S.name||'').trim().slice(0,20)||autoName;
+const TESTORT=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // beim Entwickeln nie in die echte Rangliste schreiben
+let upLauf=null;
+function uploadRuns(){return upLauf||(upLauf=(async()=>{await uploadPart(false);await uploadPart(true)})().finally(()=>{upLauf=null;if(brettOffen())ladeBrett()}))}
 async function uploadPart(m3){   // alles, was noch nicht online ist; läuft nach jedem Durchgang und beim Start
-  if(!onlineOn()||!S.share||!(S.name||'').trim())return;
+  if(!onlineOn()||!S.share||dbg.force||TESTORT)return;
   const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3&&ONLINE_MODES.includes(r.mode)&&isM(r.mode)===m3).slice(-200);
   if(!todo.length)return;
-  const rows=todo.map(r=>({uid:DB.uid,player:S.name.trim().slice(0,20),mode:r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
+  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
   try{
     const res=await fetch(ONLINE.url+'/rest/v1/runs?on_conflict=uid,ts',{method:'POST',headers:Object.assign(sbHead(),{Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(rows)});
     if(res.ok){todo.forEach(r=>r.up=true);save()}
   }catch(e){}
 }
-async function onlineBoard(mode){
-  const q=o=>fetch(`${ONLINE.url}/rest/v1/runs?mode=eq.${mode}&select=player,uid,spm,acc,ts&order=spm.${o}&limit=${o==='desc'?10:5}`,{headers:sbHead()}).then(r=>r.ok?r.json():[]);
-  const [top,bad]=await Promise.all([q('desc'),q('asc')]);return{top,bad};
+/* ---------- Rangliste: alle Runden aller Spieler, danach nur noch das Neue nachladen ---------- */
+const BR={rows:[],last:0,ok:null,lauf:null};
+const brettOffen=()=>state==='menu'&&!$('#menu').classList.contains('hidden')&&!$('#t-board').classList.contains('hidden');
+function ladeBrett(){return BR.lauf||(BR.lauf=(async()=>{
+  try{for(let i=0;i<40;i++){const res=await fetch(`${ONLINE.url}/rest/v1/runs?select=id,uid,player,mode,spm,acc,ts&id=gt.${BR.last}&order=id.asc&limit=1000`,{headers:sbHead()});if(!res.ok)throw 0;
+    const d=await res.json();if(!d.length)break;BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true}catch(e){BR.ok=false}
+  drawBoard()})().finally(()=>{BR.lauf=null}))}
+/* Spieler zusammenfassen: Es gilt der neueste Name. Gleicher Name auf App und Webseite ist derselbe Spieler */
+function spielerListe(){
+  const nm={},sp={},ich=DB.uid,da=new Set(BR.rows.filter(q=>q.uid===ich).map(q=>q.ts));
+  const rows=BR.rows.concat(DB.runs.filter(q=>validRun(q)&&q.sv===3&&!da.has(q.ts)).map(q=>({uid:ich,player:pname(),mode:q.mode,spm:Math.round(q.score/q.dur*60),acc:q.acc,ts:q.ts})));   // eigene Runden sind sofort da, auch ohne Internet
+  for(const q of rows)if(!nm[q.uid]||q.ts>nm[q.uid].ts)nm[q.uid]={ts:q.ts,n:q.player};nm[ich]={ts:0,n:pname()};
+  for(const q of rows){if(!MODES[q.mode]||!shown(q.mode))continue;const n=nm[q.uid].n.trim(),k=n.toLowerCase(),p=sp[k]||(sp[k]={n,ich:false,zuletzt:0,m:{}}),m=p.m[q.mode]||(p.m[q.mode]={spm:-1,acc:0,ts:0,n:0});
+    if(q.uid===ich)p.ich=true;p.zuletzt=Math.max(p.zuletzt,q.ts);m.n++;if(q.spm>m.spm)Object.assign(m,{spm:q.spm,acc:q.acc,ts:q.ts})}
+  return Object.values(sp);
 }
-/* ---------- Rangliste aus allen Durchgängen (deine und die deiner Freunde) ---------- */
+const vorZeit=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5+.5);return d<=0?'heute':d===1?'gestern':`vor ${d} Tagen`};
+function drawBoard(){
+  $('#lbName').placeholder=autoName;$('#lbHint').textContent=!S.share?'Speichern ist aus: Andere sehen deine neuen Runden nicht.':(S.name||'').trim()?'Neuer Name gilt ab der nächsten Runde.':`Ohne Namen erscheinst du als „${autoName}“.`;
+  const P=spielerListe(),a=$('#cmpTable'),b=$('#lbTable'),leer=t=>`<div style="color:var(--dim);font-size:13px">${t}</div>`,mode=$('#lbMode').value||'grid';
+  const off=BR.ok===false?leer('Die Online-Rangliste ist gerade nicht erreichbar. Neue Runden werden später automatisch nachgetragen.'):'';
+  if(!P.length){a.innerHTML=b.innerHTML=off||leer(BR.ok?'Noch keine Runden.':'Lade …');return}
+  const ks=Object.keys(MODES).filter(k=>shown(k)&&P.some(p=>p.m[k])),top=k=>Math.max(...P.map(p=>p.m[k]?p.m[k].spm:-1)),siege=p=>ks.filter(k=>p.m[k]&&p.m[k].spm===top(k)).length,ich=p=>p.ich?' style="color:var(--acc)"':'';
+  P.sort((x,y)=>siege(y)-siege(x)||y.zuletzt-x.zuletzt);
+  a.innerHTML=off+`<table class="cmp"><tr><th>Spieler</th>${ks.map(k=>`<th>${MODES[k].name}</th>`).join('')}<th>Zuletzt</th></tr>`+P.slice(0,50).map(p=>`<tr><td${ich(p)}><b>${esc(p.n)}</b>${p.ich?' (du)':''}</td>${ks.map(k=>{const m=p.m[k];return m?`<td${P.length>1&&m.spm===top(k)?' class="win"':''}>${fmt(m.spm)}</td>`:'<td style="color:var(--dim)">–</td>'}).join('')}<td style="color:var(--dim);white-space:nowrap">${vorZeit(p.zuletzt)}</td></tr>`).join('')+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Bestwerte in Punkten pro Minute, Grün ist der beste Wert.${P.length===1&&P[0].ich?' Sobald ein Freund mit der neuen Version spielt, taucht er hier von allein auf.':''}</div>`;
+  const L=P.filter(p=>p.m[mode]).sort((x,y)=>y.m[mode].spm-x.m[mode].spm);
+  b.innerHTML=L.length?`<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte pro Minute</th><th>Genauigkeit</th><th>Runden</th><th>Datum</th></tr>`+L.slice(0,50).map((p,i)=>{const m=p.m[mode];return`<tr${ich(p)}><td>${i+1}</td><td>${esc(p.n)}</td><td>${fmt(m.spm)}</td><td>${f1(m.acc,0)} %</td><td>${m.n}</td><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td></tr>`}).join('')+'</table>':leer('In dieser Übung hat noch niemand gespielt.');
+}
+setInterval(()=>{if(brettOffen()&&!document.hidden)uploadRuns()},30000);   // solange die Rangliste offen ist, laufend aktualisieren
+addEventListener('online',()=>uploadRuns());
 function fillSelect(sel,withAll){
   const el=$(sel),cur=el.value;el.innerHTML=(withAll?'<option value="all">Alle Übungen</option>':'')+Object.keys(MODES).filter(shown).map(k=>`<option value="${k}">${MODES[k].name}</option>`).join('');
   if(cur&&[...el.options].some(o=>o.value===cur))el.value=cur;
 }
-async function drawBoard(){
-  const mode=$('#lbMode').value||'grid';
-  $('#lbSrcRow').style.display=onlineOn()?'':'none';$('#shareRow').style.display=onlineOn()?'':'none';
-  if(onlineOn()&&$('#lbSrc').value==='online')return drawOnlineBoard(mode);
-  $('#lbHint').textContent='';
-  const me=(S.name||'Ich').slice(0,20),all=[];
-  for(const r of DB.runs)if(r.mode===mode&&validRun(r))all.push({n:me,me:true,p:r.score/r.dur*60,acc:r.acc,ts:r.ts});
-  for(const f of Object.values(DB.friends))for(const r of f.runs||[])if(r[0]===mode)all.push({n:f.n,me:false,p:r[2]/r[1]*60,acc:r[3],ts:r[4]});
-  const box=$('#lbTable');
-  if(!all.length){box.innerHTML='<div style="color:var(--dim);font-size:13px">Noch keine Durchgänge in dieser Übung.</div>';return}
-  all.sort((a,b)=>b.p-a.p);
-  const row=(x,i)=>`<tr${x.me?' style="color:var(--acc)"':''}><td>${i}</td><td>${esc(x.n)}</td><td>${fmt(Math.round(x.p))}</td><td>${f1(x.acc,0)} %</td><td>${new Date(x.ts).toLocaleDateString('de-DE')}</td></tr>`;
-  const top=all.slice(0,10),bad=all.length>10?all.slice(-5):[];
-  let h='<table class="cmp"><tr><th>#</th><th>Spieler</th><th>P/min</th><th>Genau.</th><th>Datum</th></tr>'+top.map((x,i)=>row(x,i+1)).join('');
-  if(bad.length)h+='<tr><th colspan="5" style="padding-top:10px">Schwächste Versuche</th></tr>'+bad.map((x,i)=>row(x,all.length-bad.length+i+1)).join('');
-  box.innerHTML=h+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">${all.length} Durchgänge von ${new Set(all.map(x=>x.n)).size} Spielern, sortiert nach Punkten pro Minute.</div>`;
-}
-async function drawOnlineBoard(mode){
-  const box=$('#lbTable'),mine=DB.uid;
-  $('#lbHint').textContent=(S.name||'').trim()?(S.share?'':'Teilen ist aus: Deine Durchgänge erscheinen hier nicht.'):'Trag oben deinen Namen ein, damit deine Durchgänge hier auftauchen.';
-  box.innerHTML='<div style="color:var(--dim);font-size:13px">Lade …</div>';
-  let d;try{d=await onlineBoard(mode)}catch(e){d=null}
-  if(!d){box.innerHTML='<div style="color:var(--dim);font-size:13px">Online-Rangliste gerade nicht erreichbar.</div>';return}
-  if(!d.top.length){box.innerHTML='<div style="color:var(--dim);font-size:13px">Noch keine Durchgänge in dieser Übung.</div>';return}
-  const row=(x,i)=>`<tr${x.uid===mine?' style="color:var(--acc)"':''}><td>${i}</td><td>${esc(x.player)}</td><td>${fmt(x.spm)}</td><td>${f1(x.acc,0)} %</td><td>${new Date(x.ts).toLocaleDateString('de-DE')}</td></tr>`;
-  let h='<table class="cmp"><tr><th>#</th><th>Spieler</th><th>P/min</th><th>Genau.</th><th>Datum</th></tr>'+d.top.map((x,i)=>row(x,i+1)).join('');
-  if(d.bad.length&&d.bad[0].spm<d.top[d.top.length-1].spm)h+='<tr><th colspan="5" style="padding-top:10px">Schwächste Versuche</th></tr>'+d.bad.reverse().map(x=>row(x,'–')).join('');
-  box.innerHTML=h+'</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Alle Spieler, sortiert nach Punkten pro Minute.</div>';
-}
-$('#lbMode').addEventListener('change',drawBoard);$('#lbSrc').addEventListener('change',drawBoard);
+$('#lbMode').addEventListener('change',drawBoard);$('#lbName').addEventListener('input',()=>setTimeout(drawBoard));document.querySelector('[data-key=share]').addEventListener('input',()=>setTimeout(()=>{drawBoard();uploadRuns()}));
 
 /* ---------- Fortschritt über die Zeit ---------- */
 const METRICS={
@@ -1267,14 +1212,14 @@ function fillMaps(){
 $('#mapSel').addEventListener('change',()=>{S.mapName=$('#mapSel').value;S.mapScen=0;save();fillMaps();buildModes()});
 $('#scSel').addEventListener('change',()=>{S.mapScen=+$('#scSel').value;save();fillMaps();buildModes()});
 function buildModes(){
-  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawCompare();drawProgress();
+  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false);fillSelect('#pgMode',true);drawBoard();drawProgress();
   $('#modes').innerHTML='';$('#modesM').innerHTML='';if(!GFX||!window.ROBOTER)$('#modesM').innerHTML='';
   for(const k in MODES){if(!shown(k))continue;const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score),rk=DB.rank.m[k];
     const d=document.createElement('button');d.className='card';
     d.innerHTML=`<h3>${m.name}</h3><p>${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</p><div class="best"><span>${sc.length?`Rekord in ${S.duration} s`:'Noch nicht gespielt'}${rk?`<br><span style="color:${RCOL[rBand(rk.R)]}">${rName(rk.R)}${rk.n<3?'?':''}</span>`:''}</span>${sc.length?`<b>${fmt(Math.max(...sc))}</b>`:''}</div>`;
     d.addEventListener('click',()=>{d.blur();start(k)});(m.m3?$('#modesM'):$('#modes')).appendChild(d)}
 }
-function setTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='t-'+t));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('#menu').scrollTop=0;if(t==='prog')drawProgress();if(t==='sens')sfMenu()}
+function setTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='t-'+t));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('#menu').scrollTop=0;if(t==='prog')drawProgress();if(t==='sens')sfMenu();if(t==='board'){drawBoard();uploadRuns()}}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 function buildSwatches(){
   const box=$('#swatches');box.innerHTML='';
@@ -1923,7 +1868,7 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
 }
 migrateRanks();
 buildModes();uploadRuns();buildSwatches();refreshUI();requestAnimationFrame(frame);
-window.__aim={sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+window.__aim={sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
 </body>
