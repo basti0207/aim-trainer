@@ -1248,6 +1248,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 // Installation direkt an, öffnet ein Klick den Dialog, sonst erklärt der Knopf den Weg über das Browser-Menü.
 let installEv=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone||location.protocol==='file:';
+{const st=/[?&]stand=(\d{4})(\d\d)(\d\d)/.exec(location.search);if(st&&/Electron/.test(navigator.userAgent))$('#installMsg').textContent=`Fassung vom ${st[3]}.${st[2]}.${st[1]}. Neue Fassungen holt sich die App beim Start von selbst.`}
 if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-Version: ZIP (ca. 160 MB) entpacken, Aim Trainer.exe starten. Bei einer Windows-Warnung: Weitere Informationen, Trotzdem ausführen.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#btnInstall').classList.remove('hidden')});
 $('#btnInstall').addEventListener('click',async()=>{
