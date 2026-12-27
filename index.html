@@ -9,95 +9,132 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--bg:#120d22;--panel:rgba(27,20,48,.86);--panel2:rgba(43,32,72,.95);--line:#453a66;--txt:#fbf4ee;--dim:#b5a9c9;--acc:#ff5470;--sun:#ffd35c;--good:#5fe3a1;--bad:#ff6b74;--f:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif;--jp:"Yu Gothic UI",Meiryo,"Hiragino Sans",sans-serif}
+:root{--bg:#100c1c;--panel:rgba(24,19,40,.9);--panel2:#241c3b;--line:#3a3156;--txt:#f7f2ee;--dim:#a99fbe;--acc:#ff5470;--sun:#ffd35c;--good:#5fe3a1;--bad:#ff6b74;--f:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
 canvas#gl,canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh}
 canvas#c{cursor:none}
-.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(18,13,34,.8);scrollbar-color:var(--line) transparent}
-.screen.hidden,.tab.hidden{display:none}
-#menu{justify-content:flex-start;background:linear-gradient(100deg,rgba(18,13,34,.96) 0,rgba(18,13,34,.9) 46%,rgba(18,13,34,.25) 66%,rgba(18,13,34,0) 80%)}
-#menu::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,84,112,.5) 1.3px,transparent 1.7px) 0 0/11px 11px;-webkit-mask:linear-gradient(200deg,transparent 62%,#000 125%);mask:linear-gradient(200deg,transparent 62%,#000 125%)}
-#menu .wrap{position:relative;width:min(860px,58vw);margin-left:clamp(20px,4vw,84px);padding:30px 0 60px}
-.wrap{width:min(1120px,95vw);padding:30px 0 48px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
-.topbtns{display:flex;gap:8px;flex-wrap:wrap}
-h1{margin:0;font-family:var(--f);font-size:clamp(34px,4.4vw,62px);line-height:.92;letter-spacing:-.01em;font-weight:700;text-transform:uppercase;transform:skewX(-8deg);transform-origin:left bottom}
-h1 span{color:var(--acc);margin-left:.18em}
-.sub{color:var(--dim);margin:10px 0 0;font-size:13px}
-.jp{font-family:var(--jp);font-weight:700}
-nav{display:flex;gap:4px;margin:26px 0 22px;flex-wrap:wrap}
-nav button{background:none;white-space:nowrap;border:0;color:var(--dim);font-family:var(--f);font-size:17px;font-weight:600;padding:9px 18px;cursor:pointer;transform:skewX(-12deg);transition:background .15s,color .15s}
-nav button>span{display:block;transform:skewX(12deg)}
-nav button:hover{color:var(--txt);background:rgba(255,255,255,.07)}
-nav button.on{background:var(--acc);color:#1b0b18}
-button:focus-visible,.card:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
-h2{font-family:var(--f);font-size:20px;color:var(--txt);margin:0 0 12px;font-weight:700;display:flex;align-items:baseline;gap:10px}
-h2 .jp{font-size:12px;color:var(--acc)}
-h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:30px}
-.card{position:relative;background:var(--panel);border:0;color:inherit;font:inherit;text-align:left;padding:15px 18px 14px;cursor:pointer;display:flex;flex-direction:column;min-height:138px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);transition:background .16s,transform .16s;overflow:hidden}
-.card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;background:radial-gradient(circle,var(--acc) 1.4px,transparent 1.8px) 0 0/9px 9px;opacity:.35;border-radius:50%;transition:opacity .16s,transform .25s}
-.card:hover{background:var(--panel2);transform:translateY(-3px)}
-.card:hover::after{opacity:.95;transform:scale(1.25)}
-.card h3{margin:0;font-family:var(--f);font-size:21px;font-weight:700}
-.card p{margin:5px 0 12px;color:var(--dim);font-size:13px;line-height:1.4}
-.card .best{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--dim);padding-right:14px}
-.card .best b{font-family:var(--f);font-size:22px;color:var(--sun);font-weight:600}
-.panel{background:var(--panel);padding:14px 18px;margin-bottom:14px}
-.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 22px;align-items:start}
-.row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
-.row label{width:128px;color:var(--dim);flex:none;font-size:13px}
-.row input[type=text],.row input[type=number],.row select{background:#1a1330;color:var(--txt);border:1px solid var(--line);padding:7px 9px;font-size:14px;font-family:inherit;outline:none}
-.row input[type=text]:focus,.row input[type=number]:focus,.row select:focus{border-color:var(--acc)}
-.row input[type=text]{min-width:0}.row input[type=number]{width:100px}.row select{width:auto;min-width:130px}
-.row input[type=range]{flex:1;min-width:60px;accent-color:var(--acc)}
-.row input[type=color]{width:36px;height:28px;border:1px solid var(--line);background:none;padding:0}
-.row input[type=checkbox]{accent-color:var(--acc)}
-.row output{width:46px;text-align:right;font-variant-numeric:tabular-nums}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;color:var(--dim);margin:4px 0}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:rgba(16,12,28,.8);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.screen.hidden,.tab.hidden,.hidden{display:none!important}
+.center{align-items:center}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+/* Menü: links die Bedienung, rechts bleibt die Szene frei */
+#menu,#result{display:block;background:linear-gradient(90deg,rgba(16,12,28,.97) 0,rgba(16,12,28,.93) 46%,rgba(16,12,28,.35) 64%,rgba(16,12,28,0) 78%)}
+#menu>.wrap,#result>.wrap{position:relative;width:min(800px,56vw);margin-left:clamp(16px,3vw,56px);padding:clamp(12px,2.2vh,24px) 0 24px}
+.wrap{width:min(1120px,95vw);padding:24px 0 36px}
+.kopf{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:0 clamp(16px,3vw,56px);min-height:56px;background:rgba(16,12,28,.86);border-bottom:1px solid rgba(255,255,255,.07)}
+.kopf h1{margin:0;font:700 21px/1 var(--f);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.kopf h1 span{color:var(--acc);margin-left:.22em}
+nav{display:flex;align-self:stretch;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:600 15px var(--f);padding:0 13px;min-height:56px;cursor:pointer;white-space:nowrap;transition:color .12s}
+nav button:hover{color:var(--txt)}
+nav button.on{color:var(--txt);border-color:var(--acc)}
+.kopf .rechts{margin-left:auto;display:flex;align-items:center;gap:12px}
+.rang{display:flex;align-items:center;gap:9px;white-space:nowrap;font:600 15px/1.15 var(--f)}
+.rang small{display:block;color:var(--dim);font:12px/1.2 "Segoe UI",sans-serif}
+h2{font:700 17px/1.2 var(--f);margin:0 0 10px}
+.lead,h2+.lead{margin:-4px 0 12px;color:var(--dim);max-width:68ch}
+.panel{background:var(--panel);border-radius:6px;padding:12px 16px;margin-bottom:12px}
+.tab>h2:not(:first-child){margin-top:18px}
+/* Startseite */
+.start{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:14px}
+.start button{display:flex;align-items:center;gap:16px;text-align:left;border:0;border-radius:6px;padding:14px 18px;cursor:pointer;background:var(--panel2);transition:background .12s}
+.start button:hover{background:#30264e}
+.start button b{display:block;font:700 22px/1.15 var(--f)}
+.start button span span{display:block;font-size:13px;line-height:1.35;margin-top:3px;color:var(--dim)}
+.start .haupt{background:var(--acc);color:#210812}
+.start .haupt span span{color:#4a1020}
+.start .haupt:hover{background:#ff6d85}
+.start button[disabled]{cursor:default;opacity:.65}
+.start svg{flex:none}
+.kopfz,.ueb{display:grid;grid-template-columns:44px minmax(0,1fr) 92px 78px 148px;gap:14px;align-items:center;width:100%;padding:0 14px}
+.kopfz{color:var(--dim);font-size:12px;padding-bottom:5px}
+.kopfz :nth-child(4),.ueb .rek{text-align:right}
+.liste{border-radius:6px;overflow:hidden;background:var(--panel)}
+.ueb{height:clamp(46px,6.6vh,64px);border:0;border-top:1px solid rgba(255,255,255,.055);background:none;text-align:left;cursor:pointer;transition:background .1s}
+.liste>div:first-child .ueb:first-child{border-top:0}
+.ueb:hover,.ueb:focus-visible{background:var(--panel2)}
+.ueb .sym{width:40px;height:40px;display:block}
+.ueb b{display:block;font:700 17px/1.2 var(--f)}
+.ueb .info{display:block;color:var(--dim);font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ueb .rek{font:600 19px var(--f);font-variant-numeric:tabular-nums}
+.ueb .rg{display:flex;align-items:center;gap:8px;font:600 14px var(--f);white-space:nowrap}
+.ueb .neu{color:var(--dim);font-size:12.5px}
+.fuss{display:flex;align-items:center;gap:14px;margin-top:14px;color:var(--dim);font-size:13px;flex-wrap:wrap}
+.fuss b{color:var(--txt)}
+.woche{display:flex;gap:4px}
+.woche i{width:24px;height:24px;border-radius:4px;background:var(--panel2);font:600 11px/24px var(--f);text-align:center;color:var(--dim)}
+.woche i.an{background:var(--sun);color:#2a1c00}
+.woche i.heute:not(.an){box-shadow:inset 0 0 0 1px var(--sun)}
+#installMsg{color:var(--dim);font-size:12px;margin-top:10px}
+#erste{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--panel2);border-radius:6px;padding:12px 16px;margin-bottom:12px}
+#erste p{margin:0;flex:1 1 230px}
+#erste label{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}
+#erste input{width:74px}
+/* Formulare und Tabellen */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:0 16px;align-items:start}
+.setgrid h2{margin-top:4px}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0}
+.row label{width:122px;color:var(--dim);flex:none;font-size:13px}
+.row label[style*="width:auto"]{flex:1 1 auto;min-width:0;color:var(--txt)}
+.cross>div{min-width:0}
+input[type=text],input[type=number],select{background:#171126;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:14px;outline-offset:0;min-width:0}
+input[type=text]:hover,input[type=number]:hover,select:hover{border-color:#5a4d80}
+.row input[type=number]{width:100px}.row select{min-width:130px;max-width:100%}
+.row input[type=range]{flex:1;min-width:60px}
+input[type=range],input[type=checkbox]{accent-color:var(--acc)}
+.row input[type=color]{width:36px;height:28px;border:1px solid var(--line);border-radius:4px;background:none;padding:0}
+.row output{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;color:var(--dim)}
 .keys b{color:var(--txt);font-family:var(--f)}
-.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-.cmp th,.cmp td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-.cmp th{color:var(--dim);font-weight:600;font-size:12px}
-.cmp .win{color:var(--good);font-weight:700}.cmp .x{cursor:pointer;color:var(--dim);margin-left:6px}
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp th{color:var(--dim);font-weight:400;font-size:12px}
+.cmp .win{color:var(--good);font-weight:700}
 .note{font-size:13px;margin:6px 0 0;font-variant-numeric:tabular-nums}
-.swatches{display:flex;gap:8px}
-.sw{width:22px;height:22px;border:2px solid transparent;cursor:pointer;transform:skewX(-10deg)}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 12px;align-items:stretch}
+.swatches{display:flex;gap:7px}
+.sw{width:22px;height:22px;border-radius:4px;cursor:pointer}
 .sw.on{outline:2px solid var(--txt);outline-offset:2px}
 .cross{display:flex;gap:16px;align-items:center}
-#chprev{width:90px;height:90px;background:#2b2048;flex:none}
-.center{align-items:center}
-.box{background:var(--panel2);padding:32px 44px;text-align:center;max-width:90vw;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
-.box h1{transform-origin:center}
-.btn{background:var(--acc);color:#1b0b18;border:1px solid var(--acc);padding:11px 22px;font-family:var(--f);font-size:16px;font-weight:700;cursor:pointer;margin:6px;transform:skewX(-8deg);transition:background .15s,border-color .15s,color .15s}
-.btn:hover{background:var(--sun);border-color:var(--sun)}
-.btn.sec{background:rgba(27,20,48,.7);color:var(--txt);border:1px solid var(--line);font-weight:600}
-.btn.sec:hover{border-color:var(--acc);background:var(--panel2)}
-.btn.hidden{display:none!important}
-.top .btn{margin:0;padding:8px 14px;font-size:14px}
-#result{background:linear-gradient(180deg,rgba(18,13,34,.72),rgba(18,13,34,.95) 60%)}
-#result .wrap{width:min(940px,96vw)}#result h2{justify-content:center}
-.big{font-family:var(--f);font-size:clamp(70px,11vw,132px);font-weight:700;line-height:.9;margin:4px 0 12px;transform:skewX(-8deg);color:var(--sun)}
-.rec{display:inline-block;background:var(--acc);color:#1b0b18;font-family:var(--f);font-weight:700;padding:5px 16px;font-size:15px;transform:skewX(-10deg)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:18px 0}
-.stat{background:var(--panel);padding:10px 14px;text-align:left}
-.stat span{display:block;color:var(--dim);font-size:12px}
-.stat b{font-family:var(--f);font-size:26px;font-weight:600}
-.rankbox,.rankpanel{display:flex;gap:18px;align-items:center;text-align:left}
-.rankbox{justify-content:center;margin:14px 0}
-.rankpanel{margin-bottom:24px}
-.rankbox b,.rankpanel b{font-family:var(--f);font-size:24px;display:block}
-.rankbox small,.rankpanel small{color:var(--dim);display:block;margin-top:2px;font-size:12px}
-.rr{height:6px;background:var(--line);overflow:hidden;width:240px;max-width:100%;margin:8px 0 4px;transform:skewX(-20deg)}
+#chprev{width:90px;height:90px;background:#2b2048;border-radius:4px;flex:none}
+.btn{background:var(--acc);color:#210812;border:1px solid var(--acc);border-radius:4px;padding:9px 18px;font:700 15px/1.2 var(--f);cursor:pointer;margin:4px 8px 4px 0;transition:background .12s,border-color .12s}
+.btn:hover{background:#ff6d85;border-color:#ff6d85}
+.btn.sec{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+.btn.sec:hover{background:var(--panel2);border-color:#5a4d80}
+.kopf .btn{margin:0;padding:6px 12px;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.box{background:var(--panel2);border-radius:8px;padding:26px 34px;text-align:center;max-width:92vw}
+.box h1{margin:0;font:700 25px/1.2 var(--f)}
+.box .btn{margin:4px}
+/* Ergebnis */
+.erg{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;margin-bottom:12px}
+.big{font:700 clamp(58px,9.5vh,92px)/.95 var(--f);color:var(--sun);font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.rec{display:inline-block;background:var(--acc);color:#210812;border-radius:3px;font:700 14px var(--f);padding:3px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;margin:12px 0;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.06)}
+.stat{background:#181328;padding:8px 13px}
+.stat span{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b{font:600 21px/1.25 var(--f);font-variant-numeric:tabular-nums}
+.rankbox{display:flex;gap:14px;align-items:center}
+.rankbox b{font:700 21px/1.15 var(--f);display:block}
+.rankbox small{color:var(--dim);display:block;font-size:12px}
+.rr{height:5px;border-radius:3px;background:var(--line);overflow:hidden;width:190px;max-width:100%;margin:6px 0 4px}
 .rr i{display:block;height:100%;background:var(--sun)}
 .up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
+.charts .panel{margin-bottom:0;min-width:0}
 .charts .panel canvas{width:100%;height:auto;display:block}
-.charts .panel p{margin:8px 0 0;color:var(--dim);font-size:13px;min-height:18px}
-#stage{position:fixed;right:0;top:0;bottom:0;width:38vw;cursor:grab}
+.charts .panel p{margin:6px 0 0;color:var(--dim);font-size:12.5px}
+#rTipp{margin:10px 0 0;color:var(--sun);max-width:64ch}
+#rTipp:empty,#rRec:empty{display:none}
+.taste{margin-top:14px}
+#stage{position:fixed;right:0;top:56px;bottom:0;width:36vw;cursor:grab}
 #stage:active{cursor:grabbing}
-@media(max-width:900px){#menu{background:rgba(18,13,34,.88)}#menu .wrap{width:100%;min-width:0;margin:0;padding:22px 18px 50px}#stage{display:none}.charts{grid-template-columns:1fr}.setgrid{grid-template-columns:1fr}}
+@media(min-width:2200px){.kopf,#menu>.wrap,#result>.wrap,#sfRes>.wrap,.box{zoom:1.25}#menu>.wrap,#result>.wrap{width:min(800px,44vw)}}
+@media(max-width:1180px){.kopfz,.ueb{grid-template-columns:44px minmax(0,1fr) 72px 118px;gap:10px}.verl,.kopfz :nth-child(3){display:none}.kopfz :nth-child(4),.ueb .rek{text-align:right}}
+@media(max-width:900px){#menu,#result{background:rgba(16,12,28,.92)}#menu>.wrap,#result>.wrap{width:auto;margin:0 16px}#stage{display:none}.kopf{flex-wrap:wrap;gap:0 14px;padding-top:10px}nav{order:3;width:100%;margin:0 -13px}nav button{min-height:40px}}
+@media(max-width:560px){.start{grid-template-columns:1fr}.kopfz{display:none}.ueb{grid-template-columns:40px minmax(0,1fr) auto}.ueb .rg{display:none}.ueb{height:54px}#btnInstall,#btnDownload{display:none!important}.kopf{padding-bottom:0}.rang small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -106,66 +143,55 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
 <canvas id="c"></canvas>
 
 <div id="menu" class="screen">
+  <header class="kopf">
+    <h1>Aim<span>Trainer</span></h1>
+    <nav id="nav"><button data-tab="play" class="on">Spielen</button><button data-tab="sens">Sens-Finder</button><button data-tab="board">Rangliste</button><button data-tab="prog">Fortschritt</button><button data-tab="set">Einstellungen</button></nav>
+    <div class="rechts"><div id="rankPanel"></div>
+      <button class="btn sec hidden" id="btnInstall">Installieren</button>
+      <a class="btn sec hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip">Für Windows laden</a></div>
+  </header>
   <div id="stage"></div>
   <div class="wrap">
-    <div class="top">
-      <div><h1>Aim<span>Trainer</span></h1></div>
-      <div class="topbtns">
-        <button class="btn sec hidden" id="btnInstall">App installieren</button>
-        <a class="btn sec hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip" style="display:inline-block;text-decoration:none">Windows-Version</a>
-      </div>
-    </div>
-    <div id="installMsg" style="color:var(--dim);font-size:12px;margin:10px 0 0;max-width:680px"></div>
-    <nav id="nav"><button data-tab="play" class="on"><span>Spielen</span></button><button data-tab="sens"><span>Sens-Finder</span></button><button data-tab="board"><span>Rangliste</span></button><button data-tab="prog"><span>Fortschritt</span></button><button data-tab="set"><span>Einstellungen</span></button></nav>
     <div class="tab" id="t-play">
-      <div id="rankPanel"></div>
-      <p id="serie" style="margin:-8px 0 16px;color:var(--dim);font-size:14px"></p>
-      <div id="modesT" class="cards"></div>
-      <h2>Roboter <span class="jp">ロボット</span></h2><p class="lead">Kopf, Körper und Beine zählen einzeln. Mit WASD kannst du dich bewegen, im Stand schießt du am genauesten.</p>
-      <div id="modesM" class="cards"></div>
-      <h2>Klassisch <span class="jp">基本</span></h2>
-      <div id="modes" class="cards"></div>
-        <div id="mapBox">
-          <h2 style="margin-top:26px">Karten-Kurs</h2>
+      <div id="erste" class="hidden"><p><b>Zuerst deine Maus einstellen.</b> Dann fühlt es sich sofort an wie in Valorant.</p><label>Valorant-Sens <input type="text" id="erSens" inputmode="decimal"></label><label>DPI <input type="text" id="erDpi" inputmode="numeric"></label><button class="btn" id="erOk" style="margin:0">Speichern</button></div>
+      <div id="modesT" class="start"></div>
+      <div class="kopfz"><span></span><span>Übung</span><span>Verlauf</span><span>Rekord</span><span>Rang</span></div>
+      <div class="liste"><div id="modes"></div><div id="modesM"></div></div>
+      <div class="fuss"><div class="woche" id="woche"></div><span id="serie"></span></div>
+      <div id="installMsg"></div>
+      <div id="mapBox"><h2 style="margin-top:22px">Karten-Kurs</h2>
         <div class="panel">
           <div class="row"><label style="width:70px">Karte</label><select id="mapSel"></select></div>
           <div class="row"><label style="width:70px">Kurs</label><select id="scSel" style="min-width:230px"></select></div>
           <div id="mapInfo" style="color:var(--dim);font-size:12px;margin-top:4px"></div>
         </div>
-        </div>
+      </div>
     </div>
     <div class="tab hidden" id="t-sens"><div id="sfBody"></div></div>
     <div class="tab hidden" id="t-board">
-      <h2>Rangliste <span class="jp">順位</span></h2><p class="lead">Jede Runde wird automatisch gespeichert. Hier siehst du immer alle, die den Trainer spielen.</p>
+      <div class="zwei"><div><h2>Tages-Duell heute</h2><div class="panel"><div id="duTable" style="overflow-x:auto"></div></div></div>
+      <div><h2>Dein Name</h2><div class="panel"><input type="text" id="lbName" data-key="name" maxlength="20" style="width:190px" aria-label="Dein Name"><div id="lbHint" class="note" style="color:var(--dim)"></div></div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 8px"><h2 style="margin:0">Alle Spieler</h2><select id="lbZeit" aria-label="Zeitraum"><option value="woche">Diese Woche</option><option value="immer">Insgesamt</option></select></div>
+      <div class="panel"><div id="cmpTable" style="overflow-x:auto"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 8px"><h2 style="margin:0">Beste je Übung</h2><select id="lbMode" aria-label="Übung"></select></div>
       <div class="panel">
-          <div class="row" style="flex-wrap:wrap"><label for="lbName" style="width:90px">Dein Name</label><input type="text" id="lbName" data-key="name" maxlength="20" style="width:170px"><span id="lbHint" style="color:var(--dim);font-size:13px"></span></div>
-      </div>
-      <h2>Tages-Duell heute <span class="jp">決闘</span></h2>
-      <div class="panel"><div id="duTable" style="overflow-x:auto"></div></div>
-      <h2>Alle auf einen Blick <span class="jp">友達</span></h2>
-      <div class="panel"><div class="row"><label for="lbZeit" style="width:90px">Zeitraum</label><select id="lbZeit"><option value="woche">Diese Woche (ab Montag)</option><option value="immer">Insgesamt</option></select></div><div id="cmpTable" style="overflow-x:auto"></div></div>
-      <h2>Beste je Übung <span class="jp">最高</span></h2>
-      <div class="panel">
-          <div class="row"><label for="lbMode" style="width:90px">Übung</label><select id="lbMode"></select></div>
           <div id="lbTable" style="overflow-x:auto"></div>
       </div>
       <div class="row" style="font-size:13px"><label style="width:auto;flex:1"><input type="checkbox" data-key="share"> Meine Runden automatisch online speichern (für alle mit dem Link sichtbar)</label></div>
     </div>
     <div class="tab hidden" id="t-prog">
-      <h2>Fortschritt <span class="jp">成長</span></h2>
-      <div class="panel">
-          <div class="row"><label style="width:70px">Übung</label><select id="pgMode"></select></div>
-          <div class="row"><label style="width:70px">Wert</label><select id="pgMetric">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px;flex-wrap:wrap"><h2 style="margin:0">Fortschritt</h2><span style="display:flex;gap:8px"><select id="pgMode" aria-label="Übung"></select><select id="pgMetric" aria-label="Wert">
             <option value="rank">Leistung / Rang</option><option value="spm">Punkte pro Minute</option><option value="acc">Genauigkeit</option>
-            <option value="tph">Zeit pro Treffer</option><option value="hpm">Treffer pro Minute</option></select></div>
+            <option value="tph">Zeit pro Treffer</option><option value="hpm">Treffer pro Minute</option></select></span></div>
+      <div class="panel">
           <canvas id="pgc" width="900" height="300" style="width:100%;height:auto;display:block;margin-top:6px"></canvas>
           <div id="pgText" style="color:var(--dim);font-size:13px;margin-top:6px"></div>
+          <p class="note" style="color:var(--dim)">Die Ränge sind an Valorant angelehnt, aber eine eigene Schätzung und nicht offiziell.</p>
       </div>
-      <div class="panel"><h2>Daten sichern <span class="jp">保存</span></h2><p class="note" style="color:var(--dim);margin-top:0">Rekorde, Einstellungen und Sens-Tests liegen nur auf diesem PC. Mit einer Sicherung nimmst du sie auf einen anderen mit.</p><button class="btn sec" id="btnSichern">Daten sichern</button><button class="btn sec" id="btnLaden">Sicherung laden</button><input type="file" id="sichIn" accept=".json,application/json" hidden><p id="sichMsg" class="note" role="status"></p></div>
-      <button class="btn sec" id="btnReset">Verlauf löschen</button>
+      <div class="panel"><h2>Daten sichern</h2><p class="note" style="color:var(--dim);margin-top:0">Rekorde, Einstellungen und Sens-Tests liegen nur auf diesem PC. Mit einer Sicherung nimmst du sie auf einen anderen mit.</p><button class="btn sec" id="btnSichern">Daten sichern</button><button class="btn sec" id="btnLaden">Sicherung laden</button><button class="btn sec" id="btnReset">Verlauf löschen</button><input type="file" id="sichIn" accept=".json,application/json" hidden><p id="sichMsg" class="note" role="status"></p></div>
     </div>
     <div class="tab hidden" id="t-set"><div class="setgrid">
-      <div><h2>Maus <span class="jp">感度</span></h2><div class="panel">
+      <div><h2>Maus</h2><div class="panel">
           <div class="row"><label>Spiel</label>
             <select data-key="game">
               <option value="valorant">Valorant</option>
@@ -178,10 +204,10 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
           <div class="row"><label>Maus-DPI</label><input type="number" data-key="dpi" step="50" min="100" max="32000"></div>
           <div class="note" id="cm360"></div>
           <div class="row"><button class="btn sec" id="btnCalib" style="margin:0">Sens prüfen (10 cm)</button><span id="calibNote" style="color:var(--dim);font-size:12px"></span></div>
-          <div class="row"><label>FOV wie Valorant</label><label style="width:auto"><input type="checkbox" data-key="fovV"> Höhe fest, Breite je nach Fenster</label></div>
+          <div class="row"><label>FOV wie Valorant</label><label style="width:auto"><input type="checkbox" data-key="fovV"> Höhe immer gleich</label></div>
           <div class="row"><label>Sichtfeld (FOV)</label><input type="range" data-key="fov" min="70" max="130" step="1"><output data-out="fov"></output></div>
       </div>
-      <h2>Fadenkreuz <span class="jp">照準</span></h2>
+      <h2>Fadenkreuz</h2>
         <div class="panel cross">
           <canvas id="chprev" width="180" height="180"></canvas>
           <div style="flex:1">
@@ -194,9 +220,9 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
               <label style="width:auto"><input type="checkbox" data-key="chOutline"> Rand</label></div>
           </div>
         </div>
-        <div class="panel"><div class="row"><label for="chIn" style="width:auto">Code aus Valorant</label><input type="text" id="chIn" placeholder="0;P;c;5;h;0;..." style="flex:1"><button class="btn sec" id="chOk" style="margin:0;padding:7px 14px">Übernehmen</button></div><button class="btn sec" id="chAus" style="display:none;margin:4px 0">Code entfernen</button><div class="note" id="chMsg" style="color:var(--dim)" role="status"></div></div>
+        <div class="panel"><label for="chIn" style="color:var(--dim);font-size:13px">Fadenkreuz-Code aus Valorant</label><div class="row"><input type="text" id="chIn" placeholder="0;P;c;5;h;0;0l;4;0o;2..." style="flex:1"><button class="btn sec" id="chOk" style="margin:0;padding:7px 14px">Übernehmen</button></div><button class="btn sec" id="chAus" style="display:none;margin:4px 0">Code entfernen</button><div class="note" id="chMsg" style="color:var(--dim)" role="status"></div></div>
       </div>
-      <div><h2>Übung <span class="jp">設定</span></h2><div class="panel">
+      <div><h2>Übung</h2><div class="panel">
           <div class="row"><label>Dauer</label>
             <select data-key="duration" data-num="1"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></div>
           <div class="row"><label>Kopf-Größe (Training)</label>
@@ -204,21 +230,21 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
           <div class="row"><label>Zielfarbe</label><div class="swatches" id="swatches"></div></div>
           <div class="row"><label>Tracking</label><label style="width:auto"><input type="checkbox" data-key="trackAuto"> Ohne Maustaste feuern</label></div>
           <div class="row"><label>Lautstärke</label><input type="range" data-key="volume" min="0" max="100" step="5"><output data-out="volume"></output></div>
-          <div class="row"><label>Bewegung</label><label style="width:auto"><input type="checkbox" data-key="move"> Mit WASD laufen (Roboter-Übungen)</label></div>
+          <div class="row"><label>Bewegung</label><label style="width:auto"><input type="checkbox" data-key="move"> Mit WASD laufen</label></div>
       </div>
-      <h2>Roboter-Übungen <span class="jp">武器</span></h2><div class="panel">
+      <h2>Roboter-Übungen</h2><div class="panel">
         <div class="row"><label>Waffe</label><select data-key="weapon"><option value="gewehr">Sturmgewehr (Dauerfeuer, steigt beim Sprühen)</option><option value="pistole">Schwere Pistole (Einzelschuss)</option></select></div>
         <div class="row"><label>Schwierigkeit</label><select data-key="diff"><option value="auto">Passt sich an (empfohlen)</option><option value="leicht">Leicht</option><option value="mittel">Mittel</option><option value="schwer">Schwer</option></select></div>
         <div class="row"><label>Trefferregel</label><label style="width:auto"><input type="checkbox" data-key="hsOnly"> Nur Kopftreffer zählen</label></div>
         <div class="note" style="color:var(--dim)">Roboter haben 150 Leben. Gewehr: Kopf 160, Körper 40, Beine 34. Pistole: Kopf 159, Körper 55, Beine 46.</div>
       </div>
-      <h2>Bild <span class="jp">画面</span></h2><div class="panel">
+      <h2>Bild</h2><div class="panel">
           <div class="row"><label>Umgebung</label><select data-key="theme"><option value="abend">Abendrot</option><option value="nacht">Neon-Nacht</option><option value="tag">Sommerhimmel</option></select></div>
           <div class="row"><label>Waffe im Bild</label><label style="width:auto"><input type="checkbox" data-key="gun"> Sichtbar</label></div>
           <div class="row"><label>Leistung</label><label style="width:auto"><input type="checkbox" data-key="low"> Einfachere Grafik, schneller</label></div>
           <button class="btn sec" id="btnFull" style="margin:6px 0">Vollbild</button>
       </div>
-      <h2>Tasten <span class="jp">操作</span></h2><div class="panel"><div class="keys"><b>W A S D</b><span>Laufen</span><b>Umschalt</b><span>Gehen (leise und genauer)</span><b>C</b><span>Ducken (in der Windows-App auch Strg)</span><b>Leertaste</b><span>Springen</span><b>R</b><span>Neustart in klassischen Übungen</span><b>Rücktaste</b><span>Neustart in jeder Übung</span><b>Esc</b><span>Pause</span></div></div>
+      <h2>Tasten</h2><div class="panel"><div class="keys"><b>W A S D</b><span>Laufen</span><b>Umschalt</b><span>Gehen (leise und genauer)</span><b>C</b><span>Ducken (in der Windows-App auch Strg)</span><b>Leertaste</b><span>Springen</span><b>R</b><span>Neustart in klassischen Übungen</span><b>Rücktaste</b><span>Neustart in jeder Übung</span><b>Esc</b><span>Pause</span></div></div>
       </div></div>
     </div>
   </div>
@@ -251,20 +277,15 @@ h2+.lead{margin:-6px 0 14px;color:var(--dim);font-size:14px}
 <div id="sfRes" class="screen hidden"><div class="wrap" id="sfErg" style="width:min(940px,95vw)"></div></div>
 
 <div id="result" class="screen hidden">
-  <div class="wrap" style="text-align:center">
-    <h2 id="rMode"></h2>
-    <div class="big" id="rScore">0</div>
-    <div id="rRec" style="min-height:26px"></div>
-    <div id="rRank"></div>
-    <p id="rTipp" style="margin:12px auto 0;max-width:640px;color:var(--sun);font-size:15px"></p>
+  <div class="wrap">
+    <div class="erg"><div><h2 id="rMode" style="margin:0;color:var(--dim);font-weight:600"></h2><div class="big" id="rScore">0</div><div id="rRec"></div></div><div id="rRank"></div></div>
+    <p id="rTipp"></p>
     <div class="stats" id="rStats"></div>
     <div class="charts" id="rCharts">
-      <div class="panel"><h2 id="rC1t"></h2><canvas id="rC1" width="440" height="320"></canvas><p id="rC1p"></p></div>
-      <div class="panel"><h2>Letzte Durchgänge (Punkte)</h2><canvas id="rC2" width="440" height="320"></canvas><p id="rC2p"></p></div>
+      <div class="panel"><h2 id="rC1t"></h2><canvas id="rC1" width="440" height="240"></canvas><p id="rC1p"></p></div>
+      <div class="panel" id="rC2b"><h2>Letzte Runden</h2><canvas id="rC2" width="440" height="240"></canvas><p id="rC2p"></p></div>
     </div>
-        <button class="btn" id="btnAgain">Nochmal (Enter)</button>
-    <button class="btn sec" id="btnShare">Ergebnis kopieren</button>
-    <button class="btn sec" id="btnMenu">Menü</button>
+    <div class="taste"><button class="btn" id="btnAgain">Nochmal (Enter)</button><button class="btn sec" id="btnMenu">Menü</button><button class="btn sec" id="btnShare">Ergebnis kopieren</button></div>
   </div>
 </div>
 
@@ -502,16 +523,16 @@ const PLANE=10;
 const MODES={
   map:{name:'Karten-Kurs',desc:'Köpfe an echten Winkeln und Entfernungen der Valorant-Karten. Ohne Bewegung, reines Zielen.',r:0.1},
   adapt:{name:'Valorant Training',desc:'Kleine Kopf-Ziele wie im Spiel, vor allem horizontale Bewegungen.',r:0.1},
-  grid:{name:'Gridshot',desc:'3 Ziele gleichzeitig auf einem 3×3-Feld. Treffer, neues Ziel. Tempo und Klick-Rhythmus.',r:0.55},
-  six:{name:'Sixshot',desc:'6 kleine Ziele, jedes Mal sofort nachgefüllt. Zielwechsel und Präzision.',r:0.38},
+  grid:{name:'Gridshot',desc:'3 Ziele im 3×3-Feld. Volles Tempo.',r:0.55},
+  six:{name:'Sixshot',desc:'6 kleine Ziele gleichzeitig. Schnell wechseln.',r:0.38},
   flick:{name:'Flicks',desc:'Ein Ziel, weit weg vom Fadenkreuz. Große Sprünge, Stopp, Klick.',r:0.5},
-  micro:{name:'Microflicks',desc:'Winzige Ziele dicht beieinander. Feine Korrekturen, ruhige Hand.',r:0.15},
-  track:{name:'Tracking',desc:'Ein Ziel schwebt unberechenbar. Dranbleiben, Maustaste halten.',r:0.7},
+  micro:{name:'Microflicks',desc:'Winzige Ziele dicht beieinander. Ruhige Hand.',r:0.15},
+  track:{name:'Tracking',desc:'Maustaste halten und am Ziel dranbleiben.',r:0.7},
   duell:{name:'Tages-Duell',desc:'Heute bekommen alle dieselben Ziele in derselben Reihenfolge.',r:0.3},
-  head:{name:'Kopfjagd',desc:'Drei Roboter stehen vor dir. Kopftreffer schalten sofort aus, Körpertreffer brauchen mehrere Schüsse.',m3:1},
+  head:{name:'Kopfjagd',desc:'Drei Roboter. Ein Kopftreffer genügt.',m3:1},
   mflick:{name:'Rundum-Flicks',desc:'Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.',m3:1},
-  strafe:{name:'Strafe-Duell',desc:'Ein Roboter läuft hin und her und stoppt manchmal. Mitgehen, treffen.',m3:1},
-  peek:{name:'Ecken halten',desc:'Roboter kommen hinter Deckungen hervor. Warten und treffen.',m3:1},
+  strafe:{name:'Strafe-Duell',desc:'Ein Roboter läuft hin und her. Mitgehen, treffen.',m3:1},
+  peek:{name:'Ecken halten',desc:'Warten, bis ein Roboter hervorkommt.',m3:1},
   stop:{name:'Stopp und Schuss',desc:'Um die Säule laufen, stehen bleiben, treffen. Wechselt jedes Mal die Seite.',m3:1},
   spray:{name:'Dreiergruppe',desc:'Drei Roboter nebeneinander. Rückstoß halten und das Ziel wechseln.',m3:1},
   swarm:{name:'Schwarm',desc:'Immer mehr Roboter rennen auf dich zu. Lass keinen durch.',m3:1},
@@ -733,8 +754,8 @@ function rankResultHTML(info){
   return rankBlock(info.mode,'Rang in dieser Übung')+`<small style="color:var(--dim)">Gesamtrang: <b style="color:${RCOL[rBand(info.all.after)]}">${rName(info.all.after)}</b> (${rRR(info.all.after)} RR)</small>`;
 }
 function rankPanelHTML(){
-  const a=DB.rank.all;if(!a.n)return`<div class="rankpanel"><div style="width:56px;height:56px;border-radius:50%;border:2px dashed var(--line);flex:none"></div><div><b>Noch ohne Rang</b><small>Spiele 3 Durchgänge zur Einstufung. Die Skala ist an die Valorant-Ränge angelehnt (eigene Schätzung, nicht offiziell).</small></div></div>`;
-  return`<div class="rankpanel">${badge(a.R,56)}<div><small>Dein Rang</small><b style="color:${RCOL[rBand(a.R)]}">${rName(a.R)}</b><div class="rr"><i style="width:${Math.min(100,rRR(a.R))}%"></i></div><small>${rRR(a.R)} RR${a.n<3?` · Einstufung ${a.n}/3`:''} · Skala angelehnt an die Valorant-Ränge</small></div></div>`;
+  const a=DB.rank.all;if(!a.n)return'';
+  return`<div class="rang" title="Dein Gesamtrang. An die Valorant-Ränge angelehnt, eigene Schätzung.">${badge(a.R,34)}<span style="color:${RCOL[rBand(a.R)]}">${rName(a.R)}<small>${rRR(a.R)} RR${a.n<3?` · Einstufung ${a.n}/3`:''}</small></span></div>`;
 }
 
 /* ---------- Helfer für Rangliste und Fortschritt ---------- */
@@ -1166,7 +1187,7 @@ function render(now){
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='700 130px Bahnschrift,"Segoe UI",sans-serif';
     
     ctx.fillStyle='#ffd35c';hudText(isLocked()?Math.max(1,Math.ceil(cd)):'…',W/2,H*0.3);ctx.shadowBlur=0;
-    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);if(AW){ctx.fillStyle='#ffd35c';hudText(`Aufwärmen ${AW.i+1} von ${AWP.length}: ${MODES[modeKey].name}`,W/2,H*0.3-100)}
+    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);if(isM(modeKey)&&S.move!==false){ctx.font='600 14px "Segoe UI",sans-serif';ctx.fillStyle='#b5a9c9';hudText('Mit WASD laufen. Im Stand schießt du am genauesten.',W/2,H*0.3+118);ctx.font='600 16px "Segoe UI",sans-serif'}if(AW){ctx.fillStyle='#ffd35c';hudText(`Aufwärmen ${AW.i+1} von ${AWP.length}: ${MODES[modeKey].name}`,W/2,H*0.3-100)}
   }
 }
 const gapH=()=>S.chGap+S.chThick+3;
@@ -1175,13 +1196,12 @@ const gapH=()=>S.chGap+S.chThick+3;
 function fmt(n){return Number(n).toLocaleString('de-DE')}
 function showResult(r,best,rinfo){
   const m=MODES[r.mode],tr=isTr(r.mode);
-  $('#rMode').textContent=(r.mode==='map'&&r.map?m.name+' · '+r.map+' · '+r.scen:m.name)+' · '+r.dur+' Sekunden';
+  $('#rMode').textContent=(r.mode==='map'&&r.map?m.name+' · '+r.map+' · '+r.scen:m.name)+' · '+r.dur+' Sekunden'+(isM(r.mode)?' · '+stufeName(r.lv):'');
   $('#rScore').textContent=fmt(r.score);
   $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">${r.score===best?'Rekord eingestellt':`Noch ${fmt(best-r.score+1)} Punkte bis zu einem neuen Rekord (${fmt(best)})`}</span>`;
   const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
     :[['Genauigkeit',r.acc.toFixed(1).replace('.',',')+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',',')+' s':'–']];
-  if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand geschossen',(r.still||0)+' %']);
-  if(isM(r.mode))items.push(['Schwierigkeit',stufeName(r.lv)]);
+  if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand',(r.still||0)+' %']);
   $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
   $('#rRank').innerHTML=r.mode==='duell'?`<small style="color:var(--dim)">${duVersuche()>=DUMAX?'Das war dein letzter Versuch für heute.':`Versuch ${duVersuche()} von ${DUMAX}.`} Wie du gegen die anderen stehst, siehst du unter Rangliste.</small>`:rankResultHTML(rinfo);
   $('#rCharts').style.display=$('#btnShare').style.display='';$('#btnAgain').style.display=r.mode==='duell'&&duVersuche()>=DUMAX?'none':'';
@@ -1209,7 +1229,7 @@ function drawMap(tr){
 function drawHistory(r){
   const c=$('#rC2'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
   const runs=DB.runs.filter(q=>q.mode===r.mode&&q.dur===r.dur).slice(-20),n=runs.length;
-  if(n<2){$('#rC2p').textContent='Ab dem zweiten Durchgang siehst du hier deine Entwicklung.';return}
+  $('#rC2b').style.display=n<2?'none':'';if(n<2){$('#rC2p').textContent='Ab dem zweiten Durchgang siehst du hier deine Entwicklung.';return}
   const vals=runs.map(q=>q.score),mn=Math.min(...vals),mx=Math.max(...vals),pad=34,rg=Math.max(1,mx-mn);
   const X=i=>pad+i*(w-pad*2)/(n-1),Y=v=>h-pad-(v-mn)/rg*(h-pad*2);
   x.strokeStyle='#453a66';x.lineWidth=1;x.beginPath();x.moveTo(pad,h-pad);x.lineTo(w-pad,h-pad);x.stroke();
@@ -1237,9 +1257,9 @@ function buildModes(){
   buildTop();  fillMaps();$('#rankPanel').innerHTML=rankPanelHTML();fillSelect('#lbMode',false,'duell');fillSelect('#pgMode',true);drawBoard();drawProgress();
   $('#modes').innerHTML='';$('#modesM').innerHTML='';if(!GFX||!window.ROBOTER)$('#modesM').innerHTML='';
   for(const k in MODES){if(!shown(k)||k==='duell')continue;const m=MODES[k],sc=DB.runs.filter(r=>r.mode===k&&r.dur===S.duration).map(r=>r.score),rk=DB.rank.m[k];
-    const d=document.createElement('button');d.className='card';
-    d.innerHTML=`<h3>${m.name}</h3><p>${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</p><div class="best"><span>${sc.length?`Rekord in ${S.duration} s`:'Noch nicht gespielt'}${rk?`<br><span style="color:${RCOL[rBand(rk.R)]}">${rName(rk.R)}${rk.n<3?'?':''}</span>`:''}</span>${sc.length?`<b>${fmt(Math.max(...sc))}</b>`:''}</div>`;
-    d.addEventListener('click',()=>{d.blur();start(k)});(m.m3?$('#modesM'):$('#modes')).appendChild(d)}
+    const d=document.createElement('button');d.className='ueb';
+    d.innerHTML=`${symbol(k)}<span style="min-width:0"><b>${m.name}</b><span class="info">${k==='map'?`${S.mapName}: ${MAPDATA[S.mapName][S.mapScen].n}`:m.desc}</span></span><span class="verl">${verlaufLinie(k)}</span><span class="rek">${sc.length?fmt(Math.max(...sc)):''}</span><span class="rg">${rk&&rk.n?`${badge(rk.R,26)}<span style="color:${RCOL[rBand(rk.R)]}">${rName(rk.R)}</span>`:'<span class="neu">Noch kein Rang</span>'}</span>`;
+    d.title=m.desc;d.addEventListener('click',()=>{d.blur();start(k)});(m.m3?$('#modesM'):$('#modes')).appendChild(d)}
 }
 function setTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='t-'+t));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('#menu').scrollTop=0;if(t==='prog')drawProgress();if(t==='sens')sfMenu();if(t==='board'){drawBoard();uploadRuns()}}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
@@ -1271,7 +1291,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 let installEv=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone||location.protocol==='file:';
 {const st=/[?&]stand=(\d{4})(\d\d)(\d\d)/.exec(location.search);if(st&&/Electron/.test(navigator.userAgent))$('#installMsg').textContent=`Fassung vom ${st[3]}.${st[2]}.${st[1]}. Neue Fassungen holt sich die App beim Start von selbst.`}
-if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-Version: ZIP (ca. 160 MB) entpacken, Aim Trainer.exe starten. Bei einer Windows-Warnung: Weitere Informationen, Trotzdem ausführen.'}
+if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-App: ZIP (160 MB) entpacken und Aim Trainer.exe starten. Kommt eine Windows-Warnung: Weitere Informationen, Trotzdem ausführen.'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#btnInstall').classList.remove('hidden')});
 $('#btnInstall').addEventListener('click',async()=>{
   if(installEv){installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;return}
@@ -1486,14 +1506,33 @@ function schwaecheSatz(mode){
   const q=rankCells(mode)[0];if(!q||q.lv<1.08||(DB.weak.h[q.id]||[]).length<4)return'';
   return`Tipp: ${q.id&1?'Weite Flicks':'Kurze Korrekturen'} nach ${DIRN[q.id>>1].replace('-',' ')} fallen dir gerade am schwersten. Der Trainer gibt dir davon mehr.`;
 }
-/* ----- Karten für Aufwärmen und Duell im Menü ----- */
-function buildTop(){
-  $('#serie').innerHTML=serieText();const box=$('#modesT');box.innerHTML='';
-  const k=(n,d,l,b,f,aus)=>{const e=document.createElement('button');e.className='card';e.disabled=!!aus;if(aus)e.style.opacity=.6;e.innerHTML=`<h3>${n}</h3><p>${d}</p><div class="best"><span>${l}</span>${b?`<b>${b}</b>`:''}</div>`;e.addEventListener('click',()=>{e.blur();f()});box.appendChild(e)};
-  if(GFX&&window.ROBOTER)k('Aufwärmen','5 Übungen am Stück, je 60 Sekunden. Ideal direkt vor Valorant.','Gridshot, Microflicks, Kopfjagd, Strafe-Duell, Tracking','',awStart);
-  const n=duVersuche(),h=DB.runs.filter(r=>r.mode==='duell'&&tagKey(r.ts)===tagKey(Date.now())).map(r=>r.score);
-  k('Tages-Duell','Alle bekommen heute genau dieselben Ziele. Der beste von 3 Versuchen zählt.',n>=DUMAX?'Morgen gibt es ein neues Duell':`Noch ${DUMAX-n===1?'1 Versuch':DUMAX-n+' Versuche'}`,h.length?fmt(Math.max(...h)):'',()=>start('duell'),n>=DUMAX);
+/* ----- Startseite: Symbole, Verlaufslinien, Aufwärmen, Duell, Woche ----- */
+function symbol(k){   // zeigt, wie die Ziele in der Übung aussehen
+  const p=(x,y,r,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--acc)" opacity="${o}"/>`,g=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#4a4068"/>`,rob=(x,s=1)=>`<g transform="translate(${x} 0) scale(${s} 1)"><path d="M-8 36v-9q0-6 6-6h4q6 0 6 6v9z" fill="#a9adb4"/><ellipse cx="0" cy="12.5" rx="5.6" ry="7" fill="var(--acc)"/></g>`;
+  const B={grid:[g(9,9),g(20,9),g(31,9),g(9,20),g(20,20),g(31,20),g(9,31),g(20,31),g(31,31),p(20,9,5),p(31,20,5),p(9,31,5)],six:[p(8,10,4),p(21,7,4),p(33,13,4),p(12,25,4),p(26,23,4),p(31,34,4)],flick:[p(8,30,5),p(32,9,5)],
+    micro:['<path d="M20 5v10M20 25v10M5 20h10M25 20h10" stroke="#a99fbe" stroke-width="2"/>',p(27,13,3.4),p(13,27,3.4,.6)],track:['<path d="M4 29C12 8 20 36 29 14" fill="none" stroke="#6b5f8c" stroke-width="2" stroke-dasharray="3 3"/>',p(30,12,6)],
+    head:[rob(20)+'<path d="M20 1v5M20 19v5M8 12.5h5M27 12.5h5" stroke="#ffd35c" stroke-width="1.6"/>'],strafe:[rob(20)+'<path d="M8 16l-5 5 5 5M32 16l5 5-5 5" fill="none" stroke="#ffd35c" stroke-width="1.8"/>'],peek:[rob(25)+'<path d="M3 6h19v30H3z" fill="#4a4068"/>'],duell:[p(20,20,4),'<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>']};
+  return`<svg class="sym" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${(B[k]||[p(20,20,8)]).join('')}</svg>`;
 }
+function verlaufLinie(k){   // die letzten 14 Runden
+  const v=DB.runs.filter(q=>q.mode===k&&validRun(q)).slice(-14).map(q=>q.score/q.dur);if(v.length<3)return'';
+  const a=Math.min(...v),b=Math.max(...v),X=i=>3+i*84/(v.length-1),Y=q=>23-(q-a)/(b-a||1)*18;
+  return`<svg viewBox="0 0 92 28" width="92" height="28" aria-hidden="true"><polyline points="${v.map((q,i)=>X(i).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}" fill="none" stroke="#8b7fae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(v.length-1).toFixed(1)}" cy="${Y(v[v.length-1]).toFixed(1)}" r="3" fill="var(--sun)"/></svg>`;
+}
+function buildTop(){
+  $('#serie').innerHTML=serieText();const box=$('#modesT'),T=new Set(DB.tage||[]),mo=new Date();mo.setHours(12,0,0,0);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);
+  $('#woche').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>{const d=new Date(mo);d.setDate(d.getDate()+i);const k=tagKey(d);return`<i class="${T.has(k)?'an':''}${k===tagKey(Date.now())?' heute':''}" title="${T.has(k)?'Trainiert':'Nicht trainiert'}">${n}</i>`}).join('');
+  $('#erste').classList.toggle('hidden',DB.runs.length>0||!!S.maus);
+  const n=duVersuche(),v=spielerListe(0,true).sort((x,y)=>y.m.arena.spm-x.m.arena.spm)[0],rest=n>=DUMAX?'Morgen kommt ein neues':DUMAX-n===1?'Noch 1 Versuch':`Noch ${DUMAX-n} Versuche`;
+  box.innerHTML=(GFX&&window.ROBOTER?'<button class="haupt" id="tAuf"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M10 5.5v27L33 19z" fill="currentColor"/></svg><span><b>Aufwärmen</b><span>5 Übungen am Stück, 5 Minuten. Perfekt vor dem Match.</span></span></button>':'')+
+    `<button id="tDu"${n>=DUMAX?' disabled':''}>${symbol('duell')}<span><b>Tages-Duell</b><span>${v?`Vorne: ${esc(v.n)} mit ${fmt(v.m.arena.spm)}`:'Alle bekommen dieselben Ziele'}. ${rest}.</span></span></button>`;
+  if($('#tAuf'))$('#tAuf').addEventListener('click',e=>{e.currentTarget.blur();awStart()});$('#tDu').addEventListener('click',e=>{e.currentTarget.blur();start('duell')});
+}
+$('#erOk').addEventListener('click',()=>{   // Einrichtung beim ersten Start
+  const[v,d]=['#erSens','#erDpi'].map(q=>parseFloat($(q).value.replace(',','.'))),a=v>0&&v<=10,b=d>=100&&d<=32000;$('#erSens').style.borderColor=a?'':'var(--bad)';$('#erDpi').style.borderColor=b?'':'var(--bad)';if(!a||!b)return;
+  S.game='valorant';S.sens=v;S.dpi=Math.round(d);S.maus=true;for(const q of['game','sens','dpi'])$(`[data-key=${q}]`).value=S[q];save();refreshUI();buildTop();
+});
+$('#erSens').value=String(S.sens).replace('.',',');$('#erDpi').value=S.dpi;
 /* ----- Ränge der Roboter-Übungen an echten Runden eichen: Wer in den klassischen Übungen z. B. Platin ist, soll mit seinem
    typischen Ergebnis auch dort etwa Platin sein. Die Schätzung zählt anfangs mit und verliert mit jeder Runde an Gewicht ----- */
 const REFM=['head','strafe','peek'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
@@ -1816,7 +1855,7 @@ const sfKomma=v=>String(v).replace('.',',');
 function sfKnopf(t,f,sec){const b=document.createElement('button');b.className='btn'+(sec?' sec':'');b.textContent=t;b.addEventListener('click',f);return b}
 function sfMenu(){
   const el=$('#sfBody'),s=SFD.akt;
-  el.innerHTML=`<h2>Sens-Finder <span class="jp">感度</span></h2><p class="lead">Du spielst Gridshot, Sixshot, Microflicks und Tracking in kurzen Runden. Die Sens ändert sich dabei heimlich. Aus Treffern, Tempo und deiner Mausbewegung sucht der Test selbst die Sens, mit der du am besten bist.</p><div class="panel" id="sfPanel"></div><div class="panel" id="sfAlt"></div>`;
+  el.innerHTML=`<h2>Sens-Finder</h2><p class="lead">Du spielst Gridshot, Sixshot, Microflicks und Tracking in kurzen Runden. Die Sens ändert sich dabei heimlich. Aus Treffern, Tempo und deiner Mausbewegung sucht der Test selbst die Sens, mit der du am besten bist.</p><div class="panel" id="sfPanel"></div><div class="panel" id="sfAlt"></div>`;
   const p=$('#sfPanel'),a=$('#sfAlt');
   if(s){
     const n=s.runden.length;
