@@ -5,6 +5,7 @@
 <title>Aim Trainer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#120d22">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -140,9 +141,295 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 @media(max-width:900px){#menu,#result,#sfRes{background:rgba(16,12,28,.92)}#menu>.wrap,#result>.wrap,#sfRes>.wrap{width:auto;margin:0 16px}#stage{display:none}.kopf{flex-wrap:wrap;gap:0 14px;padding-top:10px}nav{order:3;width:100%;margin:0 -13px}nav button{min-height:40px}}
 @media(max-width:560px){.start{grid-template-columns:1fr}.kopfz{display:none}.ueb{grid-template-columns:40px minmax(0,1fr) auto}.ueb .rg{display:none}.ueb{height:54px}#btnInstall,#btnDownload{display:none!important}.kopf{padding-bottom:0}.rang small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Einstieg */
+#start{position:fixed;inset:0;z-index:50;background:#100c1c;display:grid;place-items:center;transition:opacity .5s ease-out}
+#start .st{display:grid;justify-items:center;gap:22px;transition:transform .6s cubic-bezier(.5,0,.2,1)}
+#start svg{overflow:visible}
+#start .ring{fill:none;stroke:#ffd35c;stroke-width:3;transform-origin:100px 100px;animation:stR 1.15s cubic-bezier(.3,.7,.2,1) both}
+#start .punkt{fill:#ff5470;transform-origin:100px 100px;animation:stP .5s .75s cubic-bezier(.2,1.5,.4,1) both}
+#start .ch{fill:none;stroke:#f7f2ee;stroke-width:4;stroke-linecap:round;transform-origin:100px 100px;animation:stC 1s .1s cubic-bezier(.3,.7,.2,1) both}
+#start b{font:700 44px/1 var(--f);font-stretch:75%;letter-spacing:.02em}
+#start b span{color:var(--acc);margin-left:.2em}
+#start i{width:200px;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+#start u{display:block;height:100%;background:var(--acc);transform:scaleX(.12);transform-origin:left;transition:transform 1.1s cubic-bezier(.3,.6,.3,1)}
+#start.da u{transform:none}
+html.schon #start *{animation:none}
+html.schon #start:not(.da) u{transform:scaleX(.5)}
+#start.auf{opacity:0;pointer-events:none}
+#start.auf .st{transform:scale(1.9)}
+#start.auf~#menu>.wrap,#start.auf~#menu>.kopf{animation:rein .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rein{from{transform:translateX(-36px);opacity:0}}
+@keyframes stR{from{transform:scale(2.6);opacity:0}}
+@keyframes stP{from{transform:scale(0)}}
+@keyframes stC{from{transform:scale(1.8) rotate(45deg);opacity:0}}
+.spr{background:none;border:1px solid var(--line);border-radius:4px;color:var(--dim);font:600 13px var(--f);padding:6px 9px;cursor:pointer}
+.spr:hover{color:var(--txt);border-color:#5a4d80}
 </style>
 </head>
 <body>
+<div id="start" aria-hidden="true"><div class="st"><svg viewBox="0 0 200 200" width="200" height="200"><circle class="ring" cx="100" cy="100" r="62"/><circle class="punkt" cx="100" cy="100" r="15"/><path class="ch" d="M100 10v40M100 150v40M10 100h40M150 100h40"/></svg><b>AIM<span>TRAINER</span></b><i><u></u></i></div></div>
+<!--SPRACHE--><script>
+/* Wörterbuch Deutsch -> Englisch. exakt: ganzer Text eines Textknotens. muster: [Ausdruck, Ersatz] für Texte mit Zahlen oder Namen */
+const EN=(()=>{
+const exakt={
+/* Kopf, Reiter, Startseite */
+'Aim Trainer':'Aim Trainer','Aim':'Aim','Trainer':'Trainer','AIM':'AIM','TRAINER':'TRAINER',
+'Spielen':'Play','Sens-Finder':'Sens Finder','Rangliste':'Leaderboard','Fortschritt':'Progress','Einstellungen':'Settings',
+'Sprache wechseln':'Switch language','Installieren':'Install','Für Windows laden':'Get for Windows',
+'Zuerst deine Maus einstellen.':'Set up your mouse first.','Dann fühlt es sich sofort an wie in Valorant.':'Then it feels just like Valorant right away.',
+'Valorant-Sens':'Valorant sens','Speichern':'Save',
+'Übung':'Drill','Verlauf':'Trend','Rekord':'Best','Rang':'Rank','Noch kein Rang':'Unranked',
+'Mo':'Mo','Di':'Tu','Mi':'We','Do':'Th','Fr':'Fr','Sa':'Sa','So':'Su','Trainiert':'Trained','Nicht trainiert':'Not trained',
+'Heute ist ein guter Tag, um eine Trainingsserie zu starten.':'Today is a good day to start a training streak.','Trainingsserie:':'Training streak:',
+'Aufwärmen':'Warm-up','5 Übungen am Stück, 5 Minuten. Perfekt vor dem Match.':'5 drills back to back, 5 minutes. Perfect before a match.',
+'Tages-Duell':'Daily Duel',
+/* Übungen */
+'Karten-Kurs':'Map Course','Köpfe an echten Winkeln und Entfernungen der Valorant-Karten. Ohne Bewegung, reines Zielen.':'Heads at real angles and distances from Valorant maps. No movement, pure aim.',
+'Valorant Training':'Valorant Training','Kleine Kopf-Ziele wie im Spiel, vor allem horizontale Bewegungen.':'Small head targets like in game, mostly horizontal movement.',
+'Gridshot':'Gridshot','3 Ziele im 3×3-Feld. Volles Tempo.':'3 targets on a 3×3 grid. Full speed.',
+'Sixshot':'Sixshot','6 kleine Ziele gleichzeitig. Schnell wechseln.':'6 small targets at once. Switch fast.',
+'Flicks':'Flicks','Ein Ziel, weit weg vom Fadenkreuz. Große Sprünge, Stopp, Klick.':'One target, far from your crosshair. Big flick, stop, click.',
+'Microflicks':'Microflicks','Winzige Ziele dicht beieinander. Ruhige Hand.':'Tiny targets close together. Steady hand.',
+'Tracking':'Tracking','Maustaste halten und am Ziel dranbleiben.':'Hold the mouse button and stay on target.',
+'Heute bekommen alle dieselben Ziele in derselben Reihenfolge.':'Everyone gets the same targets in the same order today.',
+'Kopfjagd':'Headhunt','Drei Roboter. Ein Kopftreffer genügt.':'Three bots. One headshot is enough.',
+'Raum räumen':'Room Clear','Jede Ecke prüfen. Die Roboter schießen zurück.':'Check every corner. The bots shoot back.',
+'Rundum-Flicks':'All-round Flicks','Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.':'A bot pops up to your side and is gone again fast.',
+'Strafe-Duell':'Strafe Duel','Ein Roboter läuft hin und her. Mitgehen, treffen.':'A bot strafes left and right. Follow it and hit.',
+'Ecken halten':'Hold Angles','Warten, bis ein Roboter hervorkommt.':'Wait for a bot to peek.',
+'Stopp und Schuss':'Stop and Shoot','Um die Säule laufen, stehen bleiben, treffen. Wechselt jedes Mal die Seite.':'Run around the pillar, stop, hit. Switches sides every time.',
+'Dreiergruppe':'Trio','Drei Roboter nebeneinander. Rückstoß halten und das Ziel wechseln.':'Three bots side by side. Control recoil and switch targets.',
+'Schwarm':'Swarm','Immer mehr Roboter rennen auf dich zu. Lass keinen durch.':'More and more bots rush you. Let none through.',
+'Freie Arena':'Free Arena','Lauf durch die Halle, räum die Ecken und finde vier Roboter gleichzeitig.':'Roam the hall, clear corners and find four bots at once.',
+'Roboter-Tracking':'Bot Tracking','Ein Roboter läuft unberechenbar. Maustaste halten und dranbleiben.':'A bot moves unpredictably. Hold the mouse button and stay on it.',
+/* Karten */
+'Karte':'Map','Kurs':'Course','Ascent':'Ascent','Bind':'Bind','Haven':'Haven','Split':'Split','Icebox':'Icebox','Breeze':'Breeze','Fracture':'Fracture','Pearl':'Pearl','Lotus':'Lotus','Sunset':'Sunset','Abyss':'Abyss','Corrode':'Corrode',
+/* Rangliste */
+'Tages-Duell heute':"Today's Daily Duel",'Dein Name':'Your name','Alle Spieler':'All players','Zeitraum':'Period','Diese Woche':'This week','Insgesamt':'All time','Beste je Übung':'Best per drill','Alle Übungen':'All drills',
+'Meine Runden automatisch online speichern (für alle mit dem Link sichtbar)':'Save my runs online automatically (visible to anyone with the link)',
+'Spieler':'Player','Punkte':'Score','Genauigkeit':'Accuracy','Zuletzt':'Last played','Punkte pro Minute':'Score per minute','Runden':'Rounds','Datum':'Date','(du)':'(you)','heute':'today','gestern':'yesterday',
+'Speichern ist aus: Andere sehen deine neuen Runden nicht.':"Saving is off: others won't see your new runs.",'Neuer Name gilt ab der nächsten Runde.':'New name applies from your next run.',
+'Die Online-Rangliste ist gerade nicht erreichbar. Neue Runden werden später automatisch nachgetragen.':"The online leaderboard can't be reached right now. New runs will be added later automatically.",
+'Heute hat noch niemand das Tages-Duell gespielt. Du findest es unter Spielen.':'Nobody has played the Daily Duel today. You can find it under Play.',
+'Diese Woche hat noch niemand gespielt. Wer jetzt spielt, steht ganz oben.':'Nobody has played this week. Play now and take the top spot.',
+'Noch keine Runden.':'No runs yet.','Lade …':'Loading …','In dieser Übung hat noch niemand gespielt.':'Nobody has played this drill yet.',
+/* Fortschritt und Daten */
+'Wert':'Metric','Leistung / Rang':'Performance / Rank','Genauigkeit in %':'Accuracy in %','Zeit pro Treffer':'Time per hit','Treffer pro Minute':'Hits per minute','Leistung (Rang)':'Performance (rank)','Zeit pro Treffer in s (weniger ist besser)':'Time per hit in s (lower is better)',
+'Die Ränge sind an Valorant angelehnt, aber eine eigene Schätzung und nicht offiziell.':'Ranks are modeled on Valorant, but they are our own estimate and not official.',
+'Ab zwei Durchgängen siehst du hier deinen Verlauf.':'Play two runs to see your trend here.',
+'Daten sichern':'Back up data','Rekorde, Einstellungen und Sens-Tests liegen nur auf diesem PC. Mit einer Sicherung nimmst du sie auf einen anderen mit.':'Records, settings and sens tests are stored only on this PC. A backup lets you take them to another one.',
+'Sicherung laden':'Load backup','Verlauf löschen':'Delete history','Diese Datei ist keine Sicherung vom Aim Trainer.':'This file is not an Aim Trainer backup.','Laden hat nicht geklappt, der Speicher ist voll.':'Loading failed, storage is full.',
+'Wirklich den ganzen Verlauf und alle Rekorde löschen?':'Really delete your whole history and all records?',
+/* Einstellungen */
+'Maus':'Mouse','Spiel':'Game','Valorant':'Valorant','CS2 / CS:GO':'CS2 / CS:GO','Apex Legends':'Apex Legends','Overwatch 2':'Overwatch 2','Direkt in cm/360°':'Directly in cm/360°','Sensitivity':'Sensitivity','cm pro 360°':'cm per 360°','Maus-DPI':'Mouse DPI','DPI':'DPI',
+'Sens prüfen (10 cm)':'Check sens (10 cm)','FOV wie Valorant':'Valorant FOV','Höhe immer gleich':'Fixed vertical FOV','Sichtfeld (FOV)':'Field of view (FOV)',
+'Fadenkreuz':'Crosshair','Farbe':'Color','Länge':'Length','Dicke':'Thickness','Lücke':'Gap','Optionen':'Options','Punkt':'Dot','Rand':'Outline',
+'Fadenkreuz-Code aus Valorant':'Valorant crosshair code','Übernehmen':'Apply','Code entfernen':'Remove code',
+'Code aus Valorant ist aktiv. Die Regler wirken erst wieder, wenn du ihn entfernst.':'Valorant code is active. The sliders work again once you remove it.',
+'Das ist kein gültiger Fadenkreuz-Code. In Valorant: Einstellungen, Fadenkreuz, Profilcode kopieren.':"That's not a valid crosshair code. In Valorant: Settings, Crosshair, copy profile code.",
+'Dauer':'Duration','30 Sekunden':'30 seconds','60 Sekunden':'60 seconds','90 Sekunden':'90 seconds',
+'Kopf-Größe (Training)':'Head size (training)','Kopf auf 8 m (leichter)':'Head at 8 m (easier)','Kopf auf 12 m':'Head at 12 m','Kopf auf 20 m (schwer)':'Head at 20 m (hard)',
+'Zielfarbe':'Target color','Ohne Maustaste feuern':'Fire without holding','Lautstärke':'Volume','Bewegung':'Movement','Mit WASD laufen':'Move with WASD',
+'Roboter-Übungen':'Bot drills','Waffe':'Weapon','Sturmgewehr (Dauerfeuer, steigt beim Sprühen)':'Rifle (auto, spray climbs)','Schwere Pistole (Einzelschuss)':'Heavy pistol (single shot)',
+'Schwierigkeit':'Difficulty','Passt sich an (empfohlen)':'Adaptive (recommended)','Leicht':'Easy','Mittel':'Medium','Schwer':'Hard','Leicht bis mittel':'Easy to medium','Mittel bis schwer':'Medium to hard',
+'Trefferregel':'Hit rule','Nur Kopftreffer zählen':'Headshots only',
+'Roboter haben 150 Leben. Gewehr: Kopf 160, Körper 40, Beine 34. Pistole: Kopf 159, Körper 55, Beine 46.':'Bots have 150 HP. Rifle: head 160, body 40, legs 34. Pistol: head 159, body 55, legs 46.',
+'Bild':'Display','Sprache':'Language','Automatisch':'Automatic','Umgebung':'Environment','Abendrot':'Sunset','Neon-Nacht':'Neon Night','Sommerhimmel':'Summer Sky',
+'Waffe im Bild':'Weapon model','Sichtbar':'Visible','Leistung':'Performance','Einfachere Grafik, schneller':'Simpler graphics, faster','Vollbild':'Fullscreen',
+'Tasten':'Keys','Laufen':'Move','Umschalt':'Shift','Gehen (leise und genauer)':'Walk (quiet and more accurate)','Ducken (in der Windows-App auch Strg)':'Crouch (Ctrl too in the Windows app)','Leertaste':'Space','Springen':'Jump','Neustart in klassischen Übungen':'Restart in classic drills','Rücktaste':'Backspace','Neustart in jeder Übung':'Restart in any drill','Esc':'Esc','Pause':'Pause',
+/* Pause, Sens prüfen */
+'Klicke irgendwo, um weiterzumachen.':'Click anywhere to continue.','Abbrechen, zurück ins Menü':'Quit to menu',
+'Maus konnte nicht eingefangen werden. Dieses Fenster (z. B. eine Vorschau) erlaubt das nicht: Öffne index.html direkt in Chrome oder Edge (Doppelklick).':"Couldn't capture the mouse. This window (e.g. a preview) doesn't allow it: open index.html directly in Chrome or Edge (double-click).",
+'Maus konnte nicht eingefangen werden. Kurz warten (ca. 1 Sekunde) und nochmal klicken.':"Couldn't capture the mouse. Wait about 1 second and click again.",
+'Maus konnte nicht eingefangen werden. Öffne die Seite im normalen Browser (Chrome oder Edge) oder nimm die Windows-App.':"Couldn't capture the mouse. Open the page in a regular browser (Chrome or Edge) or use the Windows app.",
+'Sens prüfen':'Check sens','Zurück':'Back','Fertig':'Done','Nochmal':'Again','Korrektur übernehmen':'Apply correction','Verwerfen':'Discard',
+'Leg ein Lineal neben die Maus.':'Put a ruler next to your mouse.','Linksklick':'Left-click','zum Start, dann die Maus':'to start, then drag the mouse','genau 10 cm nach rechts':'exactly 10 cm to the right','ziehen (nicht anheben), dann':"(don't lift it), then",'zum Ende. Esc bricht ab.':'to finish. Esc cancels.',
+'Läuft. Jetzt genau 10 cm nach rechts ziehen, dann Linksklick.':'Running. Now drag exactly 10 cm to the right, then left-click.',
+'Passt.':'All good.','Abweichung.':'Mismatch.',
+/* Im Spiel */
+'Auf Ziel':'On target','Mit WASD laufen. Im Stand schießt du am genauesten.':"Move with WASD. You're most accurate standing still.",
+'nur Kopf':'head only','Schüsse genau':'Shots accurate','Schüsse ungenau':'Shots inaccurate','Raum geräumt, weiter geht’s':'Room cleared, moving on',
+'Sturmgewehr':'Rifle','Schwere Pistole':'Heavy pistol',
+/* Ergebnis */
+'Letzte Runden':'Recent runs','Nochmal (Enter)':'Again (Enter)','Menü':'Menu','Ergebnis kopieren':'Copy result','Kopiert':'Copied','Kopieren ging nicht':'Copy failed',
+'ERSTER DURCHGANG':'FIRST RUN','Rekord eingestellt':'Tied your best','Zeit auf Ziel':'Time on target','Gefeuert':'Time firing','Treffer':'Hits','Fehlschüsse':'Misses','Ø Zeit pro Treffer':'Avg. time per hit',
+'Ausgeschaltet':'Kills','Davon Kopf':'Headshot %','Zeit pro Roboter':'Time per bot','Beste Serie':'Best streak','Durchgebrochen':'Got through','Im Stand':'Standing still','Vorzielen':'Crosshair placement','Räume geschafft':'Rooms cleared','Selbst getroffen':'Times you got hit',
+'Das war dein letzter Versuch für heute. Wie du gegen die anderen stehst, siehst du unter Rangliste.':'That was your last try today. See how you compare under Leaderboard.',
+'Auf Ziel pro Sekunde':'On target per second','Wo landen deine Schüsse?':'Where do your shots land?','Hohe Balken = lange auf dem Ziel.':'Tall bars = long time on target.','Zu wenige Schüsse für die Karte.':'Not enough shots for this chart.',
+'Mitte des Kreises = Kopf des nächsten Roboters. Grün = Treffer (auch Körper), rot = Fehlschuss.':"Circle center = nearest bot's head. Green = hit (body too), red = miss.",
+'Mitte des Kreises = Ziel. Grün = Treffer, rot = Fehlschuss.':'Circle center = target. Green = hit, red = miss.',
+'Ab dem zweiten Durchgang siehst du hier deine Entwicklung.':'From your second run on, your progress shows here.',
+'Zu wenige Treffer für eine Rang-Wertung.':'Not enough hits to rate a rank.','Rang in dieser Übung (geschätzte Skala)':'Rank in this drill (estimated scale)','Rang in dieser Übung':'Rank in this drill','Gesamtrang:':'Overall rank:',
+'Dein Gesamtrang. An die Valorant-Ränge angelehnt, eigene Schätzung.':'Your overall rank. Modeled on Valorant ranks, our own estimate.',
+'▲ Befördert':'▲ Ranked up','▼ Herabgestuft':'▼ Deranked','Radiant':'Radiant',
+'Du bist warm. Viel Erfolg in Valorant!':"You're warmed up. Good luck in Valorant!",'Aufwärmen · 5 Minuten':'Warm-up · 5 minutes',
+'Stark! Die nächste Runde wird etwas schwerer und bringt mehr Punkte.':'Nice! The next run gets a bit harder and scores more.','Die nächste Runde wird etwas leichter.':'The next run gets a bit easier.',
+'bessert sich ↘':'improving ↘','wird schlechter ↗':'getting worse ↗','gleichbleibend →':'steady →',
+/* Installieren */
+'Windows-App: ZIP (160 MB) entpacken und Aim Trainer.exe starten. Kommt eine Windows-Warnung: Weitere Informationen, Trotzdem ausführen.':'Windows app: unzip the ZIP (160 MB) and run Aim Trainer.exe. If Windows warns you: More info, Run anyway.',
+'Windows-Version: ZIP herunterladen, entpacken und Aim Trainer.exe starten. Alternativ als App installieren: Dein Browser bietet die Installation gerade nicht direkt an. Chrome oder Edge: Menü (drei Punkte) öffnen und „App installieren“ oder „Aim Trainer installieren“ wählen (in Edge unter „Apps“). Safari: Teilen und „Zum Home-Bildschirm“. In einer Vorschau oder einem eingebetteten Fenster geht es nicht: dann die Seite im normalen Browser öffnen.':'Windows version: download the ZIP, unzip it and run Aim Trainer.exe. Or install it as an app: your browser isn’t offering a direct install right now. Chrome or Edge: open the menu (three dots) and choose “Install app” or “Install Aim Trainer” (under “Apps” in Edge). Safari: Share, then “Add to Home Screen”. It doesn’t work in a preview or embedded window: open the page in a regular browser.',
+/* Sens-Finder: Menü und Ablauf */
+'Du spielst Gridshot, Sixshot, Microflicks und Tracking in kurzen Runden. Die Sens ändert sich dabei heimlich. Eine KI auf deinem PC wertet Treffer, Tempo und Mausbewegung aus und sucht die Sens, mit der du am besten bist.':'You play Gridshot, Sixshot, Microflicks and Tracking in short rounds while your sens changes secretly. An AI on your PC reads your hits, speed and mouse movement and finds the sens you play best with.',
+'Weitermachen':'Continue','Jetzt auswerten':'Analyze now','Test verwerfen':'Discard test','Diesen Test mit allen Messungen wirklich löschen?':'Really delete this test and all its data?',
+'Deine jetzige Valorant-Sens':'Your current Valorant sens','DPI deiner Maus':'Your mouse DPI','Test starten':'Start test','Fertige Tests':'Finished tests',
+'Trag deine Sens als Zahl ein, zum Beispiel 0,125.':'Enter your sens as a number, for example 0.125.','Trag die DPI deiner Maus ein, zum Beispiel 800 oder 1600.':'Enter your mouse DPI, for example 800 or 1600.',
+'Maus nicht gefangen':'Mouse not captured','Das klappt kurz nach Esc manchmal nicht. Warte eine Sekunde und klick nochmal.':'This can fail right after Esc. Wait a second and click again.','Wenn es dabei bleibt: Nimm die Windows-App oder öffne die Seite direkt in Chrome oder Edge.':'If it keeps failing: use the Windows app or open the page directly in Chrome or Edge.','Zurück ins Menü':'Back to menu',
+'Achtung: keine Maus-Rohdaten':'Warning: no raw mouse input','Dieser Browser kann die Mausbeschleunigung von Windows nicht umgehen.':"This browser can't bypass Windows mouse acceleration.",'Die Messung kann dadurch falsch werden. Besser: Nimm die Windows-App, Chrome oder Edge.':'This can skew the results. Better use the Windows app, Chrome or Edge.','Trotzdem weiter (wird im Ergebnis vermerkt)':'Continue anyway (noted in result)',
+'Maus prüfen':'Check mouse','1. Klick zum Start':'1. Click to start','2. Maus':'2. Drag the mouse','genau 20 cm nach rechts':'exactly 20 cm to the right','ziehen':'','3. Klick zum Ende':'3. Click to finish','Los':'Go','Überspringen':'Skip',
+'Zu wenig Bewegung':'Not enough movement','Da kam fast nichts an. Versuch es nochmal.':'Almost nothing registered. Try again.','Maus passt':'Mouse checks out','Weiter zum Aufwärmen':'On to warm-up',"Das passt nicht zusammen":"That doesn't add up",
+'Miss am besten nochmal. Bleibt es so, stimmt die eingetragene DPI nicht: Schau in der Maus-Software nach und starte mit der richtigen Zahl neu.':'Best measure again. If it stays like this, the DPI you entered is wrong: check your mouse software and restart with the right number.',
+'Machst du trotzdem weiter, stimmt der Vergleich der Werte untereinander, aber nicht unbedingt die Übertragung auf Valorant.':'If you continue anyway, the values still compare fine with each other, but may not carry over to Valorant.','Trotzdem weiter':'Continue anyway',
+'30 Ziele ohne Wertung. Schieß so schnell und genau, wie du es sonst auch tust.':'30 unscored targets. Shoot as fast and accurately as you usually do.',
+'Guter Zeitpunkt für eine kurze Pause.':'Good time for a short break.','Schüttel die Hand aus.':'Shake out your hand.','Die Sens kann jetzt anders sein. Die ersten Ziele sind zum Eingewöhnen.':'Your sens may be different now. The first targets are for adjusting.','Klick = weiter, Esc = Pause':'Click = continue, Esc = pause',
+'Speichern hat nicht geklappt. Schließ das Programm nicht, sonst geht die letzte Runde verloren.':"Saving failed. Don't close the app or you'll lose the last round.",
+'Weiter':'Continue','Ein andermal fortsetzen':'Resume another time',
+'Bleib mit dem Fadenkreuz auf dem Ziel, nicht klicken':"Keep your crosshair on the target, don't click",'Maus an die Startlinie legen, dann klicken':'Put your mouse on the start line, then click',
+/* Sens-Finder: Ergebnis */
+'Speichern hat nicht geklappt. Lade die CSV-Dateien jetzt herunter.':'Saving failed. Download the CSV files now.',
+'Die Maus wurde nicht geprüft oder die DPI passte nicht. Der Vergleich der Werte stimmt trotzdem, aber ob die Zahl in Valorant genauso wirkt, ist unsicher.':"Your mouse wasn't checked or the DPI didn't match. The comparison still holds, but the number may not feel the same in Valorant.",
+'Eingestellt':'Applied','CSV: alle Ziele':'CSV: all targets','CSV: Runden':'CSV: rounds',
+'Für eine Auswertung braucht es mindestens 8 Runden.':'At least 8 rounds are needed for an analysis.',
+'Deine beste Sens':'Your best sens','Deine Sens passt':'Your sens is fine','Bleib bei deiner Sens':'Keep your sens',
+'Die Suche ist unten an ihre Grenze gestoßen. Die beste Sens könnte noch niedriger liegen.':'The search hit its lower limit. Your best sens may be even lower.','Die Suche ist oben an ihre Grenze gestoßen. Die beste Sens könnte noch höher liegen.':'The search hit its upper limit. Your best sens may be even higher.',
+'Sicherheit':'Confidence','Sicherheit: hoch':'Confidence: high','Sicherheit: mittel':'Confidence: medium','Sicherheit: niedrig':'Confidence: low','hoch':'high','mittel':'medium','niedrig':'low',
+'So sehr kannst du dich auf dieses Ergebnis verlassen.':'How much you can rely on this result.','Kein klarer Unterschied messbar. Du machst nichts falsch, wenn du bei deiner Sens bleibst.':"No clear difference measured. Keeping your sens isn't a mistake.",
+'Mindestens eine Runde lief ohne Maus-Rohdaten. Mausbeschleunigung ist nicht ausgeschlossen.':"At least one round ran without raw input. Mouse acceleration can't be ruled out.",
+'Guter Bereich:':'Good range:','Guter Bereich':'Good range','Damalige Sens':'Sens back then','Ergebnis':'Result','bleiben':'keep',
+'Die letzten beiden Tests zeigen beide zu etwa':'Your last two tests both point to about','. Damit lohnt sich der Wechsel.':'. So switching is worth it.','Die letzten beiden Tests sagen beide: Bleib bei etwa':'Your last two tests agree: stay at about','Die letzten beiden Tests sind sich nicht einig (':"Your last two tests don't agree (",'und':'and','). Mach an einem anderen Tag noch einen, bevor du etwas änderst.':'). Run another one on a different day before changing anything.',
+'Wo die KI deine beste Sens vermutet':'Where the AI thinks your best sens is','Punkte je Sens':'Score by sens','Treffer beim ersten Schuss (%)':'First-shot hits (%)','Zeit bis zum Treffer (s)':'Time to hit (s)','Über das Ziel hinaus oder zu kurz (%)':'Overflick or underflick (%)','Tracking: Zeit auf dem Ziel (%)':'Tracking: time on target (%)','So lief die Suche':'How the search went','Deine Runden nach Sens':'Your rounds by sens',
+'Sens':'Sens','Treffer %':'Hits %','Zeit s':'Time s','über (+) / zu kurz (-) %':'over (+) / under (-) %','Tracking %':'Tracking %','So wird gerechnet':"How it's calculated",
+'Die 4 Übungen zählen je ein Viertel. In den drei Schussübungen zählen Treffer beim ersten Schuss und Tempo je zur Hälfte. Weite Wege und kleine Ziele dürfen länger dauern. 100 Punkte sind dein Schnitt, 1 Punkt ist 1 Prozent. Aufwärmen und Müdigkeit werden herausgerechnet, weil deine jetzige Sens immer wieder dazwischen kommt. Verpatzte Runden zählen weniger.':'Each of the 4 drills counts for a quarter. In the three shooting drills, first-shot hits and speed count half each. Long flicks and small targets may take longer. 100 points is your average, 1 point is 1 percent. Warm-up and fatigue are factored out because your current sens keeps coming back in between. Botched rounds count less.',
+'Eine kleine KI (ein neuronales Netz) schaut sich zusätzlich Tempo, Treffer, Korrekturen und Tracking an. Sie wählt mit, welche Sens als Nächstes drankommt, und schätzt am Ende, wo deine beste liegt. Sie läuft nur auf deinem PC und hat mit simulierten Spielern gelernt, nicht mit echten.':'A small AI (a neural net) also looks at speed, hits, corrections and tracking. It helps pick which sens comes next and estimates your best one at the end. It runs only on your PC and was trained on simulated players, not real ones.',
+'jetzt':'now','beste':'best','Tendenz':'trend','jetzt (gestrichelt)':'now (dashed)','rechnerisch beste':'best on paper','oben: zu weit':'above: overflick','unten: zu kurz':'below: underflick'
+};
+const Z='([\\d.,]+)',D='(\\d+[./]\\d+[./]\\d+)';
+const re=s=>new RegExp('^'+s+'$');
+const t=s=>{if(Object.prototype.hasOwnProperty.call(exakt,s))return exakt[s];for(const[m,e]of muster)if(m.test(s))return s.replace(m,e);return s};
+const n=(z,e,m)=>z+' '+(z==='1'?e:m);
+const RG={Eisen:'Iron',Bronze:'Bronze',Silber:'Silver',Gold:'Gold',Platin:'Platinum',Diamant:'Diamond',Aufgestiegen:'Ascendant',Unsterblich:'Immortal'},R='('+Object.keys(RG).join('|')+') ([123])';
+const RICHT={rechts:'right','rechts-oben':'up-right',oben:'up','links-oben':'up-left',links:'left','links-unten':'down-left',unten:'down','rechts-unten':'down-right','rechts oben':'up-right','links oben':'up-left','links unten':'down-left','rechts unten':'down-right'};
+const DIR='('+Object.keys(RICHT).join('|')+')';
+/* Sens-Ergebnis: Satz zum Mausweg und Gemessene Werte der Kalibrierung */
+const WEG=Z+' sind '+Z+' cm Mausweg für 360 Grad\\.',weg=(s,cm)=>`${s} is ${cm} cm of mouse travel per 360°.`;
+const INFO='Erwartet bei (\\d+) DPI: (\\d+) Zähler, gemessen: (\\d+) \\('+Z+' %\\)\\. Bildschirmskalierung des Browsers: (\\d+) %\\.';
+const info=(d,e,g,p,q)=>`Expected at ${d} DPI: ${e} counts, measured: ${g} (${p} %). Browser display scaling: ${q} %.`;
+const muster=[
+/* Karten-Kurs */
+[/^([ABC]) Site halten \(Verteidiger\)$/,'Hold $1 site (defense)'],
+[/^([ABC]) angreifen \(von (.+)\)$/,'Attack $1 (from $2)'],
+[/^Mitte (halten|pushen) \(von (.+)\)$/,(_,a,b)=>`${a==='halten'?'Hold':'Push'} mid (from ${b})`],
+[/^((?:A|B|C|Mid|Attacker|Defender) [\w ]+) · (\d+) m$/,'$&'],
+/* Ränge */
+[re(R),(_,r,s)=>RG[r]+' '+s],
+[/^[+-]?\d+ RR( ·)?$/,'$&'],
+[/^\((\d+) RR\)$/,'($1 RR)'],
+[/^(\d+) RR · Einstufung (\d)\/3( · vorläufiger Rang)?( ·)?$/,(_,a,b,v,p)=>`${a} RR · Placement ${b}/3${v?' · provisional rank':''}${p||''}`],
+[/^Einstufung (\d)\/3 · vorläufiger Rang$/,'Placement $1/3 · provisional rank'],
+/* Einheiten */
+[/^(\d+),(\d+) cm$/,'$1.$2 cm'],
+[/^\d+(\.\d+)? cm$/,'$&'],
+/* Startseite */
+[/^(1 Tag|\d+ Tage)$/,s=>s==='1 Tag'?'1 day':parseInt(s)+' days'],
+[/^\. Heute (\d+) Runden? gespielt\.$/,(_,a)=>`. ${n(a,'run','runs')} played today.`],
+[/^\. Spiel heute eine Runde, dann werden es (\d+)\.$/,". Play a run today to make it $1."],
+[/^Vorne: (.+) mit ([\d.,]+)\. (.+)$/,(_,a,b,c)=>`Leader: ${a} with ${b}. ${t(c)}`],
+[/^Alle bekommen dieselben Ziele\. (.+)$/,(_,c)=>`Same targets for everyone. ${t(c)}`],
+[/^Morgen kommt ein neues\.$/,'New one tomorrow.'],
+[/^Noch (\d+) Versuche?\.$/,(_,a)=>`${n(a,'try','tries')} left.`],
+[/^Standort: (.+?)\. (\d+) Köpfe an den Winkeln der Callouts \((\d+) bis (\d+) m\), je 2,2 s sichtbar\. Winkel und Entfernungen aus Callout-Koordinaten berechnet, ohne Wände\.$/,'Position: $1. $2 heads at callout angles ($3 to $4 m), each visible for 2.2 s. Angles and distances are calculated from callout coordinates, without walls.'],
+/* Rangliste, Fortschritt */
+[/^Spieler (\d{4})$/,'Player $1'],
+[/^Ohne Namen erscheinst du als „(?:Spieler )?(.+)“\.$/,'Without a name you show up as “Player $1”.'],
+[/^vor (\d+) Tagen$/,'$1 days ago'],
+[/^Bestwerte in Punkten pro Minute, Grün ist der beste Wert\.( Sobald ein Freund mit der neuen Version spielt, taucht er hier von allein auf\.)?$/,(_,f)=>'Best scores per minute, green is the top value.'+(f?' Once a friend plays the new version, they show up here automatically.':'')],
+[/^(\d+) Durchgänge\. Punkte = einzelne Durchgänge, rote Linie = Mittel über 5\. Die ersten (\d+) im Schnitt:$/,'$1 runs. Dots = single runs, red line = average of 5. First $2 averaged:'],
+[/^, die letzten (\d+):$/,', last $1:'],
+[/^(besser|schlechter) um ([\d.,]+) %$/,(_,a,b)=>`${b} % ${a==='besser'?'better':'worse'}`],
+[/^(\d+) Runden gesichert\. Bewahr die Datei gut auf\.$/,'$1 runs backed up. Keep the file safe.'],
+[re('Sicherung vom '+D+' mit (\\d+) Runden laden\\? Deine jetzigen Daten hier \\((\\d+) Runden\\) werden dadurch ersetzt\\.'),'Load backup from $1 with $2 runs? This replaces your current data here ($3 runs).'],
+[/^Fassung vom ([\d.]+)\. Neue Fassungen holt sich die App beim Start von selbst\.$/,'Version of $1. The app fetches new versions on startup.'],
+/* Einstellungen, Sens prüfen */
+[/^= ([\d.,]+) cm pro 360° \(([\d.,]+)° pro Mauszähler\)$/,'= $1 cm per 360° ($2° per mouse count)'],
+[/^Korrektur ×([\d.,]+) aktiv$/,'Correction ×$1 active'],
+[re(INFO),(_,...a)=>info(...a)],
+[re('Zu wenig Bewegung gemessen\\. Nochmal versuchen\\. '+INFO),(_,...a)=>"Too little movement measured. Try again. "+info(...a)],
+[re('Dein Browser meldet deine Mausbewegung so, wie es zu deiner DPI gehört\\. '+INFO),(_,...a)=>'Your browser reports mouse movement that matches your DPI. '+info(...a)],
+[/^Mit einer Korrektur von ×([\d.,]+) fühlt sich die Sens wie im Spiel an, wenn dein Lineal und deine DPI-Angabe stimmen\.$/,'With a ×$1 correction your sens feels like in game, if your ruler and DPI are right.'],
+/* Im Spiel und Ergebnis */
+[/^getroffen, davon (\d+) am Kopf$/,(_,a)=>`hit, ${n(a,'headshot','headshots')}`],
+[/^Aufwärmen (\d+) von (\d+): (.+)$/,(_,a,b,c)=>`Warm-up ${a} of ${b}: ${t(c)}`],
+[/^Noch (\d+) Roboter$/,(_,a)=>`${n(a,'bot','bots')} left`],
+[/^(.+?)((?: · .+?)?) · (\d+) Sekunden(?: · (.+))?$/,(_,m,k,s,d)=>`${t(m)}${k} · ${s} seconds${d?' · '+t(d):''}`],
+[/^NEUER REKORD \+([\d.,]+)$/,'NEW BEST +$1'],
+[/^Noch ([\d.,]+) Punkte bis zu einem neuen Rekord \(([\d.,]+)\)$/,'$1 points to a new best ($2)'],
+[/^Versuch (\d+) von (\d+)\. Wie du gegen die anderen stehst, siehst du unter Rangliste\.$/,'Try $1 of $2. See how you compare under Leaderboard.'],
+[/^Letzte (\d+) Durchgänge\. Ø erste Hälfte ([\d.,]+), zweite Hälfte ([\d.,]+)\.$/,'Last $1 runs. Avg. first half $2, second half $3.'],
+[/^(1 NEUER REKORD|\d+ NEUE REKORDE)$/,s=>s[0]==='1'&&s[1]===' '?'1 NEW BEST':parseInt(s)+' NEW BESTS'],
+[/^([\d.,]+ %) · Rekord$/,'$1 · New best'],
+[re('Tipp: (Weite Flicks|Kurze Korrekturen) nach '+DIR+' fallen dir gerade am schwersten\\. Der Trainer gibt dir davon mehr\\.'),(_,a,d)=>`Tip: ${a[0]==='W'?'long flicks':'short corrections'} ${RICHT[d]} are your weak spot right now. You'll get more of them.`],
+[re('(weite Flicks|kurze Korrekturen) nach '+DIR),(_,a,d)=>`${a[0]==='w'?'long flicks':'short corrections'} ${RICHT[d]}`],
+/* Sens-Finder: Menü und Ablauf */
+[/^Test läuft: (\d+) Runden fertig\.$/,(_,a)=>`Test in progress: ${n(a,'round','rounds')} done.`],
+[re('Angefangen am '+D+' mit '+Z+' bei (\\d+) DPI\\. Lass die Maus auf \\d+ DPI\\. Es geht mit einem kurzen Aufwärmen weiter\\.'),'Started on $1 at $2 with $3 DPI. Keep your mouse at $3 DPI. It resumes with a short warm-up.'],
+[/^(\d+) bis (\d+) Runden zu etwa 35 Sekunden, also rund 12 bis 25 Minuten\. Sobald das Ergebnis klar ist, hört der Test auf\. Pause ist jederzeit möglich, auch bis zum nächsten Tag\.$/,'$1 to $2 rounds of about 35 seconds, so roughly 12 to 25 minutes. The test stops once the result is clear. Pause anytime, even until the next day.'],
+[/^Das sind ([\d.,]+) cm Mausweg für eine volle Drehung\.$/,"That's $1 cm of mouse travel for a full turn."],
+[/^Mit diesen Angaben wären es ([\d.,]+) cm für eine Drehung\. Das ist sehr ungewöhnlich, prüf bitte Sens und DPI\.$/,"That would be $1 cm per turn. That's very unusual, please check sens and DPI."],
+[re('Ergebnis vom '+D),'Result from $1'],
+[/^Damit das Ergebnis in Valorant stimmt, muss die DPI passen\. Leg ein Lineal neben die Maus\.$/,'For the result to work in Valorant, your DPI must be right. Put a ruler next to your mouse.'],
+[/^Gemessen: etwa$/,'Measured: about'],
+[/^Gemessen: etwa ([\d.,]+) DPI$/,'Measured: about $1 DPI'],
+[/^([\d.,]+) DPI$/,'$1 DPI'],
+[/^\(eingetragen: ([\d.,]+)\)\. Eine volle Drehung braucht damit ([\d.,]+) cm, berechnet sind ([\d.,]+) cm\.$/,'(entered: $1). A full turn takes $2 cm, calculated: $3 cm.'],
+[/^Runde (\d+)$/,'Round $1'],
+[/^Mindestens (\d+) Runden\.$/,'At least $1 rounds.'],
+[/^Der Test hört auf, sobald das Ergebnis klar ist, spätestens nach (\d+) Runden\.$/,'The test stops once the result is clear, after $1 rounds at the latest.'],
+[/^(Du warst wohl kurz weg(?:: 3 Ziele nacheinander verpasst)?\. )?(Die angefangene Runde wird wiederholt\. )?Fertig und gespeichert: (\d+) Runden\.$/,(_,a,b,c)=>(a?(a.includes('3')?'Looks like you stepped away: 3 targets missed in a row. ':'Looks like you stepped away. '):'')+(b?'The unfinished round will be replayed. ':'')+`Done and saved: ${n(c,'round','rounds')}.`],
+[/^Aufwärmen, (\d+) von (\d+)$/,'Warm-up, $1 of $2'],
+[/^Runde (\d+): Eingewöhnen$/,'Round $1: adjusting'],
+[/^Jetzt genau (\d+) cm nach rechts ziehen, dann klicken$/,'Now drag exactly $1 cm to the right, then click'],
+/* Sens-Finder: Ergebnis */
+[re(Z+' im Trainer einstellen'),'Use $1 in the trainer'],
+[re(Z+' \\((\\d+) DPI\\)'),'$1 ($2 DPI)'],
+[re(Z+' bis '+Z),'$1 to $2'],
+[re('jetzt '+Z),'now $1'],
+[re('Bleib vorerst dabei\\. Tendenz zu '+Z+', noch nicht sicher\\.'),'Keep it for now. Leaning toward $1, not certain yet.'],
+[re('\\. '+WEG+' Die KI sieht deine beste Sens klar (höher|niedriger) als '+Z+'\\. Wie viel es dir bringt, war noch nicht sicher messbar\\. Probier den Wert ein paar Tage aus und mach den Test dann nochmal\\.'),(_,s,cm,h,b)=>`. ${weg(s,cm)} The AI clearly sees your best sens ${h==='höher'?'above':'below'} ${b}. How much you gain couldn't be measured reliably yet. Try it for a few days, then run the test again.`],
+[re('\\. '+WEG+' Damit bist du etwa '+Z+' % besser als mit '+Z+'\\.'),(_,s,cm,p,b)=>`. ${weg(s,cm)} That makes you about ${p} % better than with ${b}.`],
+[re('\\. Rechnerisch wärst du damit etwa '+Z+' % besser als mit '+Z+', das kann aber noch Zufall sein\\. Mach den Test an einem anderen Tag nochmal\\. Zeigt er wieder dorthin, wechsle\\.'),'. On paper that makes you about $1 % better than with $2, but it could still be chance. Test again another day. If it points there again, switch.'],
+[re('\\. '+WEG+'( Rechnerisch liegt die beste Sens bei '+Z+'\\. Der Vorsprung ist aber nicht klar größer als die Schwankung\\. Kleine Abweichungen bis etwa 20 % kann so ein Test oft nicht sicher trennen\\.)?'),(_,s,cm,x,b)=>`. ${weg(s,cm)}${x?` On paper your best sens is ${b}. But the lead isn't clearly bigger than the noise. A test like this often can't separate differences up to about 20 %.`:''}`],
+[re('Zwischen den getesteten Werten war kein klarer Unterschied, der größer ist als die Schwankung von etwa '+Z+' % je Runde\\. '+WEG),(_,p,s,cm)=>`No tested value stood out beyond the noise of about ${p} % per round. ${weg(s,cm)}`],
+[/^Je höher der Berg, desto wahrscheinlicher\. (.+)$/,(_,r)=>{let m;return'The higher the peak, the more likely. '+(r.startsWith('Hier')?'No value is clearly better than the others here.':r.startsWith('Der')?'The gap to your current sens is too small or too uncertain to switch.':(m=/Zu (\d+) % .* neben ([\d.,]+)\.$/.exec(r))?`The AI estimates a ${m[1]} % chance your best sens is within 10 % of ${m[2]}.`:r)}],
+[/^Jeder Punkt ist eine Runde\. Die Linie ist die Schätzung, das helle Band zeigt, wie unsicher sie ist\.( Grün ist der gute Bereich\.)?$/,(_,g)=>'Each dot is a round. The line is the estimate, the light band shows its uncertainty.'+(g?' Green is the good range.':'')],
+[re('Ausprobiert wurden Werte von '+Z+' bis '+Z+'\\. Im letzten Drittel lagen die meisten zwischen '+Z+' und '+Z+'\\.'),'Values from $1 to $2 were tried. In the last third, most were between $3 and $4.'],
+[re('Grenzen: Du bist an '+Z+' gewöhnt, das hilft diesem Wert\\. Der Test rechnet das nur teilweise heraus\\. Eine neue Sens fühlt sich erst nach einigen Tagen richtig an\\. Und das hier ist ein Trainer, kein Match\\.'),"Limits: you're used to $1, which favors that value. The test only partly corrects for this. A new sens takes a few days to feel right. And this is a trainer, not a match."]
+];
+return{exakt,muster};
+})();
+/* ---------- Sprache: Der Trainer ist auf Deutsch geschrieben. Ist Englisch an, übersetzt diese Schicht jeden Text, bevor er zu sehen ist
+   (Seite, Zeichenflächen, Rückfragen). Wörterbuch: englisch.js. Fehlende Texte stehen in SPR.fehlt ---------- */
+if(/[?&]start=1/.test(location.search))document.documentElement.classList.add('schon');   // Windows-App: Das Startbild lief schon, nicht noch einmal von vorn
+const SPR=(()=>{
+  let w='auto';try{w=(JSON.parse(localStorage.getItem('aimtrainer.v1'))||{}).settings.lang||'auto'}catch(e){}
+  const en=w==='en'||w!=='de'&&!/^de/i.test(navigator.language||'de'),alt=new Map(),fertig=new Set(),fehlt=new Set();
+  function t(s){
+    if(!en||typeof s!=='string')return s;if(fertig.has(s))return s;if(alt.has(s))return alt.get(s);
+    const k=s.trim().replace(/\s+/g,' ');let o=s;
+    if(/[A-Za-zÄÖÜäöüß]{2}/.test(k)){let r=Object.prototype.hasOwnProperty.call(EN.exakt,k)?EN.exakt[k]:undefined;
+      if(r===undefined)for(const[m,e]of EN.muster){if(m.test(k)){r=k.replace(m,e);break}}
+      if(r===undefined)fehlt.add(k);else o=/^\s*/.exec(s)[0]+r+/\s*$/.exec(s)[0]}
+    if(alt.size>4000)alt.clear();if(fertig.size>4000)fertig.clear();alt.set(s,o);fertig.add(o);return o}
+  if(en){
+    document.documentElement.lang='en';
+    const knoten=n=>{if(n.nodeType===3){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||p.closest('[translate=no]'))return;const v=t(n.data);if(v!==n.data)n.data=v}
+      else if(n.nodeType===1){if(n.matches('[translate=no]'))return;for(const a of['title','placeholder','aria-label'])if(n.hasAttribute(a)){const x=n.getAttribute(a),v=t(x);if(v!==x)n.setAttribute(a,v)}for(const c of n.childNodes)knoten(c)}};
+    new MutationObserver(l=>{for(const m of l)if(m.type==='characterData')knoten(m.target);else if(m.type==='attributes')knoten(m.target);else for(const n of m.addedNodes)knoten(n)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});
+    knoten(document.documentElement);
+    const C=CanvasRenderingContext2D.prototype;for(const f of['fillText','strokeText','measureText']){const g=C[f];C[f]=function(s,...a){return g.call(this,typeof s==='string'?t(s):s,...a)}}
+    const c=window.confirm.bind(window);window.confirm=s=>c(t(s));
+  }
+  return{en,t,fehlt,komma:en?'.':',',ort:en?'en-GB':'de-DE'};
+})();
+</script><!--/SPRACHE-->
 <canvas id="gl"></canvas>
 <canvas id="c"></canvas>
 
@@ -151,6 +438,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
     <h1>Aim<span>Trainer</span></h1>
     <nav id="nav"><button data-tab="play" class="on">Spielen</button><button data-tab="sens">Sens-Finder</button><button data-tab="board">Rangliste</button><button data-tab="prog">Fortschritt</button><button data-tab="set">Einstellungen</button></nav>
     <div class="rechts"><div id="rankPanel"></div>
+      <button class="spr" id="btnSpr" translate="no" title="Sprache wechseln"></button>
       <button class="btn sec hidden" id="btnInstall">Installieren</button>
       <a class="btn sec hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip">Für Windows laden</a></div>
   </header>
@@ -243,6 +531,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
         <div class="note" style="color:var(--dim)">Roboter haben 150 Leben. Gewehr: Kopf 160, Körper 40, Beine 34. Pistole: Kopf 159, Körper 55, Beine 46.</div>
       </div>
       <h2>Bild</h2><div class="panel">
+          <div class="row"><label>Sprache</label><select data-key="lang"><option value="auto">Automatisch</option><option value="de" translate="no">Deutsch</option><option value="en" translate="no">English</option></select></div>
           <div class="row"><label>Umgebung</label><select data-key="theme"><option value="abend">Abendrot</option><option value="nacht">Neon-Nacht</option><option value="tag">Sommerhimmel</option></select></div>
           <div class="row"><label>Waffe im Bild</label><label style="width:auto"><input type="checkbox" data-key="gun"> Sichtbar</label></div>
           <div class="row"><label>Leistung</label><label style="width:auto"><input type="checkbox" data-key="low"> Einfachere Grafik, schneller</label></div>
@@ -313,7 +602,7 @@ for(const k in THEMES){const t=THEMES[k];for(const q in t)if(typeof t[q]==='stri
 
 /* ---------- Shader ---------- */
 const HEAD='#version 300 es\nprecision highp float;\n';
-const CAM='uniform vec3 uE,uR,uU,uF;uniform vec4 uP;vec4 proj(vec3 w){vec3 d=w-uE;float z=dot(uF,d);return vec4(dot(uR,d)*uP.x,dot(uU,d)*uP.y,z*uP.z+uP.w,z);}\n';
+const CAM='uniform vec3 uE,uR,uU,uF;uniform vec4 uP;uniform float mi;vec4 proj(vec3 w){if(mi>-90.)w.y=2.*mi-w.y;vec3 d=w-uE;float z=dot(uF,d);return vec4(dot(uR,d)*uP.x,dot(uU,d)*uP.y,z*uP.z+uP.w,z);}\n';
 const HASH='float h1(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n';
 function prog(vs,fs){
   const p=gl.createProgram();
@@ -326,9 +615,9 @@ const pSky=prog('out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2)
  HASH+`in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,top,mid,hor,sun,cloud,cloud2,city,win,sd;uniform vec4 uP;uniform float t,night,low;
  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=0.,k=.5;for(int i=0;i<5;i++){a+=ns(p)*k;p=mat2(1.62,1.22,-1.22,1.62)*p+7.;k*=.5;}return a;}
- void main(){vec3 d=normalize(uF+uR*v.x/uP.x+uU*v.y/uP.y);float y=d.y;
+ void main(){vec3 d=normalize(uF+uR*v.x/uP.x+uU*v.y/uP.y);float y0=d.y;d.y=abs(d.y);float y=d.y;
   vec3 c=mix(hor,mid,smoothstep(0.,.28,y));c=mix(c,top,smoothstep(.2,.85,y));
-  float sa=dot(d,normalize(sd));float disc=smoothstep(.9900,.9908,sa);
+  float sa=dot(d,normalize(sd));float disc=smoothstep(.9900,.9908,sa)*(y0<0.?.3:1.);
   c+=sun*(pow(max(sa,0.),14.)*.2+pow(max(sa,0.),90.)*.28);c=mix(c,sun,disc);
   if(night>.5&&y>0.){vec2 g=vec2(atan(d.x,d.z)*40.,y*50.);vec2 i=floor(g);float s=h2(i);vec2 q=fract(g)-.5;if(s>.93)c+=vec3(smoothstep(.12,.0,length(q))*(.5+.5*sin(t*2.+s*90.)));}
   if(low<.5&&y>.015){vec2 p=d.xz/(y+.16)*1.15+vec2(t*.012,0.);float n=fb(p),n2=fb(p+vec2(.16,.10));float w=fwidth(n)*1.2+.002,m=smoothstep(.535-w,.535+w,n)*smoothstep(.02,.2,y)*(1.-.92*smoothstep(.972,.988,sa));vec3 cc=mix(cloud,cloud2,smoothstep(-w,w,n2-.55));cc=mix(cc,mix(cloud2,mid,.45),smoothstep(-w,w,n2-.63)*.7);c=mix(c,mix(cc,hor,.35*(1.-smoothstep(.0,.35,y))),m*.92);}
@@ -337,26 +626,25 @@ const pSky=prog('out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2)
    float h=(k==0?.055:k==1?.028:.008)+(k==0?.11:k==1?.075:.045)*pow(h1(b+q*37.),1.6);h+=(h1(b*7.+q)>.72&&abs(u/wd-.5)<.03)?.022:0.;if(u>wd)h=(k==0?.03:k==1?.014:.004);
    float in1=1.-smoothstep(h-e,h+e,y);vec3 cc=mix(city,hor,k==0?.62:k==1?.38:.1);cc=mix(cc,hor,(1.-smoothstep(0.,.07,y))*(k==2?.12:.4));
    vec2 w=vec2(u*7.,y*210.);float on=step(.74,h2(floor(w)+b*13.+q))*step(.25,fract(w.x))*step(.4,fract(w.y))*step(u,wd-.04);c=mix(c,mix(cc,win,on*(k==0?.16:k==1?.4:.7)),in1);}
-  c=mix(hor*mix(1.,.55,night),c,smoothstep(-.004,.004,y));o=vec4(c,1.);}`);
+  if(y0<0.)c=mix(hor*mix(1.,.55,night),c,smoothstep(0.,.012,y));o=vec4(c,1.);}`);
 const pBox=prog(CAM+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;uniform vec3 c,s;out vec3 vL,vN,vW;void main(){vL=a*s;vN=n;vW=c+vL;gl_Position=proj(vW);}`,
  `in vec3 vL,vN,vW;out vec4 o;uniform vec3 s,uE,wall,edge,light,shade,hor,sd;uniform float gr;
  void main(){vec3 N=normalize(vN);float l=dot(N,normalize(sd*vec3(1.,1.,-1.)));vec3 c=wall*mix(shade,light,smoothstep(-.05,.05,l)*.6+.4*max(N.y,0.));
   vec3 q=s*.5-abs(vL);float e=N.y*N.y>.5?min(q.x,q.z):N.x*N.x>.5?min(q.y,q.z):min(q.x,q.y);float w=max(fwidth(e),.0001);
   float topd=s.y*.5-vL.y;
-  if(N.y*N.y<.5){vec2 uv=N.x*N.x>.5?vW.zy:vW.xy;vec2 g=abs(fract(uv/1.2)-.5)*1.2;float gl=min(.6-g.x,.6-g.y);c*=1.-.16*(1.-smoothstep(.012,.012+fwidth(uv.x)*1.5,gl));c*=.8+.2*smoothstep(0.,1.4,vL.y+s.y*.5);}
-  c=mix(c,edge,(1.-smoothstep(.035,.035+w*1.5,e))*.55);
+  if(N.y*N.y<.5){vec2 uv=N.x*N.x>.5?vW.zy:vW.xy;vec2 g=abs(fract(uv/1.2)-.5)*1.2;float gl=min(.6-g.x,.6-g.y);c*=.74+.3*smoothstep(0.,1.,(vL.y+s.y*.5)/max(s.y,.01));}
+  c=mix(c,edge,(1.-smoothstep(.018,.018+w*1.5,e))*.3);
   if(N.y*N.y<.5)c=mix(c,edge,(1.-smoothstep(.07,.07+fwidth(topd)*1.5,topd))*.9);
   c=mix(c,hor,smoothstep(22.,75.,distance(vW,uE))*.6);o=vec4(c,1.);}`);
 const pGr=prog(CAM+`uniform float y;out vec3 vW;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vW=vec3(q.x*150.+uE.x,y,q.y*150.+uE.z);gl_Position=proj(vW);}`,
- HASH+`in vec3 vW;out vec4 o;uniform vec3 uE,ground,line,hor,sun,sd;uniform vec4 bl[24];uniform int nb;uniform float night;
+ HASH+`in vec3 vW;out vec4 o;uniform vec3 uE,ground,line,hor,sun,sd;uniform vec4 bl[24];uniform int nb;uniform float night,sp;
  void main(){vec2 p=vW.xz;float d=distance(vW,uE);vec2 i=floor(p/2.);vec3 c=ground*(.93+.12*h2(i));
-  vec2 g=abs(fract(p/2.-.5)-.5)*2.,w=fwidth(p);vec2 L=1.-smoothstep(vec2(.007),vec2(.007)+w*1.5,g);c=mix(c,line,max(L.x,L.y)*.42*(1.-smoothstep(12.,45.,d)));
-  vec3 rv=reflect(normalize(vW-uE),vec3(0.,1.,0.));vec3 s0=normalize(sd);float gz=pow(max(dot(normalize(vec3(rv.x,rv.y*.45,rv.z)),normalize(vec3(s0.x,s0.y*.45,s0.z))),0.),42.);c+=mix(sun,hor,.45)*gz*.34;
-  float a=0.;for(int k=0;k<nb;k++){a=max(a,(1.-smoothstep(.25,1.,length((p-bl[k].xy)/bl[k].z)))*bl[k].w);}c*=1.-.5*a;
-  o=vec4(mix(c,hor*mix(1.,.55,night),smoothstep(18.,95.,d)),1.);}`);
+  vec2 g=abs(fract(p/2.-.5)-.5)*2.,w=fwidth(p);vec2 L=1.-smoothstep(vec2(.007),vec2(.007)+w*1.5,g);c=mix(c,line,max(L.x,L.y)*.26*(1.-smoothstep(12.,45.,d)));
+    float a=0.;for(int k=0;k<nb;k++){a=max(a,(1.-smoothstep(.25,1.,length((p-bl[k].xy)/bl[k].z)))*bl[k].w);}c*=1.-.5*a;
+  float f=pow(1.-abs(normalize(vW-uE).y),3.);o=vec4(mix(c,hor*mix(1.,.55,night),smoothstep(18.,95.,d)),mix(1.,mix(.93,.6,f),sp));}`);
 const pBall=prog(CAM+`layout(location=0)in vec3 a;uniform vec3 c;uniform float r,ol;out vec3 vN,vW;void main(){vN=a;vW=c+a*(r+ol);gl_Position=proj(vW);}`,
  `in vec3 vN,vW;out vec4 o;uniform vec3 uE,col;uniform float ol,hot;void main(){if(ol>0.){o=vec4(vec3(.04,.03,.09),1.);return;}
-  vec3 N=normalize(vN),V=normalize(uE-vW);float l=dot(N,normalize(vec3(-.4,.75,-.55)));vec3 c=col;c=mix(c,vec3(1.),smoothstep(.93,.95,l)*.9);c+=pow(1.-max(dot(N,V),0.),3.)*.35;o=vec4(mix(c,vec3(1.),hot*.55),1.);}`);
+  vec3 N=normalize(vN),V=normalize(uE-vW);float l=dot(N,normalize(vec3(-.4,.75,-.55)));vec3 c=col;float f=max(dot(N,V),0.),fw=fwidth(f)+.0005;c*=.86+.2*max(l,0.);c=mix(c,vec3(1.),smoothstep(.978-fw,.978+fw,f)*.92);c+=pow(1.-f,3.)*.22;o=vec4(mix(c,vec3(1.),hot*.55),1.);}`);
 const NB=13,PS=32767/16000;   // Positionen liegen als 16-Bit-Zahlen (1 m = 16000) vor
 const pBot=prog(CAM+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec4 c;layout(location=3)in vec2 b;
  uniform mat4 B[${NB}];uniform float ol,px;out vec3 vN,vW,vL,vO;out vec4 vC;flat out float vM;
@@ -366,7 +654,7 @@ const pBot=prog(CAM+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;lay
  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
  vec3 env(vec3 d,float r){float k=.06+r*.5;vec3 c=mix(hor,mid,smoothstep(0.,.35,d.y));c=mix(c,top,smoothstep(.3,1.,d.y));c=mix(ground*.7,c,smoothstep(-k,k,d.y));
   float b=smoothstep(.12+k*.3,.0,abs(d.y-.42))*smoothstep(-.2,.5,-d.z);c+=light*b*mix(1.1,.35,r);return c;}
- void main(){float k=1.;if(dis>0.){k=h3(floor(vL*30.))*.75+.25*(1.-vL.y/1.8);if(k<dis)discard;}
+ void main(){float k=1.;if(dis>0.){k=1.-vL.y/1.8;if(k<dis)discard;}
   if(spawn<1.&&vL.y>spawn*2.)discard;
   if(ol>0.){o=vec4(olc,1.);return;}
   vec3 c=vC.rgb;float ao=vC.a;
@@ -385,7 +673,7 @@ const pBot=prog(CAM+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;lay
   float rim=pow(1.-nv,3.)*(.35+.65*smoothstep(-.4,.5,N.y));r+=edge*edge*rim*.55*ao;
   r=r/(r*.28+.86);r=pow(max(r,0.),vec3(1./2.));
   r=mix(r,vC.rgb,.5);   /* flacher: kaum Schatten auf der Figur */
-  r=mix(r,vec3(1.),hit*.6);if(dis>0.&&k<dis+.09)r=mix(olc,vec3(1.),.45);
+  r=mix(r,vec3(1.),hit*.6);if(dis>0.&&k<dis+.06)r=vec3(1.);
   if(spawn<1.&&vL.y>spawn*2.-.07)r=vec3(1.);
   o=vec4(r,1.);}`);
 const pPt=prog(CAM+`layout(location=0)in vec3 a;layout(location=1)in vec4 c;layout(location=2)in vec2 s;uniform float fp;out vec4 vC;flat out float vA;void main(){gl_Position=proj(a);gl_PointSize=clamp(s.x*fp/max(gl_Position.w,.05),1.,90.);vC=c;vA=s.y;}`,
@@ -457,10 +745,10 @@ const sw=s*.75*fz,A=arm(1,.05+sw,-.22-.7*sp,0,.13),B=arm(-1,.05-sw,-.22-.7*sp,0,
 }
 
 /* ---------- Bild aufbauen ---------- */
-let TH=THEMES.abend,V={},time=0;
+let TH=THEMES.abend,V={},time=0,SP=-99;   // SP: Höhe des Bodens, an dem gerade gespiegelt gezeichnet wird
 const f3=(l,v)=>l&&gl.uniform3f(l,v[0],v[1],v[2]);
 function use(p,own){gl.useProgram(p.p);const u=p.u,c=own||V;f3(u.uE,c.e);f3(u.uR,c.r);f3(u.uU,c.u);f3(u.uF,c.f);if(u.uP)gl.uniform4f(u.uP,c.px,c.py,c.pz,c.pw);
-  for(const k of['top','mid','hor','sun','cloud','cloud2','city','win','ground','line','wall','edge','light','shade','sd'])if(u[k])f3(u[k],TH[k]);if(u.night)gl.uniform1f(u.night,TH.night);if(u.t)gl.uniform1f(u.t,time);return u}
+  for(const k of['top','mid','hor','sun','cloud','cloud2','city','win','ground','line','wall','edge','light','shade','sd'])if(u[k])f3(u[k],TH[k]);if(u.night)gl.uniform1f(u.night,TH.night);if(u.t)gl.uniform1f(u.t,time);if(u.mi)gl.uniform1f(u.mi,own?-99:SP);return u}
 function camOf(e,yaw,pitch,fpx,W,H,n,f){const sY=Math.sin(yaw),cY=Math.cos(yaw),sP=Math.sin(pitch),cP=Math.cos(pitch);return{e,r:[cY,0,-sY],u:[-sP*sY,cP,-sP*cY],f:[sY*cP,sP,cY*cP],px:fpx/(W/2),py:fpx/(H/2),pz:(f+n)/(f-n),pw:-2*f*n/(f-n)}}
 return{
   THEMES,pose,
@@ -469,7 +757,9 @@ return{
     let H0=V;if(o.seit){const q=o.seit/V.px,mix2=(a,b,k)=>a.map((v,i)=>v+b[i]*k);H0=Object.assign({},V,{f:mix2(V.f,V.r,-q)});V.r=mix2(V.r,V.f,q)}   // seit: Bildmitte seitlich versetzt, ohne dass Kugeln verzerren (H0: Himmel)
     gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.STENCIL_TEST);gl.clear(gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.frontFace(gl.CW);
     gl.disable(gl.DEPTH_TEST);const u=use(pSky,Object.assign({},H0,{r:H0===V?V.r:camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320).r}));gl.uniform1f(u.low,o.low?1:0);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)},
-  ground(y,sh){const u=use(pGr),a=new Float32Array(96);sh=sh.slice(0,24);sh.forEach((q,i)=>a.set(q,i*4));gl.uniform1f(u.y,y);gl.uniform4fv(u.bl,a);gl.uniform1i(u.nb,sh.length);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+  /* Spiegelung: alles einmal kopfüber zeichnen, dann den leicht durchsichtigen Boden darüber */
+  spiegel(y){SP=y===null?-99:y;gl.frontFace(SP>-90?gl.CCW:gl.CW);if(y===null)gl.clear(gl.STENCIL_BUFFER_BIT)},
+  ground(y,sh,sp){const u=use(pGr),a=new Float32Array(96);sh=sh.slice(0,24);sh.forEach((q,i)=>a.set(q,i*4));gl.uniform1f(u.y,y);gl.uniform4fv(u.bl,a);gl.uniform1i(u.nb,sh.length);gl.uniform1f(u.sp,+sp||0);gl.bindVertexArray(none);if(sp){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND)},
   boxes(bs){const u=use(pBox);gl.bindVertexArray(cube);for(const b of bs){f3(u.wall,b[6]?TH.wall.map((v,i)=>v*.45+TH.line[i]*.38):TH.wall);gl.uniform3f(u.c,b[0],b[1],b[2]);gl.uniform3f(u.s,b[3],b[4],b[5]);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}},
   balls(ts,col,hot){const u=use(pBall);f3(u.col,rgb(col));gl.uniform1f(u.hot,hot?1:0);gl.bindVertexArray(ball.a);gl.enable(gl.CULL_FACE);
     for(const t of ts){gl.uniform3f(u.c,t.x,t.y,t.z);gl.uniform1f(u.r,t.r);const d=Math.hypot(t.x-V.e[0],t.y-V.e[1],t.z-V.e[2]);
@@ -506,7 +796,7 @@ const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable
 // Karten-Kurse: Winkel (Grad nach rechts, nach oben) und Entfernung (m) der Callouts aus Sicht einer Position. Berechnet aus den Callout-Koordinaten von valorant-api.com, ohne Wände und Sichtlinien.
 // Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
 const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
-const DEF={fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
+const DEF={lang:'auto',fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
   weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,theme:'abend',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -776,7 +1066,7 @@ function copyText(t,done){
 }
 $('#btnShare').addEventListener('click',()=>{
   const r=lastRes;if(!r)return;
-  const rk=DB.rank.m[r.mode],txt=`${pname()} · ${MODES[r.mode].name} ${r.dur} s: ${fmt(r.score)} Punkte, ${f1(r.acc,0)} % Genauigkeit${rk?' ('+rName(rk.R)+')':''}`;
+  const rk=DB.rank.m[r.mode],txt=`${pname()} · ${SPR.t(MODES[r.mode].name)} ${r.dur} s: ${fmt(r.score)} ${SPR.en?'points':'Punkte'}, ${f1(r.acc,0)} % ${SPR.en?'accuracy':'Genauigkeit'}${rk?' ('+SPR.t(rName(rk.R))+')':''}`;
   copyText(txt,ok=>{$('#btnShare').textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>$('#btnShare').textContent='Ergebnis kopieren',1800)});
 });
 
@@ -787,7 +1077,7 @@ const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
 // Ohne eigenen Namen bekommt jeder einen festen Spielernamen, damit niemand erst etwas eintragen muss
-const autoName='Spieler '+(1000+[...DB.uid].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%9000),pname=()=>(S.name||'').trim().slice(0,20)||autoName;
+const autoName=(SPR.en?'Player ':'Spieler ')+(1000+[...DB.uid].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%9000),pname=()=>(S.name||'').trim().slice(0,20)||autoName;
 const TESTORT=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // beim Entwickeln nie in die echte Rangliste schreiben
 let upLauf=null;
 function uploadRuns(){return upLauf||(upLauf=(async()=>{await uploadPart(false);await uploadPart(true)})().finally(()=>{upLauf=null;if(brettOffen())ladeBrett()}))}
@@ -823,13 +1113,13 @@ function drawBoard(){
   $('#lbName').placeholder=autoName;$('#lbHint').textContent=!S.share?'Speichern ist aus: Andere sehen deine neuen Runden nicht.':(S.name||'').trim()?'Neuer Name gilt ab der nächsten Runde.':`Ohne Namen erscheinst du als „${autoName}“.`;
   const woche=$('#lbZeit').value==='woche',mo=new Date();mo.setHours(0,0,0,0);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const P=spielerListe(woche?+mo:0),a=$('#cmpTable'),b=$('#lbTable'),leer=t=>`<div style="color:var(--dim);font-size:13px">${t}</div>`,mode=$('#lbMode').value||'grid';
   const off=BR.ok===false?leer('Die Online-Rangliste ist gerade nicht erreichbar. Neue Runden werden später automatisch nachgetragen.'):'';
-  const D=spielerListe(0,true).sort((x,y)=>y.m.arena.spm-x.m.arena.spm);$('#duTable').innerHTML=D.length?'<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte</th><th>Genauigkeit</th></tr>'+D.slice(0,50).map((p,i)=>`<tr${p.ich?' style="color:var(--acc)"':''}><td>${i+1}</td><td>${esc(p.n)}</td><td>${fmt(p.m.arena.spm)}</td><td>${f1(p.m.arena.acc,0)} %</td></tr>`).join('')+'</table>':leer('Heute hat noch niemand das Tages-Duell gespielt. Du findest es unter Spielen.');
+  const D=spielerListe(0,true).sort((x,y)=>y.m.arena.spm-x.m.arena.spm);$('#duTable').innerHTML=D.length?'<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte</th><th>Genauigkeit</th></tr>'+D.slice(0,50).map((p,i)=>`<tr${p.ich?' style="color:var(--acc)"':''}><td>${i+1}</td><td translate="no">${esc(p.n)}</td><td>${fmt(p.m.arena.spm)}</td><td>${f1(p.m.arena.acc,0)} %</td></tr>`).join('')+'</table>':leer('Heute hat noch niemand das Tages-Duell gespielt. Du findest es unter Spielen.');
   if(!P.length){a.innerHTML=b.innerHTML=off||leer(BR.ok?(woche?'Diese Woche hat noch niemand gespielt. Wer jetzt spielt, steht ganz oben.':'Noch keine Runden.'):'Lade …');return}
   const ks=Object.keys(MODES).filter(k=>shown(k)&&P.some(p=>p.m[k])),top=k=>Math.max(...P.map(p=>p.m[k]?p.m[k].spm:-1)),siege=p=>ks.filter(k=>p.m[k]&&p.m[k].spm===top(k)).length,ich=p=>p.ich?' style="color:var(--acc)"':'';
   P.sort((x,y)=>siege(y)-siege(x)||y.zuletzt-x.zuletzt);
-  a.innerHTML=off+`<table class="cmp"><tr><th>Spieler</th>${ks.map(k=>`<th>${MODES[k].name}</th>`).join('')}<th>Zuletzt</th></tr>`+P.slice(0,50).map(p=>`<tr><td${ich(p)}><b>${esc(p.n)}</b>${p.ich?' (du)':''}</td>${ks.map(k=>{const m=p.m[k];return m?`<td${P.length>1&&m.spm===top(k)?' class="win"':''}>${fmt(m.spm)}</td>`:'<td style="color:var(--dim)">–</td>'}).join('')}<td style="color:var(--dim);white-space:nowrap">${vorZeit(p.zuletzt)}</td></tr>`).join('')+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Bestwerte in Punkten pro Minute, Grün ist der beste Wert.${P.length===1&&P[0].ich?' Sobald ein Freund mit der neuen Version spielt, taucht er hier von allein auf.':''}</div>`;
+  a.innerHTML=off+`<table class="cmp"><tr><th>Spieler</th>${ks.map(k=>`<th>${MODES[k].name}</th>`).join('')}<th>Zuletzt</th></tr>`+P.slice(0,50).map(p=>`<tr><td${ich(p)}><b translate="no">${esc(p.n)}</b>${p.ich?' (du)':''}</td>${ks.map(k=>{const m=p.m[k];return m?`<td${P.length>1&&m.spm===top(k)?' class="win"':''}>${fmt(m.spm)}</td>`:'<td style="color:var(--dim)">–</td>'}).join('')}<td style="color:var(--dim);white-space:nowrap">${vorZeit(p.zuletzt)}</td></tr>`).join('')+`</table><div style="color:var(--dim);font-size:12px;margin-top:6px">Bestwerte in Punkten pro Minute, Grün ist der beste Wert.${P.length===1&&P[0].ich?' Sobald ein Freund mit der neuen Version spielt, taucht er hier von allein auf.':''}</div>`;
   const L=P.filter(p=>p.m[mode]).sort((x,y)=>y.m[mode].spm-x.m[mode].spm);
-  b.innerHTML=L.length?`<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte pro Minute</th><th>Genauigkeit</th><th>Runden</th><th>Datum</th></tr>`+L.slice(0,50).map((p,i)=>{const m=p.m[mode];return`<tr${ich(p)}><td>${i+1}</td><td>${esc(p.n)}</td><td>${fmt(m.spm)}</td><td>${f1(m.acc,0)} %</td><td>${m.n}</td><td>${new Date(m.ts).toLocaleDateString('de-DE')}</td></tr>`}).join('')+'</table>':leer('In dieser Übung hat noch niemand gespielt.');
+  b.innerHTML=L.length?`<table class="cmp"><tr><th>#</th><th>Spieler</th><th>Punkte pro Minute</th><th>Genauigkeit</th><th>Runden</th><th>Datum</th></tr>`+L.slice(0,50).map((p,i)=>{const m=p.m[mode];return`<tr${ich(p)}><td>${i+1}</td><td translate="no">${esc(p.n)}</td><td>${fmt(m.spm)}</td><td>${f1(m.acc,0)} %</td><td>${m.n}</td><td>${new Date(m.ts).toLocaleDateString(SPR.ort)}</td></tr>`}).join('')+'</table>':leer('In dieser Übung hat noch niemand gespielt.');
 }
 setInterval(()=>{if(brettOffen()&&!document.hidden)uploadRuns()},30000);   // solange die Rangliste offen ist, laufend aktualisieren
 addEventListener('online',()=>uploadRuns());
@@ -860,7 +1150,7 @@ function drawProgress(){
   const L=mt==='rank'?96:56,R=14,T=14,B=26,X=i=>L+i*(w-L-R)/Math.max(1,pts.length-1),Y=v=>h-B-(v-mn)/(mx-mn||1)*(h-T-B);
   x.strokeStyle='#453a66';x.lineWidth=1;x.fillStyle='#b5a9c9';x.font='13px Bahnschrift,Segoe UI';x.textAlign='right';
   if(mt==='rank'){for(let i=Math.ceil(mn);i<=mx;i++)if(i%3===0&&i<=24){const y=Y(i);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(i>=24?'Radiant':RNAMES[i/3]+' 1',L-6,y+4)}}
-  else{for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(mt==='tph'?v.toFixed(2).replace('.',','):Math.round(v),L-6,y+4)}}
+  else{for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(mt==='tph'?v.toFixed(2).replace('.',SPR.komma):Math.round(v),L-6,y+4)}}
   pts.forEach((p,i)=>{x.fillStyle='rgba(233,231,226,.35)';x.beginPath();x.arc(X(i),Y(p.v),3.5,0,7);x.fill()});
   const win=5,ma=pts.map((_,i)=>{const a=vals.slice(Math.max(0,i-win+1),i+1);return a.reduce((p,q)=>p+q,0)/a.length});
   x.strokeStyle=ACC;x.lineWidth=3;x.lineJoin='round';x.beginPath();ma.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
@@ -1067,10 +1357,7 @@ function shoot(){
     fillTargets();
   }else{st.miss++;missFlash=performance.now();sMiss()}
 }
-function burst(t){
-  const col=S.targetColor;
-  for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,s=rnd(1.5,4.5);
-    fx.push({x:t.x,y:t.y,z:t.z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rnd(-2,2),age:0,life:rnd(0.35,0.6),col})}
+function burst(t){ring([t.x,t.y,t.z],t.r,S.targetColor)
 }
 
 /* ---------- Update ---------- */
@@ -1175,6 +1462,7 @@ function render(now){
   ctx.globalAlpha=1;
   P={fpx,b,eye:eyePos()}}
   if(state==='menu'||state==='result'||state==='calib')return;
+  ringeMalen(now,P);
   if(isM(modeKey))overlayM(now,P);
   drawCrosshair(ctx,W/2,H/2,1);
   // Treffermarker
@@ -1204,14 +1492,14 @@ function render(now){
 const gapH=()=>S.chGap+S.chThick+3;
 
 /* ---------- Ergebnis ---------- */
-function fmt(n){return Number(n).toLocaleString('de-DE')}
+function fmt(n){return Number(n).toLocaleString(SPR.ort)}
 function showResult(r,best,rinfo){
   const m=MODES[r.mode],tr=isTr(r.mode);
   $('#rMode').textContent=(r.mode==='map'&&r.map?m.name+' · '+r.map+' · '+r.scen:m.name)+' · '+r.dur+' Sekunden'+(isM(r.mode)?' · '+stufeName(r.lv):'');
   hochzaehlen($('#rScore'),r.score);
   $('#rRec').innerHTML=best===null?'<span class="rec">ERSTER DURCHGANG</span>':r.score>best?`<span class="rec">NEUER REKORD +${fmt(r.score-best)}</span>`:`<span style="color:var(--dim)">${r.score===best?'Rekord eingestellt':`Noch ${fmt(best-r.score+1)} Punkte bis zu einem neuen Rekord (${fmt(best)})`}</span>`;
-  const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
-    :[['Genauigkeit',r.acc.toFixed(1).replace('.',',')+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',',')+' s':'–']];
+  const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',SPR.komma)+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',SPR.komma)+' s']]
+    :[['Genauigkeit',r.acc.toFixed(1).replace('.',SPR.komma)+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',SPR.komma)+' s':'–']];
   if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand',(r.still||0)+' %']);
   if(r.mode==='raum')items.splice(3,3,['Vorzielen',r.vz===undefined?'–':f1(r.vz,0)+'°'],['Räume geschafft',r.rm],['Selbst getroffen',r.leaks+'×']);
   $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
@@ -1220,7 +1508,7 @@ function showResult(r,best,rinfo){
   $('#result').classList.remove('hidden');
   drawMap(tr);drawHistory(r);
 }
-const f1=(v,d=1)=>(+v).toFixed(d).replace('.',',');
+const f1=(v,d=1)=>(+v).toFixed(d).replace('.',SPR.komma);
 function drawMap(tr){
   const c=$('#rC1'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
   $('#rC1t').textContent=tr?'Auf Ziel pro Sekunde':'Wo landen deine Schüsse?';
@@ -1283,7 +1571,7 @@ function buildSwatches(){
 function refreshUI(){
   $('#senslabel').textContent=S.game==='cm'?'cm pro 360°':'Sensitivity';
   $('#calibNote').textContent=(S.countScale&&Math.abs(S.countScale-1)>0.001)?`Korrektur ×${f1(S.countScale,3)} aktiv`:'';
-  const v=cm360();$('#cm360').textContent=`= ${v.toFixed(1).replace('.',',')} cm pro 360°  (${degPerCount().toFixed(4)}° pro Mauszähler)`;
+  const v=cm360();$('#cm360').textContent=`= ${v.toFixed(1).replace('.',SPR.komma)} cm pro 360°  (${degPerCount().toFixed(4)}° pro Mauszähler)`;
   document.querySelectorAll('[data-out]').forEach(o=>o.textContent=S[o.dataset.out]);
   const c=$('#chprev').getContext('2d');c.clearRect(0,0,180,180);drawCrosshair(c,90,90,2);chUi();
 }
@@ -1294,7 +1582,7 @@ document.querySelectorAll('[data-key]').forEach(el=>{
     let v;if(el.type==='checkbox')v=el.checked;
     else if(el.type==='number'||el.type==='range'||el.dataset.num){v=parseFloat(el.value);if(isNaN(v))return}
     else v=el.value;
-    S[k]=v;save();refreshUI();if(k==='duration')buildModes()});
+    S[k]=v;save();if(k==='lang'){location.reload();return}refreshUI();if(k==='duration')buildModes()});
 });
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});   // macht die Seite installierbar und offline nutzbar
@@ -1362,19 +1650,19 @@ function updateBots(dt){
   const D=dif();
   for(const b of bots.slice()){
     const px=b.x,pz=b.z;b.spawn=Math.min(1,b.spawn+dt*5);b.hit=Math.max(0,b.hit-dt*7);b.chg-=dt;let tvx=0,tvz=0,ac=14;
-    if(modeKey==='strafe'){if(b.chg<=0){b.chg=rnd(.28,.95)/D.sp;b.dir=-b.dir;if(Math.random()<.18)b.stop=runT+rnd(.2,.45);b.tcr=Math.random()<.16?1:0}
-      if(b.x<-6)b.dir=1;if(b.x>6)b.dir=-1;tvx=(b.stop>runT?0:b.dir)*4.6*D.sp*(b.tcr?.5:1)}
+    if(modeKey==='strafe')tvx=strafeHirn(b,dt);
     else if(modeKey==='mtrack'){if(b.chg<=0){b.chg=rnd(.35,1.2);const a=rnd(0,6.283),v=rnd(2.2,5.2)*D.sp;b.gx=Math.cos(a)*v;b.gz=Math.sin(a)*v*.6;b.tcr=Math.random()<.14?1:0}
       if(b.x<-7)b.gx=Math.abs(b.gx);if(b.x>7)b.gx=-Math.abs(b.gx);if(b.z<7)b.gz=Math.abs(b.gz);if(b.z>16)b.gz=-Math.abs(b.gz);tvx=b.gx;tvz=b.gz;ac=9}
     else if(modeKey==='swarm'){const dx=pl.x-b.x,dz=pl.z-b.z,l=Math.hypot(dx,dz)||1,v=b.sp*D.sp*(1+runT/160),s=Math.sin(runT*2.2+b.wob)*.55;tvx=(dx/l-dz/l*s)*v;tvz=(dz/l+dx/l*s)*v;ac=6;
       for(const q of world.boxes.slice(3))if(Math.abs(b.x-q[0])<q[3]/2+.6&&b.z-q[2]>-.9&&b.z-q[2]<2.6)tvx+=(b.x<q[0]?-1:1)*4.5;
       if(l<1.9){bots.splice(bots.indexOf(b),1);st.leaks++;st.shots++;st.miss++;st.streak=0;missFlash=performance.now();sLeak();continue}}
     else if(modeKey==='peek'){const c=world.cov[b.cv];b.tm-=dt;
-      if(b.phase===0&&b.tm<=0){b.phase=1;b.dir=Math.random()<.5?-1:1;b.wide=Math.random()<.4;b.tcr=Math.random()<.18?1:0;b.tm=(b.wide?rnd(1,1.5):rnd(.55,.95))*D.ex;b.tx=c[0]+b.dir*(b.wide?rnd(1.7,2.3):rnd(1.12,1.4))}
+      if(b.phase===0&&b.tm<=0){b.phase=1;b.dir=Math.random()<(st.lastDir===1?.68:st.lastDir===-1?.32:.5)?-1:1;b.wide=b.taeusch===2||Math.random()<.4;if(!b.taeusch&&Math.random()<.1+.25*klug())b.taeusch=1;b.tcr=Math.random()<.18?1:0;b.tm=(b.wide?rnd(1,1.5):rnd(.55,.95))*D.ex;b.tx=c[0]+b.dir*(b.wide?rnd(1.7,2.3):rnd(1.12,1.4));if(b.taeusch===1){b.tm=.2;b.tx=c[0]+b.dir*.98}}
       else if(b.phase===1&&b.tm<=0){b.phase=2;b.tx=c[0]}
+      else if(b.phase===2&&b.taeusch===1&&Math.abs(b.x-c[0])<.3){b.taeusch=2;b.phase=0;b.tm=rnd(.12,.35)}
       else if(b.phase===2&&Math.abs(b.x-c[0])<.12){bots.splice(bots.indexOf(b),1);continue}
       if(b.phase>0){const d=b.tx-b.x;tvx=Math.abs(d)<.05?0:Math.sign(d)*Math.min(5.2*D.sp,Math.abs(d)*14);ac=22}}
-    else if(modeKey==='raum')tvx=raumBot(b,dt);
+    else if(modeKey==='raum'){[tvx,tvz]=raumHirn(b,dt);ac=18}
     else if(b.sway){if(b.chg<=0){b.chg=rnd(.5,1.1);b.dir=-b.dir}if(b.x<b.ox-.7)b.dir=1;if(b.x>b.ox+.7)b.dir=-1;tvx=b.dir*b.sway*1.6*D.sp}
     const k=Math.min(1,dt*ac);b.vx+=(tvx-b.vx)*k;b.vz+=(tvz-b.vz)*k;b.x+=b.vx*dt;b.z+=b.vz*dt;b.crouch+=(b.tcr-b.crouch)*Math.min(1,dt*9);
     faceMe(b);const c=Math.cos(b.yaw),s=Math.sin(b.yaw);b.mx=c*b.vx-s*b.vz;b.mz=s*b.vx+c*b.vz;b.ph+=Math.hypot(b.x-px,b.z-pz)*3.4*(b.mz<-.5?-1:1);GFX&&GFX.pose(b,runT);
@@ -1418,10 +1706,10 @@ function shootBots(){
   let nd=1e9,nr=null;const b0=basis(vYaw(),vPitch());for(const t of bots){if(!t.hb)continue;const h=t.hb.head,c=toCam(b0,h[0]-o[0],h[1]-o[1],h[2]-o[2]);if(c[2]<=0)continue;const ax=Math.atan2(c[0],c[2])*57.3,ay=Math.atan2(c[1],c[2])*57.3,d=Math.hypot(ax,ay);if(d<nd){nd=d;nr={x:-ax,y:-ay,rad:Math.atan(t.hb.hr/Math.hypot(...c))*57.3}}}
   const good=best&&(best.z===0||!only);if(nr&&nd<10)st.offs.push(Object.assign(nr,{hit:!!good}));
   const end=best?best.t:wall,P=[o[0]+f[0]*end,o[1]+f[1]*end,o[2]+f[2]*end];tracers.push({p:P,at:performance.now()});sShot(S.weapon);kick=1;
-  if(best){const z=best.z,t=best.b,dmg=only&&z>0?0:w.dmg[z];t.hp-=dmg;t.hit=1;puff(P,z===0?ROT:GRAU,z===0?10:5,2.4);pops.push({p:P,v:dmg||'nur Kopf',h:z===0,at:performance.now(),dx:rnd(-14,14)});
+  if(best){const z=best.z,t=best.b,dmg=only&&z>0?0:w.dmg[z];t.hp-=dmg;t.hit=1;puff(P,[1,1,1],2,1.2);pops.push({p:P,v:dmg||'nur Kopf',h:z===0,at:performance.now(),dx:rnd(-14,14)});
     if(good){st.hits++;hitFlash=performance.now();hitHead=z===0}else{st.miss++;missFlash=performance.now()}
     if(t.hp<=0)killBot(t,z===0,f);else if(good)sHit();else sMiss()}
-  else{st.miss++;missFlash=performance.now();if(modeKey==='head'||modeKey==='mflick'||modeKey==='stop')st.streak=0;puff(P,[1,.9,.75],4,1.6)}
+  else{st.miss++;missFlash=performance.now();if(modeKey==='head'||modeKey==='mflick'||modeKey==='stop')st.streak=0;puff(P,[1,.95,.9],2,1)}
   // Rückstoß: erst steigt die Waffe, dann pendelt sie seitlich
   sprayN++;rec.tp+=(w.spray?(sprayN<2?.25:sprayN<9?w.kick*1.15:.05):w.kick)*D.rc*Math.PI/180;rec.ty+=(w.spray?(sprayN>6?Math.sin((sprayN-6)*.52)*.42:rnd(-.06,.06)):rnd(-.35,.35))*D.rc*Math.PI/180;
 }
@@ -1429,7 +1717,7 @@ let hitHead=false;
 function killBot(b,head,f){
   bots.splice(bots.indexOf(b),1);dead.push(Object.assign(b,{dt:0,dis:.001}));st.kills++;st.streak++;st.maxStreak=Math.max(st.maxStreak,st.streak);if(head)st.hs++;
   st.score+=(head&&!MODES[modeKey].hs?150:100)+(modeKey==='raum'?raumBonus(b):0);if(modeKey==='raum'&&!bots.length)st.raeume++;st.lastKill=runT;st.lastX=b.x/(b.z||1);st.nextAt=runT+(modeKey==='raum'?.55:modeKey==='swarm'||modeKey==='head'?.12:.22);
-  for(let i=0;i<24;i++)shards.push({x:b.x+rnd(-.25,.25),y:rnd(.2,1.7)-b.crouch*.4,z:b.z+rnd(-.2,.2),vx:f[0]*3+rnd(-2.4,2.4),vy:rnd(.5,4.2),vz:f[2]*3+rnd(-2.4,2.4),s:rnd(.03,.1),a:rnd(0,6),va:rnd(-9,9),c:i%4?GRAU:ROT,age:0,life:rnd(.4,.9)});
+  if(b.mu)hirnMerke(b.mu,false);st.lastDir=b.dir;if(b.hb)ring(b.hb.head,b.hb.hr,head?'#ffd35c':'#ffffff');
   sHit();if(head)beep(1300,.12,'sine',.25);
 }
 function puff(p,c,n,v){for(let i=0;i<n;i++)shards.push({x:p[0],y:p[1],z:p[2],vx:rnd(-v,v),vy:rnd(-v*.4,v),vz:rnd(-v,v),s:rnd(.015,.045),a:rnd(0,6),va:rnd(-9,9),c,age:0,life:rnd(.15,.4)})}
@@ -1442,7 +1730,7 @@ function updateM(dt){
 }
 function decayM(dt){   // läuft auch nach dem letzten Schuss weiter: Rückstoß, Trümmer, Auflösen
   const w=wp();if(runT-lastShot>w.cd*1.7){const k=Math.exp(-dt*9);rec.tp*=k;rec.ty*=k}const k=Math.min(1,dt*32);rec.p+=(rec.tp-rec.p)*k;rec.y+=(rec.ty-rec.y)*k;kick*=Math.exp(-dt*13);
-  for(let i=dead.length-1;i>=0;i--){const b=dead[i];b.dt+=dt;b.fall=Math.min(1.1,b.dt*3.4);b.dis=Math.max(.001,b.dt*2.3-.12);b.hit=Math.max(0,b.hit-dt*6);if(b.dis>1)dead.splice(i,1);else GFX&&GFX.pose(b,runT)}
+  for(let i=dead.length-1;i>=0;i--){const b=dead[i];b.dt+=dt;b.dis=Math.max(.001,b.dt*3.6);b.hit=Math.max(0,b.hit-dt*6);if(b.dis>1)dead.splice(i,1);else GFX&&GFX.pose(b,runT)}
   for(let i=shards.length-1;i>=0;i--){const p=shards[i];p.age+=dt;if(p.age>p.life){shards.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=9*dt;p.a+=p.va*dt;if(p.y<.02&&isM(modeKey)){p.y=.02;p.vy*=-.35}}
   if(shards.length>700)shards.splice(0,shards.length-700);
 }
@@ -1463,12 +1751,19 @@ function drawWorld(now,idle){   // liefert die Projektion für die 2D-Schicht
   GFX.begin({eye,yaw,pitch,fpx,W,H,dpr:DPR,theme:S.theme,low:S.low,t});
   const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'?[1,1,1]:[1,.74,.8],pts=[];
   if(idle||m)for(const p of petals){const yy=((p.y-t*p.v)%8+8)%8;pts.push({x:p.x+Math.sin(t*.6+p.a)*.6+(m?pl.x:0),y:yy,z:p.z+(m?pl.z:0),s:p.s,a:p.a+t,c:pc,o:.55})}
-  if(!m){GFX.ground(-4.1,[]);GFX.boxes(BALLROOM);GFX.balls(targets,S.targetColor,(modeKey==='track'&&(holding||S.trackAuto)||state==='sens'&&sf.teil==='track'&&sf.ph==='wert')&&onTarget);for(const p of fx)pts.push({x:p.x,y:p.y,z:p.z,s:.16*(1-p.age/p.life)+.02,a:p.age*9,c:hexRgb(p.col),o:1-p.age/p.life});GFX.points(pts);return{fpx,b:basis(yaw,pitch),eye}}
-  GFX.ground(0,[]);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);
+  if(!m){if(!S.low){GFX.spiegel(-4.1);GFX.boxes(BALLROOM);GFX.spiegel(null)}GFX.ground(-4.1,[],S.low?0:.6);GFX.boxes(BALLROOM);GFX.balls(targets,S.targetColor,(modeKey==='track'&&(holding||S.trackAuto)||state==='sens'&&sf.teil==='track'&&sf.ph==='wert')&&onTarget);for(const p of fx)pts.push({x:p.x,y:p.y,z:p.z,s:.16*(1-p.age/p.life)+.02,a:p.age*9,c:hexRgb(p.col),o:1-p.age/p.life});GFX.points(pts);return{fpx,b:basis(yaw,pitch),eye}}
+  if(!S.low){GFX.spiegel(0);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);GFX.spiegel(null)}
+  GFX.ground(0,[],S.low?0:.5);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);
   for(const p of shards)pts.push({x:p.x,y:p.y,z:p.z,s:p.s*2,a:p.a,c:p.c,o:1-p.age/p.life});GFX.points(pts);
   if(S.gun){const s=Math.min(1,plSpeed()/5.4);GFX.viewmodel(S.weapon,kick,Math.sin(bobT*1.9)*.008*s,-Math.abs(Math.cos(bobT*1.9))*.009*s-pl.cr*.012,W,H)}
   return{fpx,b:basis(yaw,pitch),eye};
 }
+/* Trefferzeichen: ein feiner Ring, der kurz aufgeht. Sonst fliegt nichts durchs Bild */
+let ringe=[];
+const ring=(p,r,col)=>{ringe.push({p,r,col,at:performance.now()});if(ringe.length>12)ringe.shift()};
+function ringeMalen(now,P){
+  ringe=ringe.filter(q=>now-q.at<240);for(const q of ringe){const c=toCam(P.b,q.p[0]-P.eye[0],q.p[1]-P.eye[1],q.p[2]-P.eye[2]);if(c[2]<.1)continue;const k=Math.max(0,Math.min(1,(now-q.at)/240)),e=1-(1-k)**3;
+    ctx.globalAlpha=1-k;ctx.strokeStyle=q.col;ctx.lineWidth=2.5*(1-k)+.5;ctx.beginPath();ctx.arc(W/2+P.fpx*c[0]/c[2]+(P.seit||0)*W/2,H/2-P.fpx*c[1]/c[2],Math.max(4,P.fpx*q.r/c[2])*(1+.75*e),0,7);ctx.stroke()}ctx.globalAlpha=1}
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 function overlayM(now,P){   // Leuchtspur, Schadenszahlen, Meldung, Tempo-Anzeige
   const pr=p=>{const c=toCam(P.b,p[0]-P.eye[0],p[1]-P.eye[1],p[2]-P.eye[2]);return c[2]<.1?null:[W/2+P.fpx*c[0]/c[2],H/2-P.fpx*c[1]/c[2]]},F='Bahnschrift,"Segoe UI",sans-serif';
@@ -1486,6 +1781,50 @@ addEventListener('keydown',e=>{if(state!=='run'&&state!=='countdown')return;keys
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 /* Figur im Menü mit der Maus drehen */
 addEventListener('mousedown',e=>{if(state==='menu'&&e.target.id==='menu'||e.target.id==='stage')show.drag=e.clientX});addEventListener('mousemove',e=>{if(show.drag&&state==='menu'){show.yaw-=(e.clientX-show.drag)*.008;show.drag=e.clientX}});addEventListener('mouseup',()=>{show.drag=0});
+/* ---------- Verhalten der Roboter: bewegen sich wie Spieler. Sie wechseln zwischen Mustern, weichen aus, wenn das Fadenkreuz auf ihnen liegt,
+   und merken sich, womit du dich schwertust (DB.hirn). Mit der Schwierigkeit werden sie schlauer, nicht nur schneller ---------- */
+const klug=()=>Math.max(0,Math.min(1,(dif().sp-.45)/.55));   // 0 leicht … 1 schwer
+const MUSTER={lang:[.75,1.3],adad:[.26,.42],stopp:[.5,.8],duck:[.5,.8]};
+function hirnWahl(){   // was seltener getroffen wurde, kommt etwas öfter, aber nie ausschließlich
+  const h=DB.hirn||(DB.hirn={}),k=Object.keys(MUSTER),g=k.map(m=>{const q=h[m]||{n:0,ok:0};return(m==='adad'?.25+.6*klug():1)*(.6+(q.ok+2)/(q.n+4))});let r=Math.random()*g.reduce((a,b)=>a+b,0);
+  for(let i=0;i<k.length;i++)if((r-=g[i])<0)return k[i];return'lang';
+}
+function hirnMerke(m,ueberlebt){if(!m)return;const h=DB.hirn||(DB.hirn={}),q=h[m]||(h[m]={n:0,ok:0});q.n=+(q.n*.97+1).toFixed(2);q.ok=+(q.ok*.97+(ueberlebt?1:0)).toFixed(2)}
+/* Liegt das Fadenkreuz schon eine Weile auf ihm, oder wurde er getroffen? Dann ausweichen */
+function ausweichen(b,dt){
+  const o=eyePos(),h=b.hb&&b.hb.head;if(!h)return false;const c=toCam(basis(vYaw(),vPitch()),h[0]-o[0],h[1]-o[1],h[2]-o[2]),w=c[2]>0?Math.atan(Math.hypot(c[0],c[1])/c[2])*57.3:90;
+  b.auf=w<2.2?(b.auf||0)+dt:0;b.ruhe=(b.ruhe||0)-dt;const treffer=b.hp<(b.hpA??b.hp);b.hpA=b.hp;
+  if(treffer&&Math.random()<.25+.5*klug()){b.ruhe=.5;return true}
+  if(b.ruhe<=0&&b.auf>.65-.3*klug()){b.ruhe=1.1-.4*klug();b.auf=0;return Math.random()<.08+.45*klug()}
+  return false;
+}
+function strafeHirn(b,dt){   // liefert das Tempo zur Seite
+  const D=dif(),weg=ausweichen(b,dt);
+  if(b.chg<=0||weg){
+    if(!b.serie||b.serie<=0||!b.mu){if(b.mu)hirnMerke(b.mu,true);b.mu=hirnWahl();b.serie=b.mu==='adad'?2+Math.floor(Math.random()*4):1;b.steh=0}
+    const[x,y]=MUSTER[b.mu];
+    if((b.mu==='stopp'||b.mu==='duck')&&!b.steh&&!weg&&b.laeuft){b.steh=1;b.laeuft=false;b.chg=rnd(.4,.65)/Math.sqrt(D.sp);b.tcr=b.mu==='duck'?1:0;return 0}   // stehen bleiben, wie zum Schießen
+    b.steh=0;b.laeuft=true;b.tcr=0;b.dir=-b.dir;b.serie--;b.chg=rnd(x,y)/Math.sqrt(D.sp);
+  }
+  if(b.x<-6)b.dir=1;if(b.x>6)b.dir=-1;
+  return b.steh?0:b.dir*4.6*D.sp;
+}
+/* Raum räumen: Er hört dich laufen, geht nach einem Schuss oder Treffer in Deckung und kommt wieder heraus */
+const PLATZ=(x,z)=>x>world.zone[0]&&x<world.zone[1]&&z>world.zone[2]&&z<world.zone[3]&&!world.boxes.some(q=>Math.abs(x-q[0])<q[3]/2+.24&&Math.abs(z-q[2])<q[5]/2+.24);
+function deckung(b){   // nächster Platz in der Nähe, an dem du ihn gerade nicht siehst
+  const o=eyePos(),L=[];for(const r of[.7,1.1,1.6,2.1])for(let i=0;i<8;i++){const w=i*Math.PI/4,dx=Math.sin(w),dz=Math.cos(w);let ok=true;for(let s=.2;s<=r+.01;s+=.2)if(!PLATZ(b.x+dx*s,b.z+dz*s)){ok=false;break}
+    if(ok&&!frei(o,[b.x+dx*r,1.6,b.z+dz*r]))L.push([b.x+dx*r,b.z+dz*r])}
+  return L.length?L[Math.floor(Math.random()*Math.min(3,L.length))]:null;
+}
+function raumHirn(b,dt){   // liefert [vx,vz]
+  const d=Math.hypot(b.x-pl.x,b.z-pl.z);if(d<12&&plSpeed()>3.4)b.wach=Math.min(1,(b.wach||0)+dt*.9);   // Gehen (Umschalt) ist leise
+  const vor=b.seh,s=raumBot(b,dt),schoss=b.seh<vor-.3*dif().ex,treffer=b.hp<(b.hpA??b.hp);b.hpA=b.hp;
+  if(!b.weg&&(schoss||treffer)&&Math.random()<.15+.6*klug()){const q=deckung(b);if(q){b.weg={hin:q,zur:[b.x,b.z],p:0,t:0,duck:b.tcr};b.tcr=0}}
+  const w=b.weg;if(!w)return[s,0];
+  const z=w.p===0?w.hin:w.zur,dx=z[0]-b.x,dz=z[1]-b.z,l=Math.hypot(dx,dz);
+  if(l<.09){if(w.p===0){w.t+=dt;if(w.t>(w.wart??(w.wart=rnd(.6,1.3)))){w.p=1;b.seh=0}}else{b.tcr=w.duck;b.weg=null;b.x=z[0];b.z=z[1]}return[0,0]}
+  const v=Math.min(4.4*Math.sqrt(dif().sp),l*12);return[dx/l*v,dz/l*v];
+}
 /* ---------- Raum räumen: eigene Räume mit typischen Engstellen, Kisten und Entfernungen (keine Kopie einer Karte).
    Je Raum 5 Gruppen von Stellen, an je einer davon steht ein Roboter. So muss jede Ecke geprüft werden, aber nie ist es dieselbe Lösung.
    Einheit Meter. Kisten: k(x,z,Breite,Tiefe,Höhe): hohe 2,3 m decken ganz, halbe 1,15 m nur im Ducken. ---------- */
@@ -1526,7 +1865,7 @@ function raumBot(b,dt){
   if(da){
     if(!b.war){b.war=true;b.ab=runT;if(runT-st.raumAb>.35){const c=toCam(basis(vYaw(),vPitch()),h[0]-o[0],h[1]-o[1],h[2]-o[2]),l=Math.hypot(...c);b.blick=Math.acos(Math.max(-1,Math.min(1,c[2]/l)))*57.3;st.vz.push(Math.min(60,b.blick))}}
     if(runT-st.raumAb>.8)b.seh+=dt;if(b.schwung){if(b.chg<=0){b.chg=rnd(.35,.7);b.dir=-b.dir}if(b.x<b.ox-b.schwung)b.dir=1;if(b.x>b.ox+b.schwung)b.dir=-1;v=b.dir*2.6*dif().sp}
-    if(b.seh>b.rt*dif().ex){b.seh-=.75*dif().ex;st.leaks++;st.streak=0;st.treffer.push({p:[b.x,1.2-b.crouch*.4,b.z],at:performance.now()});noise(.12,.2,2600,.7,'lowpass',400);sLeak()}
+    if(b.seh>b.rt*dif().ex*(1-.3*(b.wach||0))){b.seh-=.75*dif().ex;st.leaks++;st.streak=0;st.treffer.push({p:[b.x,1.2-b.crouch*.4,b.z],at:performance.now()});noise(.12,.2,2600,.7,'lowpass',400);sLeak()}
   }else b.seh=Math.max(0,b.seh-dt*1.5);
   if(v){const nx=b.x+Math.sign(v)*.45;for(const q of world.boxes)if(Math.abs(nx-q[0])<q[3]/2+.15&&Math.abs(b.z-q[2])<q[5]/2+.25){b.dir=-b.dir;return 0}}
   return v;
@@ -1558,15 +1897,15 @@ function vsFuelle(k){
 function vsBild(now){
   const t=now/1000,dt=Math.min(.05,Math.max(0,t-VS.alt)),ruhig=RUHIG.matches,play=state==='menu'&&!$('#menu').classList.contains('hidden')&&!$('#t-play').classList.contains('hidden');VS.alt=t;
   if(!play&&VS.k){vsSetze(null);VS.neu=null}else if(play&&VS.neu!==VS.k&&now>VS.ab)vsSetze(VS.neu);
-  const sd=GFX.THEMES[S.theme]?GFX.THEMES[S.theme].sd:[0,.2,1],az=Math.atan2(sd[0],sd[2]),wide=W>900,seit=wide?.52:0,eye=[0,1.2,0],yaw=az+(ruhig?0:Math.sin(t/9)*.018),pitch=-.03,fpx=H*1.02,b=basis(yaw,pitch);
+  const sd=GFX.THEMES[S.theme]?GFX.THEMES[S.theme].sd:[0,.2,1],az=Math.atan2(sd[0],sd[2]),wide=W>900,seit=wide?.52:0,rk=ruhig?0:Math.max(0,1-(now-(VS.rein??-9e9))/1100)**3,eye=[-Math.sin(az)*4.5*rk,1.2+.5*rk,-Math.cos(az)*4.5*rk],yaw=az+(ruhig?0:Math.sin(t/9)*.018),pitch=-.03,fpx=H*1.02,b=basis(yaw,pitch);
   const F=[Math.sin(az),Math.cos(az)],Q=[Math.cos(az),-Math.sin(az)],ort=(u,v,d)=>[Q[0]*u+F[0]*d,v,Q[1]*u+F[1]*d],pts=[];
   const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'?[1,1,1]:[1,.74,.8];
   for(const p of petals){const yy=((p.y-t*p.v)%8+8)%8,o=ort(p.x+Math.sin(t*.6+p.a)*.6,yy,p.z);pts.push({x:o[0],y:yy,z:o[2],s:p.s,a:p.a+t,c:pc,o:.55})}
   GFX.begin({eye,yaw,pitch,fpx,W,H,dpr:DPR,theme:S.theme,low:S.low,t,seit});
   const k=VS.k&&wide?VS.k:null,m=k&&MODES[k];VS.t+=dt;let ziel=null;
-  const platzt=(p,c,n,v)=>{for(let i=0;i<n;i++)VS.fx.push({x:p[0],y:p[1],z:p[2],vx:rnd(-v,v),vy:rnd(-v*.6,v),vz:rnd(-v,v),c,age:0,life:rnd(.3,.6),s:rnd(.05,.13),a:rnd(0,6)})};
+  const spieg=(y,f)=>{if(S.low)return;GFX.spiegel(y);f();GFX.spiegel(null)};
   if(!k){
-    show.yaw+=show.drag||ruhig?0:.0022;const o=ort(0,0,2.8),f={x:o[0],y:0,z:o[2],yaw:show.yaw+az,show:1,ph:0};GFX.pose(f,t);GFX.ground(0,[[f.x,f.z,.5,.55]]);GFX.bots([f],'#120d22',1.3,true);
+    show.yaw+=show.drag||ruhig?0:.0022;const o=ort(0,0,2.8),f={x:o[0],y:0,z:o[2],yaw:show.yaw+az,show:1,ph:0};GFX.pose(f,t);spieg(0,()=>GFX.bots([f],'#120d22',1.3,true));GFX.ground(0,[],!S.low);GFX.bots([f],'#120d22',1.3,true);
   }else if(m.m3){
     const N=k==='head'?[[-1.3,5.6],[.05,6.8],[1.2,5.2]]:k==='peek'?[[0,7]]:k==='raum'?[[-.95,5.6],[2.3,7.6],[.1,9.6]]:[[0,4.4]];
     N.forEach(([u,d],i)=>{if(VS.bo[i]||VS.dead&&VS.dead.i===i&&VS.t<VS.dead.t+.55)return;VS.bo[i]={u,d,ph:0,yaw:0,born:VS.t,mx:0,mz:0}});
@@ -1578,16 +1917,16 @@ function vsBild(now){
       if(!ruhig&&e>(k==='peek'?.75:.35)&&(!ziel||(VS.i===i)))ziel={p:q.hb.head,i,tot:e>(k==='strafe'?1.5:.7)}});
     if(k==='raum')for(const[u,d,w,h]of[[-.85,4.8,1,1.1],[1.5,6.9,1.2,2.2],[.2,8.8,1,1.1]]){const o=ort(u,0,d);box.push([o[0],h/2,o[2],w,h,.9,1])}
     if(k==='peek'){const o=ort(0,0,6);box.push([o[0],1.05,o[2],1.15,2.1,.6])}
-    const D=VS.dead;if(D){const e=VS.t-D.t;if(e<.5){D.b.fall=Math.min(1.1,e*3.4);D.b.dis=Math.max(.001,e*2.3-.12);GFX.pose(D.b,t);bs.push(D.b)}}
-    GFX.ground(0,bs.map(q=>[q.x,q.z,.42,.5]));if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true);
-    if(ziel&&VS.nah&&ziel.tot&&VS.t>VS.nx){const q=VS.bo[ziel.i];platzt(q.hb.head,ROT,16,2.6);VS.dead={i:ziel.i,t:VS.t,b:q};VS.bo[ziel.i]=null;VS.nx=VS.t+(N.length>1?.55:.9);VS.i=N.length>1?(ziel.i+1)%3:0;VS.hit=now;ziel=null}
+    const D=VS.dead;if(D){const e=VS.t-D.t;if(e<.5){D.b.dis=Math.max(.001,e*3.6);GFX.pose(D.b,t);bs.push(D.b)}}
+    spieg(0,()=>{if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true)});GFX.ground(0,[],!S.low);if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true);
+    if(ziel&&VS.nah&&ziel.tot&&VS.t>VS.nx){const q=VS.bo[ziel.i];ring(q.hb.head,q.hb.hr,'#ffd35c');VS.dead={i:ziel.i,t:VS.t,b:q};VS.bo[ziel.i]=null;VS.nx=VS.t+(N.length>1?.55:.9);VS.i=N.length>1?(ziel.i+1)%3:0;VS.hit=now;ziel=null}
   }else{
     const D=VSR[k][1],my=k==='micro'?1.05:.95;vsFuelle(k);if(k==='track'&&!ruhig){const z=VS.zl[0];z.u=Math.sin(VS.t*1.1)*2.5+Math.sin(VS.t*2.3)*.7;z.v=Math.sin(VS.t*1.7)*1.3}
     for(const z of VS.zl){z.an=Math.min(1,z.an+dt*7);const o=ort(z.u,my+z.v,D),q=z.an-1;Object.assign(z,{x:o[0],y:o[1],z:o[2]})
       z.kr=z.r*(1+2.7*q*q*q+1.7*q*q)}   // federt beim Erscheinen kurz über
-    GFX.ground(-3.4,[]);GFX.balls(VS.zl.map(z=>({x:z.x,y:z.y,z:z.z,r:z.kr})),S.targetColor,k==='track'&&VS.nah);
+    {const K=VS.zl.map(z=>({x:z.x,y:z.y,z:z.z,r:z.kr}));spieg(-3.4,()=>GFX.balls(K,S.targetColor,false))}GFX.ground(-3.4,[],!S.low);GFX.balls(VS.zl.map(z=>({x:z.x,y:z.y,z:z.z,r:z.kr})),S.targetColor,k==='track'&&VS.nah);
     if(!ruhig){let j=0;if(VS.a)VS.zl.forEach((z,i)=>{const d=q=>Math.hypot(q.x-VS.a[0],q.y-VS.a[1],q.z-VS.a[2]);if(d(z)<d(VS.zl[j]))j=i});const z=VS.zl[j];ziel={p:[z.x,z.y,z.z]};
-      if(k!=='track'&&VS.nah&&VS.t>VS.nx){platzt(ziel.p,hexRgb(S.targetColor),14,k==='micro'?1.4:3.4);VS.l={u:z.u,v:z.v};VS.slot=z.s??-1;VS.zl.splice(j,1);VS.nx=VS.t+(k==='grid'?.34:.44);VS.hit=now;ziel=null}}
+      if(k!=='track'&&VS.nah&&VS.t>VS.nx){ring(ziel.p,z.r,S.targetColor);VS.l={u:z.u,v:z.v};VS.slot=z.s??-1;VS.zl.splice(j,1);VS.nx=VS.t+(k==='grid'?.34:.44);VS.hit=now;ziel=null}}
   }
   for(let i=VS.fx.length-1;i>=0;i--){const p=VS.fx[i];p.age+=dt;if(p.age>p.life){VS.fx.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=6*dt;p.a+=dt*8;pts.push({x:p.x,y:p.y,z:p.z,s:p.s,a:p.a,c:p.c,o:1-p.age/p.life})}
   GFX.points(pts);
@@ -1596,7 +1935,7 @@ function vsBild(now){
     if(VS.a){const c=toCam(b,VS.a[0]-eye[0],VS.a[1]-eye[1],VS.a[2]-eye[2]);if(c[2]>.1){const x=W/2*(1+seit)+fpx*c[0]/c[2],y=H/2-fpx*c[1]/c[2];drawCrosshair(ctx,x,y,1);const h=now-(VS.hit||0);
       if(h<130){ctx.strokeStyle=`rgba(255,255,255,${1-h/130})`;ctx.lineWidth=2;const o=gapH();ctx.beginPath();for(const[i,j]of[[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(x+i*o,y+j*o);ctx.lineTo(x+i*(o+7),y+j*(o+7))}ctx.stroke()}}}
   }
-  return{fpx,b,eye};
+  const P={fpx,b,eye,seit};ringeMalen(now,P);return P;
 }
 /* Punktzahl zählt nach der Runde kurz hoch */
 let zaehlN=0;
@@ -1664,7 +2003,7 @@ $('#erOk').addEventListener('click',()=>{   // Einrichtung beim ersten Start
   const[v,d]=['#erSens','#erDpi'].map(q=>parseFloat($(q).value.replace(',','.'))),a=v>0&&v<=10,b=d>=100&&d<=32000;$('#erSens').style.borderColor=a?'':'var(--bad)';$('#erDpi').style.borderColor=b?'':'var(--bad)';if(!a||!b)return;
   S.game='valorant';S.sens=v;S.dpi=Math.round(d);S.maus=true;for(const q of['game','sens','dpi'])$(`[data-key=${q}]`).value=S[q];save();refreshUI();buildTop();
 });
-$('#erSens').placeholder='0,35';$('#erDpi').placeholder='800';
+$('#erSens').placeholder='0'+SPR.komma+'35';$('#erDpi').placeholder='800';
 /* ----- Ränge der Roboter-Übungen an echten Runden eichen: Wer in den klassischen Übungen z. B. Platin ist, soll mit seinem
    typischen Ergebnis auch dort etwa Platin sein. Die Schätzung zählt anfangs mit und verliert mit jeder Runde an Gewicht ----- */
 const REFM=['head','strafe','peek','raum'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
@@ -1716,7 +2055,7 @@ function sichPruefe(t){   // nur bekannte, saubere Werte übernehmen
 }
 $('#sichIn').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;const q=f.size<3e7?sichPruefe(await f.text()):null;if(!q){$('#sichMsg').textContent='Diese Datei ist keine Sicherung vom Aim Trainer.';return}
-  if(!confirm(`Sicherung vom ${new Date(q.am).toLocaleDateString('de-DE')} mit ${q.haupt.runs.length} Runden laden? Deine jetzigen Daten hier (${DB.runs.length} Runden) werden dadurch ersetzt.`))return;
+  if(!confirm(`Sicherung vom ${new Date(q.am).toLocaleDateString(SPR.ort)} mit ${q.haupt.runs.length} Runden laden? Deine jetzigen Daten hier (${DB.runs.length} Runden) werden dadurch ersetzt.`))return;
   try{localStorage.setItem(KEY,JSON.stringify(q.haupt));if(q.sens)localStorage.setItem(SFKEY,JSON.stringify(q.sens));speicherZu=true;location.reload()}catch(x){$('#sichMsg').textContent='Laden hat nicht geklappt, der Speicher ist voll.'}
 });
 $('#btnLaden').addEventListener('click',()=>$('#sichIn').click());
@@ -1726,7 +2065,16 @@ function sfVerlauf(){
   if(!SFD.verlauf){SFD.verlauf=[];SFD.fertig.forEach(sfMerke)}const V=SFD.verlauf;if(V.length<2)return'';
   const e=v=>v.rat==='wechseln'?v.beste:v.basis,um=(v,x,d)=>x*v.dpi/d,[a,b]=V.slice(-2),d=b.dpi,x=um(a,e(a),d),y=e(b),nah=Math.abs(Math.log(x/y))<=.15,m=SensKern.rund(Math.sqrt(x*y));
   const satz=nah?(Math.abs(Math.log(m/b.basis))>.06?`Die letzten beiden Tests zeigen beide zu etwa <b>${sfKomma(m)}</b>. Damit lohnt sich der Wechsel.`:`Die letzten beiden Tests sagen beide: Bleib bei etwa <b>${sfKomma(m)}</b>.`):`Die letzten beiden Tests sind sich nicht einig (<b>${sfKomma(SensKern.rund(x))}</b> und <b>${sfKomma(y)}</b>). Mach an einem anderen Tag noch einen, bevor du etwas änderst.`;
-  return`<p style="margin:4px 0 8px">${satz}</p><div style="overflow-x:auto"><table class="cmp"><tr><th>Datum</th><th>Damalige Sens</th><th>Ergebnis</th><th>Guter Bereich</th><th>Sicherheit</th></tr>${V.slice(-8).reverse().map(v=>`<tr><td>${new Date(v.ende).toLocaleDateString('de-DE')}</td><td>${sfKomma(v.basis)} (${v.dpi} DPI)</td><td><b>${v.rat==='wechseln'?sfKomma(v.beste):'bleiben'}</b></td><td>${sfKomma(v.von)} bis ${sfKomma(v.bis)}</td><td>${v.sicher}</td></tr>`).join('')}</table></div>`;
+  return`<p style="margin:4px 0 8px">${satz}</p><div style="overflow-x:auto"><table class="cmp"><tr><th>Datum</th><th>Damalige Sens</th><th>Ergebnis</th><th>Guter Bereich</th><th>Sicherheit</th></tr>${V.slice(-8).reverse().map(v=>`<tr><td>${new Date(v.ende).toLocaleDateString(SPR.ort)}</td><td>${sfKomma(v.basis)} (${v.dpi} DPI)</td><td><b>${v.rat==='wechseln'?sfKomma(v.beste):'bleiben'}</b></td><td>${sfKomma(v.von)} bis ${sfKomma(v.bis)}</td><td>${v.sicher}</td></tr>`).join('')}</table></div>`;
+}
+/* ----- Sprache umschalten und Einstieg: Der Ring schließt sich, dann öffnet sich das Menü ----- */
+$('#btnSpr').textContent=SPR.en?'DE':'EN';$('#btnSpr').title=SPR.en?'Auf Deutsch anzeigen':'Show in English';$('#btnSpr').addEventListener('click',()=>{S.lang=SPR.en?'de':'en';save();location.reload()});
+function einstieg(){   // erst zeigen, wenn das erste echte Bild steht; Klick oder Taste überspringt
+  let zu=false,da=false;try{da=!!sessionStorage.getItem('aim.da');sessionStorage.setItem('aim.da','1')}catch(e){}   // Speicher kann gesperrt sein
+  const el=$('#start'),t0=performance.now(),kurz=document.documentElement.classList.contains('schon')?600:RUHIG.matches||da?250:1500;
+  const weg=()=>{if(zu)return;zu=true;VS.rein=performance.now();el.classList.add('auf');setTimeout(()=>el.remove(),700);removeEventListener('click',weg,true);removeEventListener('keydown',weg)};
+  addEventListener('click',weg,true);addEventListener('keydown',weg);   // click statt pointerdown: sonst trifft ein Tipp auf dem Handy den Knopf darunter
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add('da');setTimeout(weg,Math.max(0,kurz-Math.min(700,performance.now()-t0)))}));
 }
 /*EXTRAS>>*/
 /*<<SENS*/
@@ -1954,7 +2302,7 @@ return{YAW,MIN,MAX,MAXT,PL,TEILE,EIN,GR,grad,counts360,cm360,rng,mittel,sd,quant
 })();
 if(typeof module!=='undefined')module.exports=SensKern;
 /* ---------- Sens-Finder, Auswertung: Urteil, Diagramme, Tabelle ---------- */
-const sfZ=(v,n=3)=>Number.isFinite(v)?v.toFixed(n).replace('.',','):'–';
+const sfZ=(v,n=3)=>Number.isFinite(v)?v.toFixed(n).replace('.',SPR.komma):'–';
 const sfS=v=>sfZ(v,Math.abs(v*1000-Math.round(v*1000))>1e-6?4:3);   // Sens: 3 Stellen, bei Bedarf 4
 const sfSchnitt=v=>{const q=v.filter(Number.isFinite);return q.length?q.reduce((s,x)=>s+x,0)/q.length:NaN};
 
@@ -2064,7 +2412,7 @@ const SFKEY='aimtrainer.sens.v2';   // eigener Speicher, Rekorde und Ränge blei
 let SFD={akt:null,fertig:[]};try{SFD=Object.assign(SFD,JSON.parse(localStorage.getItem(SFKEY)))}catch(e){}
 const sf={ph:'zu',roh:null,sens:.125,y:0,p:0,teil:'',ti:0,i:0,zahl:0,leer:0,m:{},r:null,sp:[],n:0,t0:0,z:[],erg:{},weiter:null,altMode:'grid',raw:0,dts:[],lt:0,kalAn:false,tr:null};
 function sfSave(){if(speicherZu)return true;try{localStorage.setItem(SFKEY,JSON.stringify(SFD));return true}catch(e){return false}}
-const sfKomma=v=>String(v).replace('.',',');
+const sfKomma=v=>String(v).replace('.',SPR.komma);
 /* ----- Menü ----- */
 function sfKnopf(t,f,sec){const b=document.createElement('button');b.className='btn'+(sec?' sec':'');b.textContent=t;b.addEventListener('click',f);return b}
 function sfMenu(){
@@ -2073,7 +2421,7 @@ function sfMenu(){
   const p=$('#sfPanel'),a=$('#sfAlt');
   if(s){
     const n=s.runden.length;
-    p.innerHTML=`<p style="margin:4px 0 10px"><b>Test läuft: ${n} Runden fertig.</b><br><span style="color:var(--dim);font-size:13px">Angefangen am ${new Date(s.beginn).toLocaleDateString('de-DE')} mit ${sfKomma(s.basis)} bei ${s.dpi} DPI. Lass die Maus auf ${s.dpi} DPI. Es geht mit einem kurzen Aufwärmen weiter.</span></p>`;
+    p.innerHTML=`<p style="margin:4px 0 10px"><b>Test läuft: ${n} Runden fertig.</b><br><span style="color:var(--dim);font-size:13px">Angefangen am ${new Date(s.beginn).toLocaleDateString(SPR.ort)} mit ${sfKomma(s.basis)} bei ${s.dpi} DPI. Lass die Maus auf ${s.dpi} DPI. Es geht mit einem kurzen Aufwärmen weiter.</span></p>`;
     p.append(sfKnopf('Weitermachen',()=>sfStart()));if(n>=SensKern.MIN)p.append(sfKnopf('Jetzt auswerten',()=>sfFertig(),1));
     p.append(sfKnopf('Test verwerfen',()=>{if(confirm('Diesen Test mit allen Messungen wirklich löschen?')){SFD.akt=null;sfSave();sfMenu()}},1));
   }else{
@@ -2083,7 +2431,7 @@ function sfMenu(){
     p.append(sfKnopf('Test starten',sfNeu));
   }
   const f=SFD.fertig;a.style.display=f.length?'':'none';a.innerHTML='<p style="margin:4px 0 8px"><b>Fertige Tests</b></p>'+sfVerlauf();
-  f.slice().reverse().forEach(q=>a.append(sfKnopf('Ergebnis vom '+new Date(q.ende).toLocaleDateString('de-DE'),()=>sfZeige(q),1)));
+  f.slice().reverse().forEach(q=>a.append(sfKnopf('Ergebnis vom '+new Date(q.ende).toLocaleDateString(SPR.ort),()=>sfZeige(q),1)));
 }
 const sfEingabe=()=>[$('#sfSens').value,$('#sfDpi').value].map(v=>/^\s*\d*[.,]?\d+\s*$/.test(v)?parseFloat(v.replace(',','.')):NaN);
 function sfNeu(){
@@ -2252,7 +2600,7 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
   DB.rank={v:5,all:{R:0,n:0},m:{}};for(const r of DB.runs){if(r.mode==='adapt'&&!r.hd)continue;updateRanks(r)}save();   // alte Valorant-Training-Durchgänge ohne Kopf-Größe lassen sich nicht einordnen
 }
 migrateRanks();
-if(!DB.tage)DB.tage=[...new Set(DB.runs.map(q=>tagKey(q.ts)))].sort();buildModes();uploadRuns();ladeBrett();buildSwatches();refreshUI();requestAnimationFrame(frame);
+if(!DB.tage)DB.tage=[...new Set(DB.runs.map(q=>tagKey(q.ts)))].sort();buildModes();uploadRuns();ladeBrett();buildSwatches();refreshUI();requestAnimationFrame(frame);einstieg();
 window.__aim={duellZiele,serie,serieText,schwaecheSatz,eiche,refOf,chLesen,sichPruefe,sfVerlauf,stufeVon,diffVon,awStart,tagKey,spielerListe,get AW(){return AW},sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
