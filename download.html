@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aim Trainer für Valorant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Aim Trainer für Valorant. Kostenlos für Windows.">
+<meta name="theme-color" content="#100c1c">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Aim Trainer für Valorant">
+<meta property="og:description" content="Kostenlos für Windows, ohne Konto.">
+<meta property="og:image" content="https://basti0207.github.io/aim-trainer/vorschau.jpg">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#100c1c;--line:#3a3156;--txt:#f7f2ee;--dim:#b9b0cc;--acc:#ff5470;--sun:#ffd35c;--good:#5fe3a1;--f:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.bild{position:fixed;inset:0;background:url(vorschau.jpg) 72% 50%/cover}
+.bild::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,12,28,.96) 0,rgba(16,12,28,.86) 38%,rgba(16,12,28,.2) 62%,rgba(16,12,28,0) 75%)}
+main{position:relative;min-height:100vh;width:min(620px,100%);margin-left:clamp(0px,6vw,120px);padding:clamp(20px,5vh,56px) 24px;display:flex;flex-direction:column;justify-content:center}
+.spr{position:fixed;z-index:2;right:20px;top:16px;background:rgba(16,12,28,.7);border:1px solid var(--line);border-radius:4px;color:var(--txt);font:600 14px var(--f);padding:8px 12px;cursor:pointer}
+h1{margin:0;font:700 clamp(52px,9vw,92px)/.95 var(--f);font-stretch:75%;text-transform:uppercase}
+h1 span{color:var(--acc)}
+.satz{margin:18px 0 28px;font-size:18px;color:var(--dim);max-width:44ch}
+.knopf{display:block;width:min(420px,100%);border:0;border-radius:6px;background:var(--acc);color:#1c0710;text-align:center;text-decoration:none;padding:16px 20px;cursor:pointer;font:inherit}
+.knopf:hover{background:#ff6b83}
+.knopf b{display:block;font:700 27px/1.1 var(--f);font-stretch:75%}
+.knopf span{display:block;font-size:14px;margin-top:4px}
+.laedt .knopf{background:var(--good)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+ol{list-style:none;counter-reset:n;margin:30px 0 0;padding:0;display:grid;gap:12px;max-width:52ch}
+li{counter-increment:n;display:grid;grid-template-columns:26px 1fr}
+li::before{content:counter(n);font:700 20px/1.25 var(--f);color:var(--sun)}
+.laedt li::before{color:var(--good)}
+li b{font:600 17px/1.4 var(--f)}
+li span{display:block;color:var(--dim);font-size:14px}
+.rest{margin:26px 0 0;font-size:14px;color:var(--dim)}
+.rest a,.alt button{color:var(--txt);background:none;border:0;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.alt{margin:16px 0 0;font-size:14px;color:var(--dim);max-width:52ch}
+[hidden]{display:none!important}
+@media(max-width:760px){.bild{background-position:76% 0}.bild::after{background:linear-gradient(rgba(16,12,28,.45),rgba(16,12,28,.93) 45%)}main{margin-left:0;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="bild"></div>
+<button class="spr" id="spr" type="button"></button>
+<main id="m">
+  <h1>Aim <span>Trainer</span></h1>
+  <p class="satz" data-en="Practice your aim for Valorant with your own sens. Free, no account, works offline and keeps itself up to date.">Trainier dein Aim für Valorant, mit deiner eigenen Sens. Kostenlos, ohne Konto, läuft auch ohne Internet und hält sich selbst aktuell.</p>
+  <div id="pc">
+    <a class="knopf" id="laden" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Setup.exe"><b data-en="Get for Windows">Für Windows laden</b><span data-en="One file, 160 MB, Windows 10 and 11">Eine Datei, 160 MB, Windows 10 und 11</span></a>
+    <ol>
+      <li><div><b data-en="Open the file">Datei öffnen</b><span data-en="When it’s done, click “Aim-Trainer-Setup” in your browser’s downloads.">Klick nach dem Laden in den Downloads deines Browsers auf „Aim-Trainer-Setup“.</span></div></li>
+      <li><div><b data-en="Windows asks first">Windows fragt nach</b><span data-en="The file has no paid signature. Click “More info”, then “Run anyway”.">Die Datei hat keine gekaufte Signatur. Klick auf „Weitere Informationen“, dann „Trotzdem ausführen“.</span></div></li>
+      <li><div><b data-en="Install">Installieren</b><span data-en="One click, then “Launch now”. Done.">Ein Klick, dann „Jetzt starten“. Fertig.</span></div></li>
+    </ol>
+    <p class="rest"><a href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip" data-en="Get the ZIP without installing">Lieber als ZIP ohne Installation laden</a></p>
+  </div>
+  <div id="handy" hidden>
+    <button class="knopf" id="link" type="button"><b data-en="Copy link">Link kopieren</b><span data-en="The trainer only runs on Windows. Open this page on your PC.">Den Trainer gibt es nur für Windows. Öffne die Seite an deinem PC.</span></button>
+  </div>
+  <p class="alt" id="alt" hidden><span data-en="You have played here in the browser before.">Du hast hier schon im Browser gespielt.</span> <button type="button" id="sichern" data-en="Save your records">Rekorde als Datei speichern</button><span data-en=", then in the app: Progress, “Load backup”.">, danach in der App unter Fortschritt „Sicherung laden“ wählen.</span></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),lies=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},haupt=lies('aimtrainer.v1');
+/* Sprache: gewählte, sonst die aus dem alten Browser-Spiel, sonst die des Browsers */
+let en;try{en=localStorage.getItem('aimtrainer.seite')}catch(e){}en=en?en==='en':haupt&&haupt.settings&&haupt.settings.lang==='en'||!/^de/i.test(navigator.language||'de');
+const texte=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.textContent,e.dataset.en]);
+function sprache(){document.documentElement.lang=en?'en':'de';for(const[e,d,x]of texte)e.textContent=en?x:d;$('spr').textContent=en?'DE':'EN';$('spr').setAttribute('aria-label',en?'Auf Deutsch anzeigen':'Show in English');document.title=en?'Aim Trainer for Valorant':'Aim Trainer für Valorant'}
+sprache();$('spr').onclick=()=>{en=!en;try{localStorage.setItem('aimtrainer.seite',en?'en':'de')}catch(e){}$('m').classList.remove('laedt');sprache()};
+if(!/Windows/.test(navigator.userAgent)){$('pc').hidden=true;$('handy').hidden=false}
+$('laden').addEventListener('click',()=>{$('m').classList.add('laedt');const[b,s]=$('laden').children;b.textContent=en?'Downloading':'Download läuft';s.textContent=en?'Then do this:':'Danach so weiter:'});
+$('link').onclick=async()=>{const u=location.href.replace(/download\.html.*$/,'');try{await navigator.clipboard.writeText(u);$('link').firstElementChild.textContent=en?'Link copied':'Link kopiert'}catch(e){prompt('Link',u)}};
+/* Wer früher im Browser gespielt hat, nimmt seine Rekorde als Sicherung mit (gleiches Format wie in der App) */
+if(haupt&&Array.isArray(haupt.runs)&&haupt.runs.length){$('alt').hidden=false;$('sichern').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({art:'aim-trainer',v:1,am:Date.now(),haupt,sens:lies('aimtrainer.sens.v2')})],{type:'application/json'}));a.download='aim-trainer-rekorde.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+</script>
+</body>
+</html>
