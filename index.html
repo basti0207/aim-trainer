@@ -139,7 +139,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--acc)}
 @media(min-width:2200px){.kopf,#menu>.wrap,#result>.wrap,#sfRes>.wrap,.box{zoom:1.25}#menu>.wrap,#result>.wrap,#sfRes>.wrap{width:min(800px,44vw)}}
 @media(max-width:1180px){.kopfz,.ueb{grid-template-columns:44px minmax(0,1fr) 72px 118px;gap:10px}.verl,.kopfz :nth-child(3){display:none}.kopfz :nth-child(4),.ueb .rek{text-align:right}}
 @media(max-width:900px){#menu,#result,#sfRes{background:rgba(16,12,28,.92)}#menu>.wrap,#result>.wrap,#sfRes>.wrap{width:auto;margin:0 16px}#stage{display:none}.kopf{flex-wrap:wrap;gap:0 14px;padding-top:10px}nav{order:3;width:100%;margin:0 -13px}nav button{min-height:40px}}
-@media(max-width:560px){.start{grid-template-columns:1fr}.kopfz{display:none}.ueb{grid-template-columns:40px minmax(0,1fr) auto}.ueb .rg{display:none}.ueb{height:54px}#btnInstall,#btnDownload{display:none!important}.kopf{padding-bottom:0}.rang small{display:none}}
+@media(max-width:560px){.start{grid-template-columns:1fr}.kopfz{display:none}.ueb{grid-template-columns:40px minmax(0,1fr) auto}.ueb .rg{display:none}.ueb{height:54px}#btnHol{display:none!important}.kopf{padding-bottom:0}.rang small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Einstieg */
 #start{position:fixed;inset:0;z-index:50;background:#100c1c;display:grid;place-items:center;transition:opacity .5s ease-out}
@@ -164,6 +164,30 @@ html.schon #start:not(.da) u{transform:scaleX(.5)}
 @keyframes stC{from{transform:scale(1.8) rotate(45deg);opacity:0}}
 .spr{background:none;border:1px solid var(--line);border-radius:4px;color:var(--dim);font:600 13px var(--f);padding:6px 9px;cursor:pointer}
 .spr:hover{color:var(--txt);border-color:#5a4d80}
+/* Download-Ansicht */
+#btnHol{display:inline-flex;align-items:center;gap:7px}
+#hol{z-index:20;align-items:flex-start;background:rgba(10,7,20,.82)}
+.holbox{position:relative;width:min(720px,94vw);background:#181328;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,4vh,34px) clamp(18px,4vw,38px);margin:auto;animation:rein .35s cubic-bezier(.2,.8,.2,1)}
+.holzu{position:absolute;right:12px;top:12px;background:none;border:0;color:var(--dim);padding:8px;cursor:pointer;border-radius:4px;line-height:0}
+.holzu:hover{color:var(--txt)}
+.holkopf{display:flex;align-items:center;gap:24px;margin-bottom:22px}
+.holkopf svg{flex:none}
+.holkopf h1{margin:0;font:700 clamp(28px,5vw,40px)/1.05 var(--f);font-stretch:75%}
+.holkopf p{margin:8px 0 0;color:var(--dim);font-size:15px;max-width:46ch}
+.holknopf{display:block;margin:0;text-align:center;text-decoration:none;padding:15px 20px}
+.holknopf b{display:block;font:700 25px/1.1 var(--f);font-stretch:75%}
+.holknopf span{display:block;font:13px/1.3 "Segoe UI",sans-serif;margin-top:4px;color:#4a1020}
+.laedt .holknopf{background:var(--good);border-color:var(--good)}
+.laedt .holknopf span{color:#0d3b25}
+.holweg{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0 0;padding:0}
+.holweg li{counter-increment:n;border-top:2px solid var(--line);padding-top:12px;transition:border-color .3s}
+.laedt .holweg li{border-color:var(--good)}
+.holweg b{display:block;font:700 17px/1.2 var(--f)}
+.holweg b::before{content:counter(n) ". ";color:var(--sun)}
+.holweg span{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+.holrest{margin:22px 0 0;font-size:13px;color:var(--dim);display:flex;gap:6px 16px;flex-wrap:wrap}
+.holrest a,.holrest button{color:var(--txt);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+@media(max-width:620px){.holweg{grid-template-columns:1fr;gap:12px}.holkopf svg{width:64px;height:64px}.holkopf{gap:16px}}
 </style>
 </head>
 <body>
@@ -172,6 +196,22 @@ html.schon #start:not(.da) u{transform:scaleX(.5)}
 /* Wörterbuch Deutsch -> Englisch. exakt: ganzer Text eines Textknotens. muster: [Ausdruck, Ersatz] für Texte mit Zahlen oder Namen */
 const EN=(()=>{
 const exakt={
+"App holen":"Get the app",
+"Schließen":"Close",
+"Aim Trainer für Windows":"Aim Trainer for Windows",
+"Startet im Vollbild, läuft auch ohne Internet und hält sich selbst aktuell. Kostenlos, ohne Konto.":"Starts fullscreen, works offline and keeps itself up to date. Free, no account.",
+"Eine Datei, 160 MB, Windows 10 und 11":"One file, 160 MB, Windows 10 and 11",
+"Datei öffnen":"Open the file",
+"Klick nach dem Laden oben rechts im Browser auf „Aim-Trainer-Setup“.":"When it’s done, click “Aim-Trainer-Setup” at the top right of your browser.",
+"Windows fragt nach":"Windows asks first",
+"Die Datei hat keine gekaufte Signatur. Klick auf „Weitere Informationen“, dann „Trotzdem ausführen“.":"The file has no paid signature. Click “More info”, then “Run anyway”.",
+"Ein Klick, dann „Jetzt starten“. Fertig.":"One click, then “Launch now”. Done.",
+"Oder:":"Or:",
+"ZIP ohne Installation":"ZIP without installing",
+"Als Browser-App installieren":"Install as a browser app",
+"Download läuft":"Downloading",
+"Danach so weiter:":"Then do this:",
+
 /* Kopf, Reiter, Startseite */
 'Aim Trainer':'Aim Trainer','Aim':'Aim','Trainer':'Trainer','AIM':'AIM','TRAINER':'TRAINER',
 'Spielen':'Play','Sens-Finder':'Sens Finder','Rangliste':'Leaderboard','Fortschritt':'Progress','Einstellungen':'Settings',
@@ -234,7 +274,7 @@ const exakt={
 'Schwierigkeit':'Difficulty','Passt sich an (empfohlen)':'Adaptive (recommended)','Leicht':'Easy','Mittel':'Medium','Schwer':'Hard','Leicht bis mittel':'Easy to medium','Mittel bis schwer':'Medium to hard',
 'Trefferregel':'Hit rule','Nur Kopftreffer zählen':'Headshots only',
 'Roboter haben 150 Leben. Gewehr: Kopf 160, Körper 40, Beine 34. Pistole: Kopf 159, Körper 55, Beine 46.':'Bots have 150 HP. Rifle: head 160, body 40, legs 34. Pistol: head 159, body 55, legs 46.',
-'Bild':'Display','Sprache':'Language','Automatisch':'Automatic','Umgebung':'Environment','Abendrot':'Sunset','Neon-Nacht':'Neon Night','Sommerhimmel':'Summer Sky',
+'Bild':'Display','Sprache':'Language','Automatisch':'Automatic','Umgebung':'Environment','Abendrot':'Sunset','Planet':'Planet','Studio':'Studio','Berge':'Mountains','Weite':'Open Horizon','Neon-Nacht':'Neon Night','Sommerhimmel':'Summer Sky',
 'Waffe im Bild':'Weapon model','Sichtbar':'Visible','Leistung':'Performance','Einfachere Grafik, schneller':'Simpler graphics, faster','Vollbild':'Fullscreen',
 'Tasten':'Keys','Laufen':'Move','Umschalt':'Shift','Gehen (leise und genauer)':'Walk (quiet and more accurate)','Ducken (in der Windows-App auch Strg)':'Crouch (Ctrl too in the Windows app)','Leertaste':'Space','Springen':'Jump','Neustart in klassischen Übungen':'Restart in classic drills','Rücktaste':'Backspace','Neustart in jeder Übung':'Restart in any drill','Esc':'Esc','Pause':'Pause',
 /* Pause, Sens prüfen */
@@ -439,8 +479,7 @@ const SPR=(()=>{
     <nav id="nav"><button data-tab="play" class="on">Spielen</button><button data-tab="sens">Sens-Finder</button><button data-tab="board">Rangliste</button><button data-tab="prog">Fortschritt</button><button data-tab="set">Einstellungen</button></nav>
     <div class="rechts"><div id="rankPanel"></div>
       <button class="spr" id="btnSpr" translate="no" title="Sprache wechseln"></button>
-      <button class="btn sec hidden" id="btnInstall">Installieren</button>
-      <a class="btn sec hidden" id="btnDownload" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip">Für Windows laden</a></div>
+      <button class="btn hidden" id="btnHol"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5v8.5M4.2 6.8L8 10.6l3.800-3.800M2.500 14h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>App holen</button></div>
   </header>
   <div id="stage"></div>
   <div class="wrap">
@@ -532,7 +571,7 @@ const SPR=(()=>{
       </div>
       <h2>Bild</h2><div class="panel">
           <div class="row"><label>Sprache</label><select data-key="lang"><option value="auto">Automatisch</option><option value="de" translate="no">Deutsch</option><option value="en" translate="no">English</option></select></div>
-          <div class="row"><label>Umgebung</label><select data-key="theme"><option value="abend">Abendrot</option><option value="nacht">Neon-Nacht</option><option value="tag">Sommerhimmel</option></select></div>
+          <div class="row"><label>Umgebung</label><select data-key="theme"><option value="planet">Planet</option><option value="studio">Studio</option><option value="berge">Berge</option><option value="weite">Weite</option><option value="abend">Abendrot</option><option value="nacht">Neon-Nacht</option><option value="tag">Sommerhimmel</option></select></div>
           <div class="row"><label>Waffe im Bild</label><label style="width:auto"><input type="checkbox" data-key="gun"> Sichtbar</label></div>
           <div class="row"><label>Leistung</label><label style="width:auto"><input type="checkbox" data-key="low"> Einfachere Grafik, schneller</label></div>
           <button class="btn sec" id="btnFull" style="margin:6px 0">Vollbild</button>
@@ -548,6 +587,17 @@ const SPR=(()=>{
     <h1 style="font-size:30px;justify-content:center">Pause</h1>
     <p class="sub" id="pauseMsg" style="margin:10px 0 18px">Klicke irgendwo, um weiterzumachen.</p>
     <button class="btn sec" id="btnAbort">Abbrechen, zurück ins Menü</button>
+  </div>
+</div>
+
+<div id="hol" class="screen center hidden" role="dialog" aria-modal="true" aria-labelledby="holT">
+  <div class="holbox">
+    <button class="holzu" id="holZu" aria-label="Schließen"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <div class="holkopf"><svg viewBox="0 0 200 200" width="104" height="104" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="none" stroke="#ffd35c" stroke-width="6"/><circle cx="100" cy="100" r="22" fill="#ff5470"/><path d="M100 14v44M100 142v44M14 100h44M142 100h44" stroke="#f7f2ee" stroke-width="7" stroke-linecap="round"/></svg>
+      <div><h1 id="holT">Aim Trainer für Windows</h1><p>Startet im Vollbild, läuft auch ohne Internet und hält sich selbst aktuell. Kostenlos, ohne Konto.</p></div></div>
+    <a class="btn holknopf" id="holLaden" href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Setup.exe"><b>Für Windows laden</b><span>Eine Datei, 160 MB, Windows 10 und 11</span></a>
+    <ol class="holweg"><li><b>Datei öffnen</b><span>Klick nach dem Laden oben rechts im Browser auf „Aim-Trainer-Setup“.</span></li><li><b>Windows fragt nach</b><span>Die Datei hat keine gekaufte Signatur. Klick auf „Weitere Informationen“, dann „Trotzdem ausführen“.</span></li><li><b>Installieren</b><span>Ein Klick, dann „Jetzt starten“. Fertig.</span></li></ol>
+    <p class="holrest"><span>Oder:</span> <a href="https://github.com/basti0207/aim-trainer/releases/latest/download/Aim-Trainer-Windows.zip">ZIP ohne Installation</a><button id="holPwa" class="hidden">Als Browser-App installieren</button></p>
   </div>
 </div>
 
@@ -598,6 +648,13 @@ const THEMES={
   nacht:{n:'Neon-Nacht',top:'#060919',mid:'#142150',hor:'#33519c',sun:'#eef4ff',cloud:'#38549a',cloud2:'#1b2a5e',city:'#0a0f26',win:'#76e4ff',ground:'#11172e',line:'#3f7bd6',wall:'#1f2a4d',edge:'#76e4ff',light:'#eaf1ff',shade:'#6b7cc0',sd:[.5,.24,.78],night:1},
   tag:{n:'Sommerhimmel',top:'#2b74d6',mid:'#69b4f2',hor:'#d3efff',sun:'#ffffff',cloud:'#ffffff',cloud2:'#b9d7f2',city:'#7fa6cf',win:'#e8f6ff',ground:'#7388a3',line:'#dbe9f6',wall:'#5d7391',edge:'#ffffff',light:'#ffffff',shade:'#8ea2d2',sd:[.4,.27,.8],night:0}
 };
+/* Weitere Umgebungen. ku: Kulisse 0 Stadt, 1 offener Horizont, 2 Berge, 3 Studio mit Lichtring, 4 Planet */
+Object.assign(THEMES,{
+  weite:{n:'Weite',ku:1,top:'#23407a',mid:'#7f9fd0',hor:'#ffd8c4',sun:'#fff4dc',cloud:'#fff0e6',cloud2:'#b9b4dc',city:'#4a5a86',win:'#ffffff',ground:'#33456b',line:'#a9c4e6',wall:'#4a5f8a',edge:'#ffe2cf',light:'#fff6ec',shade:'#8c9cc8',sd:[-.45,.2,.87],night:0},
+  berge:{n:'Berge',ku:2,top:'#1a2150',mid:'#7d5aa6',hor:'#ffbfa3',sun:'#fff0cf',cloud:'#ffd6c2',cloud2:'#b574a8',city:'#2a2856',win:'#ffffff',ground:'#2f2c55',line:'#d79bb0',wall:'#4a4279',edge:'#ffc7ab',light:'#fff1e6',shade:'#8a78bc',sd:[-.45,.23,.87],night:0},
+  studio:{n:'Studio',ku:3,top:'#0c0a15',mid:'#14101f',hor:'#2a2142',sun:'#ffd35c',cloud:'#ffffff',cloud2:'#ffffff',city:'#1a1529',win:'#ffffff',ground:'#15111f',line:'#5a4d80',wall:'#2a2340',edge:'#a493d6',light:'#ffffff',shade:'#7d72a8',sd:[-.45,.175,.87],night:0},
+  planet:{n:'Planet',ku:4,top:'#060716',mid:'#15143a',hor:'#4a3378',sun:'#ffc9a0',cloud:'#ffffff',cloud2:'#ffffff',city:'#0c0b20',win:'#ffffff',ground:'#15132e',line:'#6f58b0',wall:'#2b2552',edge:'#c0a2ff',light:'#fff3ea',shade:'#7a70b8',sd:[-.45,.21,.87],night:1}
+});
 for(const k in THEMES){const t=THEMES[k];for(const q in t)if(typeof t[q]==='string'&&t[q][0]==='#')t[q]=rgb(t[q])}
 
 /* ---------- Shader ---------- */
@@ -612,17 +669,23 @@ function prog(vs,fs){
   return{p,u};
 }
 const pSky=prog('out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(v,1.,1.);}',
- HASH+`in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,top,mid,hor,sun,cloud,cloud2,city,win,sd;uniform vec4 uP;uniform float t,night,low;
+ HASH+`in vec2 v;out vec4 o;uniform vec3 uR,uU,uF,top,mid,hor,sun,cloud,cloud2,city,win,sd;uniform vec4 uP;uniform float t,night,low,ku;
  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=0.,k=.5;for(int i=0;i<5;i++){a+=ns(p)*k;p=mat2(1.62,1.22,-1.22,1.62)*p+7.;k*=.5;}return a;}
  void main(){vec3 d=normalize(uF+uR*v.x/uP.x+uU*v.y/uP.y);float y0=d.y;d.y=abs(d.y);float y=d.y;
   vec3 c=mix(hor,mid,smoothstep(0.,.28,y));c=mix(c,top,smoothstep(.2,.85,y));
   float sa=dot(d,normalize(sd));float disc=smoothstep(.9900,.9908,sa)*(y0<0.?.3:1.);
-  c+=sun*(pow(max(sa,0.),14.)*.2+pow(max(sa,0.),90.)*.28);c=mix(c,sun,disc);
+  c+=sun*(pow(max(sa,0.),14.)*.2+pow(max(sa,0.),90.)*.28)*(ku>2.5?.35:1.);if(ku<2.5)c=mix(c,sun,disc);
   if(night>.5&&y>0.){vec2 g=vec2(atan(d.x,d.z)*40.,y*50.);vec2 i=floor(g);float s=h2(i);vec2 q=fract(g)-.5;if(s>.93)c+=vec3(smoothstep(.12,.0,length(q))*(.5+.5*sin(t*2.+s*90.)));}
-  if(low<.5&&y>.015){vec2 p=d.xz/(y+.16)*1.15+vec2(t*.012,0.);float n=fb(p),n2=fb(p+vec2(.16,.10));float w=fwidth(n)*1.2+.002,m=smoothstep(.535-w,.535+w,n)*smoothstep(.02,.2,y)*(1.-.92*smoothstep(.972,.988,sa));vec3 cc=mix(cloud,cloud2,smoothstep(-w,w,n2-.55));cc=mix(cc,mix(cloud2,mid,.45),smoothstep(-w,w,n2-.63)*.7);c=mix(c,mix(cc,hor,.35*(1.-smoothstep(.0,.35,y))),m*.92);}
+  if(low<.5&&y>.015&&ku<2.5){vec2 p=d.xz/(y+.16)*1.15+vec2(t*.012,0.);float n=fb(p),n2=fb(p+vec2(.16,.10));float w=fwidth(n)*1.2+.002,m=smoothstep(.535-w,.535+w,n)*smoothstep(.02,.2,y)*(1.-.92*smoothstep(.972,.988,sa));vec3 cc=mix(cloud,cloud2,smoothstep(-w,w,n2-.55));cc=mix(cc,mix(cloud2,mid,.45),smoothstep(-w,w,n2-.63)*.7);c=mix(c,mix(cc,hor,.35*(1.-smoothstep(.0,.35,y))),m*(ku>.5?.55:.92));}
+  vec3 S=normalize(sd),A=normalize(cross(vec3(0.,1.,0.),S)),U=cross(S,A);vec2 q=vec2(dot(d,A),dot(d,U));float vorn=step(0.,sa),dunkel=y0<0.?.35:1.;
+  if(ku>2.5&&ku<3.5){float a=length(q),e=fwidth(a)+.0008;c+=vorn*dunkel*(sun*exp(-abs(a-.19)*26.)*.34+sun*(1.-smoothstep(.0035,.0035+e,abs(a-.19))));c+=hor*.5*exp(-y*9.);}
+  if(ku>3.5){float a=length(q),e=fwidth(a)+.0006;vec2 w=mat2(.93,.36,-.36,.93)*q;vec2 z=w/.17;float n=sqrt(max(0.,1.-dot(z,z))),li=max(0.,dot(vec3(z,n),normalize(vec3(-.55,.5,.65))));
+   vec3 pc=mix(vec3(.50,.27,.52),sun,.5+.5*sin(z.y*13.+sin(z.x*2.+z.y*5.)*.5))*(.12+1.05*li);float r=length(vec2(w.x,w.y*4.2)),ri=smoothstep(.215,.219,r)*(1.-smoothstep(.315,.32,r))*(.35+.4*step(.02,abs(r-.268)))*(.75+.25*sin(r*420.));float pl=1.-smoothstep(.17-e,.17+e,a);
+   if(w.y>0.)c=mix(c,sun*.95,ri*.6*vorn*dunkel);c=mix(c,pc,pl*vorn*dunkel);if(w.y<=0.)c=mix(c,sun*.95,ri*.6*vorn*dunkel);}
   float az=atan(d.x,d.z);
-  for(int k=0;k<3;k++){float q=float(k),f=k==0?15.:k==1?23.:31.,x=az*f+q*9.3,b=floor(x),u=fract(x),wd=.62+.38*h1(b*3.+q),e=fwidth(y)*.8;
+  if(ku>1.5&&ku<2.5)for(int k=0;k<4;k++){float g=float(k),f=1.7+g*1.1,h=(.165-.035*g)*(.35+1.05*pow(ns(vec2(az*f+g*7.3,g*3.1)),1.5))+(.011-.001*g)*ns(vec2(az*f*4.3,g*5.))+.0035*ns(vec2(az*f*17.,g+2.));float e=fwidth(y)*.9+.0004;vec3 cc=mix(city,hor,.72-.2*g);cc=mix(cc,hor,(1.-smoothstep(0.,h*.9+.01,y))*(.55-.1*g));c=mix(c,cc,1.-smoothstep(h-e,h+e,y));}
+  if(ku<.5)for(int k=0;k<3;k++){float q=float(k),f=k==0?15.:k==1?23.:31.,x=az*f+q*9.3,b=floor(x),u=fract(x),wd=.62+.38*h1(b*3.+q),e=fwidth(y)*.8;
    float h=(k==0?.055:k==1?.028:.008)+(k==0?.11:k==1?.075:.045)*pow(h1(b+q*37.),1.6);h+=(h1(b*7.+q)>.72&&abs(u/wd-.5)<.03)?.022:0.;if(u>wd)h=(k==0?.03:k==1?.014:.004);
    float in1=1.-smoothstep(h-e,h+e,y);vec3 cc=mix(city,hor,k==0?.62:k==1?.38:.1);cc=mix(cc,hor,(1.-smoothstep(0.,.07,y))*(k==2?.12:.4));
    vec2 w=vec2(u*7.,y*210.);float on=step(.74,h2(floor(w)+b*13.+q))*step(.25,fract(w.x))*step(.4,fract(w.y))*step(u,wd-.04);c=mix(c,mix(cc,win,on*(k==0?.16:k==1?.4:.7)),in1);}
@@ -753,10 +816,10 @@ function camOf(e,yaw,pitch,fpx,W,H,n,f){const sY=Math.sin(yaw),cY=Math.cos(yaw),
 return{
   THEMES,pose,
   begin(o){const s=o.low?Math.min(1,o.dpr)*.75:o.dpr,w=Math.round(o.W*s),h=Math.round(o.H*s);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    TH=THEMES[o.theme]||THEMES.abend;time=o.t;V=camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320);V.fp=o.fpx*s;V.fpx=o.fpx;
+    TH=THEMES[o.theme]||THEMES.planet;time=o.t;V=camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320);V.fp=o.fpx*s;V.fpx=o.fpx;
     let H0=V;if(o.seit){const q=o.seit/V.px,mix2=(a,b,k)=>a.map((v,i)=>v+b[i]*k);H0=Object.assign({},V,{f:mix2(V.f,V.r,-q)});V.r=mix2(V.r,V.f,q)}   // seit: Bildmitte seitlich versetzt, ohne dass Kugeln verzerren (H0: Himmel)
     gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.STENCIL_TEST);gl.clear(gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.frontFace(gl.CW);
-    gl.disable(gl.DEPTH_TEST);const u=use(pSky,Object.assign({},H0,{r:H0===V?V.r:camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320).r}));gl.uniform1f(u.low,o.low?1:0);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)},
+    gl.disable(gl.DEPTH_TEST);const u=use(pSky,Object.assign({},H0,{r:H0===V?V.r:camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320).r}));gl.uniform1f(u.low,o.low?1:0);gl.uniform1f(u.ku,TH.ku||0);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)},
   /* Spiegelung: alles einmal kopfüber zeichnen, dann den leicht durchsichtigen Boden darüber */
   spiegel(y){SP=y===null?-99:y;gl.frontFace(SP>-90?gl.CCW:gl.CW);if(y===null)gl.clear(gl.STENCIL_BUFFER_BIT)},
   ground(y,sh,sp){const u=use(pGr),a=new Float32Array(96);sh=sh.slice(0,24);sh.forEach((q,i)=>a.set(q,i*4));gl.uniform1f(u.y,y);gl.uniform4fv(u.bl,a);gl.uniform1i(u.nb,sh.length);gl.uniform1f(u.sp,+sp||0);gl.bindVertexArray(none);if(sp){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND)},
@@ -797,13 +860,14 @@ const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable
 // Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
 const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
 const DEF={lang:'auto',fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
-  weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,theme:'abend',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
+  weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,theme:'planet',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 DB.settings=Object.assign({},DEF,DB.settings||{});DB.runs=DB.runs||[];DB.weak=DB.weak||{all:{n:0,e:1},c:{}};DB.weak.h=DB.weak.h||{};DB.wm=DB.wm||{};DB.rank=DB.rank||{v:5,all:{R:0,n:0},m:{}};DB.friends=DB.friends||{};
 const S=DB.settings;
 if(!S.ui2){if(S.targetColor==='#38e1ff')S.targetColor='#ff4655';S.ui2=true}
 if(!S.ui3){if(S.diff==='mittel')S.diff='auto';S.ui3=true}
+if(!S.ui4){if(S.theme==='abend')S.theme='planet';S.ui4=true}   // Planet ist seit 28.12.2026 der Standard
 let speicherZu=false,AW=null,awFertig=false,DAU=60;   // DAU: Dauer der laufenden Runde
 function save(){if(speicherZu)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 const YAW={valorant:0.07,cs2:0.022,apex:0.022,ow2:0.0066};
@@ -1586,18 +1650,18 @@ document.querySelectorAll('[data-key]').forEach(el=>{
 });
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});   // macht die Seite installierbar und offline nutzbar
-// Eigener Installieren-Knopf: immer sichtbar (außer in der installierten App und in der .exe). Bietet der Browser die
-// Installation direkt an, öffnet ein Klick den Dialog, sonst erklärt der Knopf den Weg über das Browser-Menü.
+// Download: ein Knopf oben, dahinter die Ansicht mit Installer, Anleitung und den anderen Wegen (nicht in der App selbst)
 let installEv=null;
 const isApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone||location.protocol==='file:';
 {const st=/[?&]stand=(\d{4})(\d\d)(\d\d)/.exec(location.search);if(st&&/Electron/.test(navigator.userAgent))$('#installMsg').textContent=`Fassung vom ${st[3]}.${st[2]}.${st[1]}. Neue Fassungen holt sich die App beim Start von selbst.`}
-if(!isApp){$('#btnInstall').classList.remove('hidden');$('#btnDownload').classList.remove('hidden');$('#installMsg').textContent='Windows-App: ZIP (160 MB) entpacken und Aim Trainer.exe starten. Kommt eine Windows-Warnung: Weitere Informationen, Trotzdem ausführen.'}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#btnInstall').classList.remove('hidden')});
-$('#btnInstall').addEventListener('click',async()=>{
-  if(installEv){installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;return}
-  $('#installMsg').textContent='Windows-Version: ZIP herunterladen, entpacken und Aim Trainer.exe starten. Alternativ als App installieren: Dein Browser bietet die Installation gerade nicht direkt an. Chrome oder Edge: Menü (drei Punkte) öffnen und „App installieren“ oder „Aim Trainer installieren“ wählen (in Edge unter „Apps“). Safari: Teilen und „Zum Home-Bildschirm“. In einer Vorschau oder einem eingebetteten Fenster geht es nicht: dann die Seite im normalen Browser öffnen.';
-});
-addEventListener('appinstalled',()=>{$('#btnInstall').classList.add('hidden');$('#installMsg').textContent=''});
+if(!isApp)$('#btnHol').classList.remove('hidden');
+const holAuf=auf=>{$('#hol').classList.toggle('hidden',!auf);$('#menu').inert=auf;if(auf){$('#hol').classList.remove('laedt');$('#holLaden b').textContent='Für Windows laden';$('#holLaden span').textContent='Eine Datei, 160 MB, Windows 10 und 11';$('#holLaden').focus()}else $('#btnHol').focus()};
+$('#btnHol').addEventListener('click',()=>holAuf(true));$('#holZu').addEventListener('click',()=>holAuf(false));$('#hol').addEventListener('mousedown',e=>{if(e.target.id==='hol'){e.preventDefault();holAuf(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hol').classList.contains('hidden')){e.stopPropagation();holAuf(false)}},true);
+$('#holLaden').addEventListener('click',()=>{$('#hol').classList.add('laedt');$('#holLaden b').textContent='Download läuft';$('#holLaden span').textContent='Danach so weiter:'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!isApp)$('#holPwa').classList.remove('hidden')});
+$('#holPwa').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#holPwa').classList.add('hidden')});
+addEventListener('appinstalled',()=>{$('#btnHol').classList.add('hidden');$('#hol').classList.add('hidden');$('#menu').inert=false});
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 /*<<MODELLE*/
 /* ---------- Roboter-Übungen: Figuren, Trefferzonen, Waffen, Bewegung ---------- */
@@ -1749,7 +1813,7 @@ function drawWorld(now,idle){   // liefert die Projektion für die 2D-Schicht
   if(idle)return vsBild(now);
   const t=now/1000,m=isM(modeKey)&&!idle,base=fovAkt()*Math.PI/360,fpx=idle?H*1.02:(W/2)/(Math.tan(base)*(S.fovV||state==='sens'?(W/H)/(16/9):1)),eye=idle?[0,1.2,0]:eyePos(),yaw=idle?Math.sin(t/9)*.03:vYaw(),pitch=idle?-.045:vPitch();
   GFX.begin({eye,yaw,pitch,fpx,W,H,dpr:DPR,theme:S.theme,low:S.low,t});
-  const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'?[1,1,1]:[1,.74,.8],pts=[];
+  const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'||S.theme==='weite'?[1,1,1]:S.theme==='planet'?[.82,.74,1]:S.theme==='studio'?[1,.83,.4]:[1,.74,.8],pts=[];
   if(idle||m)for(const p of petals){const yy=((p.y-t*p.v)%8+8)%8;pts.push({x:p.x+Math.sin(t*.6+p.a)*.6+(m?pl.x:0),y:yy,z:p.z+(m?pl.z:0),s:p.s,a:p.a+t,c:pc,o:.55})}
   if(!m){if(!S.low){GFX.spiegel(-4.1);GFX.boxes(BALLROOM);GFX.spiegel(null)}GFX.ground(-4.1,[],S.low?0:.6);GFX.boxes(BALLROOM);GFX.balls(targets,S.targetColor,(modeKey==='track'&&(holding||S.trackAuto)||state==='sens'&&sf.teil==='track'&&sf.ph==='wert')&&onTarget);for(const p of fx)pts.push({x:p.x,y:p.y,z:p.z,s:.16*(1-p.age/p.life)+.02,a:p.age*9,c:hexRgb(p.col),o:1-p.age/p.life});GFX.points(pts);return{fpx,b:basis(yaw,pitch),eye}}
   if(!S.low){GFX.spiegel(0);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);GFX.spiegel(null)}
@@ -1899,7 +1963,7 @@ function vsBild(now){
   if(!play&&VS.k){vsSetze(null);VS.neu=null}else if(play&&VS.neu!==VS.k&&now>VS.ab)vsSetze(VS.neu);
   const sd=GFX.THEMES[S.theme]?GFX.THEMES[S.theme].sd:[0,.2,1],az=Math.atan2(sd[0],sd[2]),wide=W>900,seit=wide?.52:0,rk=ruhig?0:Math.max(0,1-(now-(VS.rein??-9e9))/1100)**3,eye=[-Math.sin(az)*4.5*rk,1.2+.5*rk,-Math.cos(az)*4.5*rk],yaw=az+(ruhig?0:Math.sin(t/9)*.018),pitch=-.03,fpx=H*1.02,b=basis(yaw,pitch);
   const F=[Math.sin(az),Math.cos(az)],Q=[Math.cos(az),-Math.sin(az)],ort=(u,v,d)=>[Q[0]*u+F[0]*d,v,Q[1]*u+F[1]*d],pts=[];
-  const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'?[1,1,1]:[1,.74,.8];
+  const pc=S.theme==='nacht'?[.46,.89,1]:S.theme==='tag'||S.theme==='weite'?[1,1,1]:S.theme==='planet'?[.82,.74,1]:S.theme==='studio'?[1,.83,.4]:[1,.74,.8];
   for(const p of petals){const yy=((p.y-t*p.v)%8+8)%8,o=ort(p.x+Math.sin(t*.6+p.a)*.6,yy,p.z);pts.push({x:o[0],y:yy,z:o[2],s:p.s,a:p.a+t,c:pc,o:.55})}
   GFX.begin({eye,yaw,pitch,fpx,W,H,dpr:DPR,theme:S.theme,low:S.low,t,seit});
   const k=VS.k&&wide?VS.k:null,m=k&&MODES[k];VS.t+=dt;let ziel=null;
@@ -2049,7 +2113,7 @@ $('#btnSichern').addEventListener('click',()=>{save();const t=JSON.stringify({ar
 function sichPruefe(t){   // nur bekannte, saubere Werte übernehmen
   let q;try{q=JSON.parse(t)}catch(e){return null}const h=q&&q.haupt;if(!q||q.art!=='aim-trainer'||q.v!==1||!h||!Array.isArray(h.runs)||typeof h.settings!=='object'||!h.settings)return null;
   h.runs=h.runs.filter(r=>r&&MODES[r.mode]&&['dur','score','ts'].every(k=>Number.isFinite(r[k]))&&r.dur>0).slice(-600);for(const r of h.runs)for(const k of['acc','hits','miss','shots','onT','holdT'])r[k]=Number(r[k])||0;
-  const d={};for(const k in DEF)if(typeof h.settings[k]===typeof DEF[k])d[k]=h.settings[k];for(const k of['ui2','ui3'])d[k]=true;if(!/^#[0-9a-f]{6}$/i.test(d.targetColor||''))delete d.targetColor;const ck=typeof h.settings.chText==='string'&&chLesen(h.settings.chText);if(ck){d.chCode=ck;d.chText=h.settings.chText}h.settings=d;
+  const d={};for(const k in DEF)if(typeof h.settings[k]===typeof DEF[k])d[k]=h.settings[k];for(const k of['ui2','ui3','ui4'])d[k]=true;if(!/^#[0-9a-f]{6}$/i.test(d.targetColor||''))delete d.targetColor;const ck=typeof h.settings.chText==='string'&&chLesen(h.settings.chText);if(ck){d.chCode=ck;d.chText=h.settings.chText}h.settings=d;
   if(typeof h.uid!=='string'||!/^[\w-]{8,80}$/.test(h.uid))delete h.uid;
   return{haupt:h,sens:q.sens&&Array.isArray(q.sens.fertig)?q.sens:null,am:q.am};
 }
