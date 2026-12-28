@@ -470,7 +470,7 @@ return{
     gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.STENCIL_TEST);gl.clear(gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.frontFace(gl.CW);
     gl.disable(gl.DEPTH_TEST);const u=use(pSky,Object.assign({},H0,{r:H0===V?V.r:camOf(o.eye,o.yaw,o.pitch,o.fpx,o.W,o.H,.08,320).r}));gl.uniform1f(u.low,o.low?1:0);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)},
   ground(y,sh){const u=use(pGr),a=new Float32Array(96);sh=sh.slice(0,24);sh.forEach((q,i)=>a.set(q,i*4));gl.uniform1f(u.y,y);gl.uniform4fv(u.bl,a);gl.uniform1i(u.nb,sh.length);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
-  boxes(bs){const u=use(pBox);gl.bindVertexArray(cube);for(const b of bs){gl.uniform3f(u.c,b[0],b[1],b[2]);gl.uniform3f(u.s,b[3],b[4],b[5]);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}},
+  boxes(bs){const u=use(pBox);gl.bindVertexArray(cube);for(const b of bs){f3(u.wall,b[6]?TH.wall.map((v,i)=>v*.45+TH.line[i]*.38):TH.wall);gl.uniform3f(u.c,b[0],b[1],b[2]);gl.uniform3f(u.s,b[3],b[4],b[5]);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}},
   balls(ts,col,hot){const u=use(pBall);f3(u.col,rgb(col));gl.uniform1f(u.hot,hot?1:0);gl.bindVertexArray(ball.a);gl.enable(gl.CULL_FACE);
     for(const t of ts){gl.uniform3f(u.c,t.x,t.y,t.z);gl.uniform1f(u.r,t.r);const d=Math.hypot(t.x-V.e[0],t.y-V.e[1],t.z-V.e[2]);
       gl.cullFace(gl.FRONT);gl.uniform1f(u.ol,1.6*d/V.fpx);gl.drawElements(gl.TRIANGLES,ball.n,gl.UNSIGNED_INT,0);gl.cullFace(gl.BACK);gl.uniform1f(u.ol,0);gl.drawElements(gl.TRIANGLES,ball.n,gl.UNSIGNED_INT,0)}gl.disable(gl.CULL_FACE)},
@@ -538,6 +538,7 @@ const MODES={
   track:{name:'Tracking',desc:'Maustaste halten und am Ziel dranbleiben.',r:0.7},
   duell:{name:'Tages-Duell',desc:'Heute bekommen alle dieselben Ziele in derselben Reihenfolge.',r:0.3},
   head:{name:'Kopfjagd',desc:'Drei Roboter. Ein Kopftreffer genügt.',m3:1},
+  raum:{name:'Raum räumen',desc:'Jede Ecke prüfen. Die Roboter schießen zurück.',m3:1},
   mflick:{name:'Rundum-Flicks',desc:'Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.',m3:1},
   strafe:{name:'Strafe-Duell',desc:'Ein Roboter läuft hin und her. Mitgehen, treffen.',m3:1},
   peek:{name:'Ecken halten',desc:'Warten, bis ein Roboter hervorkommt.',m3:1},
@@ -672,7 +673,7 @@ function endRun(){
   const total=DAU;
   const acc=tr?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
   const res={mode:modeKey,dur:total,score:Math.round(scoreNow()),sv:3,hits:st.hits,miss:st.miss,shots:st.shots,
-    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'?st.leaks:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,lv:isM(modeKey)?+st.D.s.toFixed(2):undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
+    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'||modeKey==='raum'?st.leaks:undefined,vz:modeKey==='raum'&&st.vz&&st.vz.length?+(st.vz.reduce((a,q)=>a+q,0)/st.vz.length).toFixed(1):undefined,rm:modeKey==='raum'?st.raeume||0:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,lv:isM(modeKey)?+st.D.s.toFixed(2):undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
   const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
   const best=prev.length?Math.max(...prev):null;
   st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);
@@ -685,7 +686,7 @@ const RNAMES=['Eisen','Bronze','Silber','Gold','Platin','Diamant','Aufgestiegen'
 const RCOL=['#7b8089','#b07a45','#c7cfd8','#e9c24a','#3db7cc','#b681f2','#3fd18a','#ea4a5f','#ffe27a'];
 // Eichung: Referenzwert je Übung = typisches Ergebnis eines Platin-2-Spielers (Punkte pro Minute, aus echten Durchgängen).
 // Abstand der Stufen nach Voltaic-Benchmarks: unten größere Sprünge, oben kleinere (Faktor je Stufe, siehe G).
-const REF={head:7000,mflick:4300,strafe:4300,peek:3100,stop:3000,spray:4800,swarm:6000,arena:3400,   // Roboter-Übungen: geschätzt, noch nicht an echten Durchgängen geeicht
+const REF={raum:2000,head:7000,mflick:4300,strafe:4300,peek:3100,stop:3000,spray:4800,swarm:6000,arena:3400,   // Roboter-Übungen: geschätzt, noch nicht an echten Durchgängen geeicht
   map:7000,adapt:6700,grid:14000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
 const G=i=>i<9?1.06:i<15?1.04:i<20?1.03:1.02;
 const LC=(()=>{const a=new Array(25).fill(0);for(let i=13;i<24;i++)a[i+1]=a[i]+Math.log(G(i));for(let i=13;i>0;i--)a[i-1]=a[i]-Math.log(G(i-1));return a})();
@@ -723,7 +724,7 @@ function badge(R,size){
   <g fill="url(#${id})">${sym}</g><g fill="${col}">${pips}</g></svg>`;
 }
 function skillIdx(r){
-  if(isTr(r.mode)?r.onT<6:r.hits<8)return null;            // zu wenig geschossen: keine Wertung
+  if(isTr(r.mode)?r.onT<6:r.hits<(r.mode==='raum'?4:8))return null;            // zu wenig geschossen: keine Wertung
   if(isTr(r.mode)){const miss=Math.max(1,100-r.acc);return Math.max(0,Math.min(24.99,13+Math.log(16/miss)/Math.log(1.075)))}   // 84 % auf dem Ziel = Platin 2
   let spm=r.score/r.dur*60;
   if(r.mode==='adapt')spm*=Math.pow((r.hd||12)/12,0.7);          // kleinere Köpfe (weiter weg) sind schwerer
@@ -768,7 +769,7 @@ function rankPanelHTML(){
 
 /* ---------- Helfer für Rangliste und Fortschritt ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const validRun=r=>isTr(r.mode)?r.onT>=6:r.hits>=8;
+const validRun=r=>isTr(r.mode)?r.onT>=6:r.hits>=(r.mode==='raum'?4:8);
 function copyText(t,done){
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done(true)}catch(e){done(false)}ta.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),fb);else fb();
@@ -781,7 +782,7 @@ $('#btnShare').addEventListener('click',()=>{
 
 
 /* ---------- Online-Rangliste (Supabase) ---------- */
-const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','mflick','strafe','peek','stop','spray','swarm','duell','mtrack'];   // das Tages-Duell heißt in der Datenbank „arena“; sonst muss die Liste zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
+const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','raum','strafe','peek','stop','spray','swarm','duell','mtrack'];   // das Tages-Duell heißt in der Datenbank „arena“, Raum räumen „mflick“ (dort nie benutzt); sonst muss die Liste zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
@@ -794,7 +795,7 @@ async function uploadPart(m3){   // alles, was noch nicht online ist; läuft nac
   if(!onlineOn()||!S.share||dbg.force||TESTORT)return;
   const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3&&ONLINE_MODES.includes(r.mode)&&isM(r.mode)===m3).slice(-200);
   if(!todo.length)return;
-  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode==='duell'?'arena':r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
+  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode==='duell'?'arena':r.mode==='raum'?'mflick':r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
   try{
     const res=await fetch(ONLINE.url+'/rest/v1/runs?on_conflict=uid,ts',{method:'POST',headers:Object.assign(sbHead(),{Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(rows)});
     if(res.ok){todo.forEach(r=>r.up=true);save()}
@@ -805,7 +806,7 @@ const BR={rows:[],last:0,ok:null,lauf:null};
 const brettOffen=()=>state==='menu'&&!$('#menu').classList.contains('hidden')&&!$('#t-board').classList.contains('hidden');
 function ladeBrett(){return BR.lauf||(BR.lauf=(async()=>{
   try{for(let i=0;i<40;i++){const res=await fetch(`${ONLINE.url}/rest/v1/runs?select=id,uid,player,mode,spm,acc,ts&id=gt.${BR.last}&order=id.asc&limit=1000`,{headers:sbHead()});if(!res.ok)throw 0;
-    const d=await res.json();if(!d.length)break;BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true;eiche()}catch(e){BR.ok=false}
+    const d=await res.json();if(!d.length)break;for(const q of d)if(q.mode==='mflick')q.mode='raum';BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true;eiche()}catch(e){BR.ok=false}
   drawBoard()})().finally(()=>{BR.lauf=null}))}
 /* Spieler zusammenfassen: Es gilt der neueste Name. Gleicher Name auf App und Webseite ist derselbe Spieler */
 function spielerListe(ab,duell){   // ab: nur Runden seit diesem Zeitpunkt; duell: nur das heutige Tages-Duell
@@ -1197,7 +1198,7 @@ function render(now){
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='700 130px Bahnschrift,"Segoe UI",sans-serif';
     
     ctx.fillStyle='#ffd35c';hudText(isLocked()?Math.max(1,Math.ceil(cd)):'…',W/2,H*0.3);ctx.shadowBlur=0;
-    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);if(isM(modeKey)&&S.move!==false){ctx.font='600 14px "Segoe UI",sans-serif';ctx.fillStyle='#b5a9c9';hudText('Mit WASD laufen. Im Stand schießt du am genauesten.',W/2,H*0.3+118);ctx.font='600 16px "Segoe UI",sans-serif'}if(AW){ctx.fillStyle='#ffd35c';hudText(`Aufwärmen ${AW.i+1} von ${AWP.length}: ${MODES[modeKey].name}`,W/2,H*0.3-100)}
+    ctx.font='600 16px "Segoe UI",sans-serif';ctx.fillStyle='#fbf4ee';hudText(MODES[modeKey].desc,W/2,H*0.3+92);if(isM(modeKey)&&(S.move!==false||modeKey==='raum')){ctx.font='600 14px "Segoe UI",sans-serif';ctx.fillStyle='#b5a9c9';hudText('Mit WASD laufen. Im Stand schießt du am genauesten.',W/2,H*0.3+118);ctx.font='600 16px "Segoe UI",sans-serif'}if(AW){ctx.fillStyle='#ffd35c';hudText(`Aufwärmen ${AW.i+1} von ${AWP.length}: ${MODES[modeKey].name}`,W/2,H*0.3-100)}
   }
 }
 const gapH=()=>S.chGap+S.chThick+3;
@@ -1212,6 +1213,7 @@ function showResult(r,best,rinfo){
   const items=tr?[['Auf Ziel',r.acc+' %'],['Zeit auf Ziel',r.onT.toFixed(1).replace('.',',')+' s'],['Gefeuert',r.holdT.toFixed(1).replace('.',',')+' s']]
     :[['Genauigkeit',r.acc.toFixed(1).replace('.',',')+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',',')+' s':'–']];
   if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand',(r.still||0)+' %']);
+  if(r.mode==='raum')items.splice(3,3,['Vorzielen',r.vz===undefined?'–':f1(r.vz,0)+'°'],['Räume geschafft',r.rm],['Selbst getroffen',r.leaks+'×']);
   $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
   $('#rRank').innerHTML=r.mode==='duell'?`<small style="color:var(--dim)">${duVersuche()>=DUMAX?'Das war dein letzter Versuch für heute.':`Versuch ${duVersuche()} von ${DUMAX}.`} Wie du gegen die anderen stehst, siehst du unter Rangliste.</small>`:rankResultHTML(rinfo);
   $('#rCharts').style.display=$('#btnShare').style.display='';$('#btnAgain').style.display=r.mode==='duell'&&duVersuche()>=DUMAX?'none':'';
@@ -1325,6 +1327,7 @@ const box=(x,z,w,h,d,y=0)=>[x,y+h/2,z,w,h,d];
 const WALLS=(x,z0,z1,h=5)=>[box(0,z1,x*2+1,h,1),box(-x-.5,(z0+z1)/2,1,h,z1-z0),box(x+.5,(z0+z1)/2,1,h,z1-z0)];
 function makeWorld(k){
   const w={boxes:WALLS(15,-6,32),zone:[-3,3,-1.5,1.5]};
+  if(k==='raum')return raumStart(w);
   if(k==='mflick')w.boxes=WALLS(26,-26,26);
   if(k==='peek'){w.cov=[[-8.5,15],[-3.6,20],[1.2,13],[5.6,22],[9.6,16.5]];for(const c of w.cov)c[1]*=dif().z;for(const[x,z]of w.cov)w.boxes.push(box(x,z,1.7,2.6,1))}
   if(k==='stop'){w.boxes.push(box(0,6,3,3.2,1),box(-10,20,3,1.2,2),box(10,20,3,1.2,2));w.zone=[-4.4,4.4,-1,1]}
@@ -1335,7 +1338,7 @@ function makeWorld(k){
   return w;
 }
 function resetM(){if(isM(modeKey))st.D=diffVon(stufeVon(modeKey));bots=[];dead=[];shards=[];pops=[];tracers=[];cool=0;sprayN=0;lastShot=-9;kick=0;Object.assign(rec,{p:0,y:0,tp:0,ty:0});
-  Object.assign(pl,{x:0,y:0,z:modeKey==='arena'?-6:0,vx:0,vy:0,vz:0,cr:0,gr:true});world=isM(modeKey)?makeWorld(modeKey):null;
+  Object.assign(pl,{x:0,y:0,z:modeKey==='arena'?-6:0,vx:0,vy:0,vz:0,cr:0,gr:true});world=isM(modeKey)?makeWorld(modeKey):null;if(world&&world.an){pl.x=world.an[0];pl.z=world.an[1]}
   Object.assign(st,{kills:0,hs:0,streak:0,maxStreak:0,still:0,leaks:0,nextAt:0,group:0,side:1,ttk:0})}
 const GRAU=[.66,.68,.71],ROT=[.88,.13,.18];
 function addBot(x,z,o={}){const b=Object.assign({x,y:0,z,yaw:0,hp:HPMAX,crouch:0,tcr:0,vx:0,vz:0,mx:0,mz:0,ph:Math.random()*6,born:runT,spawn:0,hit:0,chg:0,dir:Math.random()<.5?-1:1,ox:x,oz:z},o);
@@ -1353,6 +1356,7 @@ function fillBots(){
   else if(k==='swarm'){const n=Math.min(9,4+Math.floor(runT/12));while(bots.length<n)addBot(rnd(-13,13),rnd(27,37),{sp:rnd(3,4.6),wob:rnd(0,6)})}
   else if(k==='arena'){let g=0;while(bots.length<4&&g++<30){const f=world.spots.filter(s=>Math.hypot(s[0]-pl.x,s[1]-pl.z)>9&&!bots.some(b=>Math.hypot(b.ox-s[0],b.oz-s[1])<2)&&s!==st.lastSpot);if(!f.length)break;const s=f[Math.floor(Math.random()*f.length)];st.lastSpot=s;addBot(s[0],s[1],{sway:Math.random()<.6?rnd(.5,1.2):0,tcr:Math.random()<.2?1:0})}}
   else if(k==='mtrack'){if(!bots.length)addBot(0,11,{sway:0})}
+  else if(k==='raum'){if(!bots.length)raumFuelle()}
 }
 function updateBots(dt){
   const D=dif();
@@ -1370,6 +1374,7 @@ function updateBots(dt){
       else if(b.phase===1&&b.tm<=0){b.phase=2;b.tx=c[0]}
       else if(b.phase===2&&Math.abs(b.x-c[0])<.12){bots.splice(bots.indexOf(b),1);continue}
       if(b.phase>0){const d=b.tx-b.x;tvx=Math.abs(d)<.05?0:Math.sign(d)*Math.min(5.2*D.sp,Math.abs(d)*14);ac=22}}
+    else if(modeKey==='raum')tvx=raumBot(b,dt);
     else if(b.sway){if(b.chg<=0){b.chg=rnd(.5,1.1);b.dir=-b.dir}if(b.x<b.ox-.7)b.dir=1;if(b.x>b.ox+.7)b.dir=-1;tvx=b.dir*b.sway*1.6*D.sp}
     const k=Math.min(1,dt*ac);b.vx+=(tvx-b.vx)*k;b.vz+=(tvz-b.vz)*k;b.x+=b.vx*dt;b.z+=b.vz*dt;b.crouch+=(b.tcr-b.crouch)*Math.min(1,dt*9);
     faceMe(b);const c=Math.cos(b.yaw),s=Math.sin(b.yaw);b.mx=c*b.vx-s*b.vz;b.mz=s*b.vx+c*b.vz;b.ph+=Math.hypot(b.x-px,b.z-pz)*3.4*(b.mz<-.5?-1:1);GFX&&GFX.pose(b,runT);
@@ -1378,7 +1383,7 @@ function updateBots(dt){
   if(runT>=st.nextAt)fillBots();
 }
 function movePl(dt){
-  const on=S.move!==false,ix=on?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,iz=on?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,l=Math.hypot(ix,iz)||1,cY=Math.cos(cam.yaw),sY=Math.sin(cam.yaw);
+  const on=S.move!==false||modeKey==='raum',ix=on?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,iz=on?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,l=Math.hypot(ix,iz)||1,cY=Math.cos(cam.yaw),sY=Math.sin(cam.yaw);
   const cr=on&&(keys.KeyC||(CTRL_OK&&keys.ControlLeft)),mx=cr?2.7:keys.ShiftLeft?2.95:5.4,wx=(cY*ix+sY*iz)/l*mx,wz=(-sY*ix+cY*iz)/l*mx,has=ix||iz,against=pl.vx*wx+pl.vz*wz<0;
   pl.cr+=((cr?1:0)-pl.cr)*Math.min(1,dt*11);
   const k=Math.min(1,dt*(pl.gr?(has?(against?15:11):8.5):1.6));pl.vx+=(wx-pl.vx)*k;pl.vz+=(wz-pl.vz)*k;pl.x+=pl.vx*dt;pl.z+=pl.vz*dt;
@@ -1423,7 +1428,7 @@ function shootBots(){
 let hitHead=false;
 function killBot(b,head,f){
   bots.splice(bots.indexOf(b),1);dead.push(Object.assign(b,{dt:0,dis:.001}));st.kills++;st.streak++;st.maxStreak=Math.max(st.maxStreak,st.streak);if(head)st.hs++;
-  st.score+=head&&!MODES[modeKey].hs?150:100;st.lastKill=runT;st.lastX=b.x/(b.z||1);st.nextAt=runT+(modeKey==='swarm'||modeKey==='head'?.12:.22);
+  st.score+=(head&&!MODES[modeKey].hs?150:100)+(modeKey==='raum'?raumBonus(b):0);if(modeKey==='raum'&&!bots.length)st.raeume++;st.lastKill=runT;st.lastX=b.x/(b.z||1);st.nextAt=runT+(modeKey==='raum'?.55:modeKey==='swarm'||modeKey==='head'?.12:.22);
   for(let i=0;i<24;i++)shards.push({x:b.x+rnd(-.25,.25),y:rnd(.2,1.7)-b.crouch*.4,z:b.z+rnd(-.2,.2),vx:f[0]*3+rnd(-2.4,2.4),vy:rnd(.5,4.2),vz:f[2]*3+rnd(-2.4,2.4),s:rnd(.03,.1),a:rnd(0,6),va:rnd(-9,9),c:i%4?GRAU:ROT,age:0,life:rnd(.4,.9)});
   sHit();if(head)beep(1300,.12,'sine',.25);
 }
@@ -1471,7 +1476,8 @@ function overlayM(now,P){   // Leuchtspur, Schadenszahlen, Meldung, Tempo-Anzeig
   tracers=tracers.filter(t=>now-t.at<90);const mz=S.gun?[W/2+H*.17,H/2+H*.2]:[W/2,H*.75];for(const t of tracers){const p=pr(t.p);if(!p)continue;const a=1-(now-t.at)/90,g=ctx.createLinearGradient(...mz,...p);g.addColorStop(0,'rgba(255,235,190,0)');g.addColorStop(1,`rgba(255,240,205,${a*.75})`);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...mz);ctx.lineTo(...p);ctx.stroke()}
   if(S.gun&&tracers.length&&now-tracers[tracers.length-1].at<45){const g=ctx.createRadialGradient(...mz,0,...mz,H*.06);g.addColorStop(0,'rgba(255,245,215,.9)');g.addColorStop(.35,'rgba(255,190,110,.5)');g.addColorStop(1,'rgba(255,120,80,0)');ctx.fillStyle=g;ctx.fillRect(mz[0]-H*.07,mz[1]-H*.07,H*.14,H*.14)}
   pops=pops.filter(p=>now-p.at<650);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';for(const p of pops){const q=pr(p.p);if(!q)continue;const k=(now-p.at)/650;ctx.globalAlpha=1-k*k;ctx.font=`700 ${p.h?26:18}px ${F}`;ctx.lineWidth=4;ctx.strokeStyle='rgba(18,13,34,.85)';ctx.fillStyle=p.h?'#ffd35c':'#fff';ctx.strokeText(p.v,q[0]+p.dx+22,q[1]-18-k*38);ctx.fillText(p.v,q[0]+p.dx+22,q[1]-18-k*38)}ctx.globalAlpha=1;
-  if(state==='run'&&S.move!==false&&modeKey!=='mtrack'){const e=moveErr(),w=120,x=W/2-w/2,y=H-(W<560?104:40);ctx.fillStyle='rgba(18,13,34,.7)';ctx.fillRect(x-2,y-2,w+4,9);ctx.fillStyle=e<.05?'#5fe3a1':e<.6?'#ffd35c':'#ff5470';ctx.fillRect(x,y,w*Math.min(1,Math.max(.04,plSpeed()/5.4)),5);ctx.font=`600 12px ${F}`;hudText(e<.05?'Schüsse genau':'Schüsse ungenau',W/2,y-12)}
+  if(state==='run'&&modeKey==='raum')raumHud(now,pr,F);
+  if(state==='run'&&(S.move!==false||modeKey==='raum')&&modeKey!=='mtrack'){const e=moveErr(),w=120,x=W/2-w/2,y=H-(W<560?104:40);ctx.fillStyle='rgba(18,13,34,.7)';ctx.fillRect(x-2,y-2,w+4,9);ctx.fillStyle=e<.05?'#5fe3a1':e<.6?'#ffd35c':'#ff5470';ctx.fillRect(x,y,w*Math.min(1,Math.max(.04,plSpeed()/5.4)),5);ctx.font=`600 12px ${F}`;hudText(e<.05?'Schüsse genau':'Schüsse ungenau',W/2,y-12)}
 }
 function hudText(t,x,y){ctx.lineWidth=3;ctx.strokeStyle='rgba(18,13,34,.75)';ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
 /* Strg zum Ducken nur in der Windows-App: im Browser schließt Strg+W den Tab */
@@ -1480,6 +1486,61 @@ addEventListener('keydown',e=>{if(state!=='run'&&state!=='countdown')return;keys
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 /* Figur im Menü mit der Maus drehen */
 addEventListener('mousedown',e=>{if(state==='menu'&&e.target.id==='menu'||e.target.id==='stage')show.drag=e.clientX});addEventListener('mousemove',e=>{if(show.drag&&state==='menu'){show.yaw-=(e.clientX-show.drag)*.008;show.drag=e.clientX}});addEventListener('mouseup',()=>{show.drag=0});
+/* ---------- Raum räumen: eigene Räume mit typischen Engstellen, Kisten und Entfernungen (keine Kopie einer Karte).
+   Je Raum 5 Gruppen von Stellen, an je einer davon steht ein Roboter. So muss jede Ecke geprüft werden, aber nie ist es dieselbe Lösung.
+   Einheit Meter. Kisten: k(x,z,Breite,Tiefe,Höhe): hohe 2,3 m decken ganz, halbe 1,15 m nur im Ducken. ---------- */
+const RM=.8;   // Maßstab der Grundrisse: so liegen die meisten Duelle bei 8 bis 25 m
+const RAEUME=[
+  {n:'Gang und Platz',an:[0,5],gr:[-13,13,2.5,40],w:[[-2.75,3,.5,14],[2.75,6,.5,20],[-5.75,9.5,.5,5],[-4.35,11.75,3.2,.5],[-4.35,7.25,3.2,.5],[-2.75,14,.5,4],[-8,16.25,10.5,.5],[8,16.25,10.5,.5]],
+   k:[[-5,24.5,3,2.6,2.3],[4,21.5,2.4,1.3,1.15],[8.5,29,3,2.2,2.3],[-9.5,32,2.6,1.4,1.15],[1.5,33,2.2,2.2,2.3],[-1.6,30.4,1.5,1.2,1.15]],
+   s:[[[-4.4,9.8],[-3.6,10.4],[-5.1,8.1]],[[4.4,17.6],[-4.6,17.8],[9.5,18]],[[-5.3,26.7],[-7.6,23.5],[-11.5,27]],[[4.2,23.1,1],[8.3,31.2],[11.6,26.5]],[[1.3,35.2],[-9.6,33.6,1],[-9.5,38],[12,38]]]},
+  {n:'Zwei Türen',an:[0,2],gr:[-10,10,-.5,38],w:[[-8.3,8,3.4,.5],[.25,8,5,.5],[7.95,8,4.1,.5],[-8.6,22,2.8,.5],[3.3,22,13.4,.5],[-6.6,3,.5,10],[6.6,3,.5,10]],
+   k:[[0,14.8,2.2,2.2,4],[-7,13,2.2,2,2.3],[6.4,17.5,2.4,1.4,1.15],[7.6,11,1.8,1.8,2.3],[-2.8,19.6,1.6,1.2,1.15],[2,27,3,2.2,2.3],[-6.8,30,2.4,1.4,1.15],[6.5,31.5,2.4,2.4,2.3],[-1,34.5,2,1.2,1.15]],
+   s:[[[-9.3,9],[.2,9.4],[8.9,9.3]],[[0,16.9],[-7.4,14.9],[3.6,13]],[[6.4,18.8,1],[1.2,21.2],[-2.9,20.8,1],[3,20.7]],[[2.2,29],[8.6,24],[-8.8,24.5],[2,24.2]],[[-6.8,31.4,1],[6.8,33.6],[-1,35.9,1],[-8.6,36.2],[2.8,36.4]]]},
+  {n:'Lange Ecke',an:[-1.5,2],gr:[-3.2,24,-.5,27],w:[[2.75,6.5,.5,19],[13.4,16.25,20.8,.5]],
+   k:[[-2.2,8.6,2,1.7,2.3],[1.6,11.5,1.8,1.7,2.3],[1.7,14.2,1.5,1.3,1.15],[-1.6,20.5,2.2,1.6,1.15],[7,23.6,2.4,2.4,2.3],[9.6,18.2,1.8,1.4,1.15],[14.2,20.6,2.4,2.2,2.3],[19,25,2.6,1.4,1.15],[20.5,18.3,2,2,2.3]],
+   s:[[[-2.2,10.2],[-2.3,15],[1.8,15.4,1]],[[4.2,17.4],[-2.5,21.8,1],[-2.8,18.8],[-2.3,25]],[[7,25.7],[9.6,19.6,1],[4.5,21.8]],[[14.4,22.6],[12.4,17.5],[11.2,25.6]],[[22.8,18],[19.2,26.2,1],[22.6,22.5],[18,20.6]]]}
+];
+function raumWelt(w,nr,mx){   // nr: Bauplan, mx: 1 oder -1 (gespiegelt)
+  const q=RAEUME[nr],[x0,x1,z0,z1]=q.gr.map(v=>v*RM),H=4,b=(x,z,a,t,h,art)=>w.boxes.push([mx*x,h/2,z,a,h,t,art]),m=(x,z,a,t,h,art)=>b(x*RM,z*RM,a*RM,t*RM,h,art);w.boxes=[];
+  b((x0+x1)/2,z0-.25,x1-x0+1,.5,H,0);b((x0+x1)/2,z1+.25,x1-x0+1,.5,H,0);b(x0-.25,(z0+z1)/2,.5,z1-z0,H,0);b(x1+.25,(z0+z1)/2,.5,z1-z0,H,0);
+  // Höhen leicht verschieden, sonst flimmern Kanten, wo Wände ineinander stecken
+  q.w.forEach(([x,z,a,t],i)=>m(x,z,a,t,H-.012*(i+1),0));for(const[x,z,a,t,h]of q.k)m(x,z,a,t,h,h>3?0:1);
+  w.zone=[Math.min(mx*x0,mx*x1)+.36,Math.max(mx*x0,mx*x1)-.36,z0+.36,z1-.36];w.s=q.s.map(g=>g.map(([x,z,c])=>[mx*x*RM,z*RM,c||0]));w.name=q.n;w.an=[mx*q.an[0]*RM,q.an[1]*RM];return w;
+}
+function raumStart(w){   // nie zweimal derselbe Bauplan hintereinander
+  let nr;do nr=Math.floor(Math.random()*RAEUME.length);while(nr===w.nrAlt);w.nr=nr;return raumWelt(w,nr,Math.random()<.5?-1:1);
+}
+const frei=(o,p)=>{const d=sub(p,o),l=Math.hypot(...d);if(l<.1)return true;const f=d.map(v=>v/l);for(const b of world.boxes){const t=hitBox(o,f,b);if(t!==null&&t<l-.05)return false}return true};
+function raumFuelle(){
+  if(st.raeume===undefined){st.raeume=0;st.vz=[];st.leaks=0}else{   // Raum ist geräumt: weiter in den nächsten
+    world.nrAlt=world.nr;raumStart(world);Object.assign(pl,{x:world.an[0],y:0,z:world.an[1],vx:0,vy:0,vz:0});cam.yaw=0;rec.p=rec.y=rec.tp=rec.ty=0;st.aim={yaw:0,pitch:cam.pitch};dead=[];shards=[];tracers=[];pops=[];st.neuAb=runT;beep(660,.12,'sine',.25,990)}
+  st.raumAb=runT;st.treffer=[];
+  for(const g of world.s){const[x,z,c]=g[Math.floor(Math.random()*g.length)];addBot(x,z,{tcr:c,crouch:c,seh:0,spawn:1,schwung:!c&&Math.random()<.3?rnd(.5,.9):0,rt:rnd(.85,1.25)})}
+}
+/* Sichtbar ist er, sobald ein Stück von Kopf oder Rumpf zu sehen ist, nicht erst die Kopfmitte: sonst könnte man ihn treffen, bevor er zählt */
+function raumSicht(o,b){const h=b.hb.head,l=Math.hypot(h[0]-o[0],h[2]-o[2])||1,q=[(h[2]-o[2])/l,(o[0]-h[0])/l],s=(p,r)=>frei(o,[p[0]+q[0]*r,p[1],p[2]+q[1]*r]),r=b.hb.body[0][0];return frei(o,h)||s(h,.12)||s(h,-.12)||s(r,.15)||s(r,-.15)}
+/* Ein Roboter hält seinen Winkel. Sieht er dich, läuft seine Reaktionszeit; danach schießt er, und es geht weiter, bis du ihn triffst */
+function raumBot(b,dt){
+  const o=eyePos(),h=b.hb&&b.hb.head;let v=0;if(!h)return 0;const da=raumSicht(o,b);
+  if(da){
+    if(!b.war){b.war=true;b.ab=runT;if(runT-st.raumAb>.35){const c=toCam(basis(vYaw(),vPitch()),h[0]-o[0],h[1]-o[1],h[2]-o[2]),l=Math.hypot(...c);b.blick=Math.acos(Math.max(-1,Math.min(1,c[2]/l)))*57.3;st.vz.push(Math.min(60,b.blick))}}
+    if(runT-st.raumAb>.8)b.seh+=dt;if(b.schwung){if(b.chg<=0){b.chg=rnd(.35,.7);b.dir=-b.dir}if(b.x<b.ox-b.schwung)b.dir=1;if(b.x>b.ox+b.schwung)b.dir=-1;v=b.dir*2.6*dif().sp}
+    if(b.seh>b.rt*dif().ex){b.seh-=.75*dif().ex;st.leaks++;st.streak=0;st.treffer.push({p:[b.x,1.2-b.crouch*.4,b.z],at:performance.now()});noise(.12,.2,2600,.7,'lowpass',400);sLeak()}
+  }else b.seh=Math.max(0,b.seh-dt*1.5);
+  if(v){const nx=b.x+Math.sign(v)*.45;for(const q of world.boxes)if(Math.abs(nx-q[0])<q[3]/2+.15&&Math.abs(b.z-q[2])<q[5]/2+.25){b.dir=-b.dir;return 0}}
+  return v;
+}
+/* Bonus bis 100 Punkte: Wer schon beim Auftauchen nah am Kopf zielt, bekommt mehr */
+const raumBonus=b=>!b.war?100:b.blick===undefined?0:Math.round(100*Math.max(0,1-b.blick/14));
+function raumHud(now,pr,F){
+  const n=bots.length;ctx.textAlign='center';ctx.textBaseline='top';ctx.font='600 15px '+F;ctx.fillStyle='#fbf4ee';if(n)hudText(n===1?'Noch 1 Roboter':`Noch ${n} Roboter`,W/2,80);
+  const ab=runT-(st.neuAb??-9);if(ab<.45){ctx.fillStyle=`rgba(16,12,28,${1-ab/.45})`;ctx.fillRect(0,0,W,H)}if(ab<1.3){ctx.font='700 30px '+F;ctx.fillStyle='#ffd35c';hudText('Raum geräumt, weiter geht\u2019s',W/2,H*.3)}
+  st.treffer=(st.treffer||[]).filter(t=>now-t.at<260);for(const t of st.treffer){const a=1-(now-t.at)/260,p=pr(t.p),g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(255,60,80,0)');g.addColorStop(1,`rgba(255,60,80,${a*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(p){ctx.strokeStyle=`rgba(255,120,110,${a*.9})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(W/2+30,H*.8);ctx.stroke()}}
+  if(n&&runT-Math.max(st.lastKill||0,st.raumAb)>9){   // lange nichts gefunden: kleiner Pfeil zum nächsten
+    const b=bots.reduce((a,q)=>Math.hypot(q.x-pl.x,q.z-pl.z)<Math.hypot(a.x-pl.x,a.z-pl.z)?q:a),w=wrapA(Math.atan2(b.x-pl.x,b.z-pl.z)-vYaw());ctx.save();ctx.translate(W/2,H/2);ctx.rotate(w);ctx.translate(0,-H*.17);ctx.fillStyle='rgba(255,211,92,.85)';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,7);ctx.lineTo(0,2);ctx.lineTo(-10,7);ctx.fill();ctx.restore()}
+}
 /* ---------- Bühne im Menü: Roboter vor der Sonne, beim Zeigen auf eine Übung läuft sie dort live in 3D ---------- */
 const VS={k:null,neu:null,ab:0,t:0,alt:0,zl:[],bo:[],fx:[],a:null,nx:0,slot:-1},RUHIG=matchMedia('(prefers-reduced-motion: reduce)');
 function vorschau(k){VS.neu=isM(k)||VSR[k]?k:null;VS.ab=performance.now()+(VS.k?110:60)}   // kurz warten, damit beim Überfahren nichts flackert
@@ -1507,7 +1568,7 @@ function vsBild(now){
   if(!k){
     show.yaw+=show.drag||ruhig?0:.0022;const o=ort(0,0,2.8),f={x:o[0],y:0,z:o[2],yaw:show.yaw+az,show:1,ph:0};GFX.pose(f,t);GFX.ground(0,[[f.x,f.z,.5,.55]]);GFX.bots([f],'#120d22',1.3,true);
   }else if(m.m3){
-    const N=k==='head'?[[-1.3,5.6],[.05,6.8],[1.2,5.2]]:k==='peek'?[[0,7]]:[[0,4.4]];
+    const N=k==='head'?[[-1.3,5.6],[.05,6.8],[1.2,5.2]]:k==='peek'?[[0,7]]:k==='raum'?[[-.95,5.6],[2.3,7.6],[.1,9.6]]:[[0,4.4]];
     N.forEach(([u,d],i)=>{if(VS.bo[i]||VS.dead&&VS.dead.i===i&&VS.t<VS.dead.t+.55)return;VS.bo[i]={u,d,ph:0,yaw:0,born:VS.t,mx:0,mz:0}});
     const bs=[],box=[];
     VS.bo.forEach((q,i)=>{if(!q)return;const e=VS.t-q.born;let u=q.u;
@@ -1515,10 +1576,11 @@ function vsBild(now){
       if(k==='peek'){const s=i%2?-1:1,w=Math.max(0,Math.min(1,(e-.5)*3.2));u=s*(q.rechts??(q.rechts=Math.random()<.5?-1:1))*1.15*w*w*(3-2*w)}
       const o=ort(u,0,q.d);q.mx=dt>0?Math.max(-4,Math.min(4,((q.lu??u)-u)/dt)):0;q.lu=u;q.ph+=Math.abs(q.mx)*dt*3.4;Object.assign(q,{x:o[0],y:0,z:o[2],yaw:Math.atan2(-o[0],-o[2]),spawn:Math.min(1,k==='peek'?1:e*4),hit:0});GFX.pose(q,t);bs.push(q);
       if(!ruhig&&e>(k==='peek'?.75:.35)&&(!ziel||(VS.i===i)))ziel={p:q.hb.head,i,tot:e>(k==='strafe'?1.5:.7)}});
+    if(k==='raum')for(const[u,d,w,h]of[[-.85,4.8,1,1.1],[1.5,6.9,1.2,2.2],[.2,8.8,1,1.1]]){const o=ort(u,0,d);box.push([o[0],h/2,o[2],w,h,.9,1])}
     if(k==='peek'){const o=ort(0,0,6);box.push([o[0],1.05,o[2],1.15,2.1,.6])}
     const D=VS.dead;if(D){const e=VS.t-D.t;if(e<.5){D.b.fall=Math.min(1.1,e*3.4);D.b.dis=Math.max(.001,e*2.3-.12);GFX.pose(D.b,t);bs.push(D.b)}}
     GFX.ground(0,bs.map(q=>[q.x,q.z,.42,.5]));if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true);
-    if(ziel&&VS.nah&&ziel.tot&&VS.t>VS.nx){const q=VS.bo[ziel.i];platzt(q.hb.head,ROT,16,2.6);VS.dead={i:ziel.i,t:VS.t,b:q};VS.bo[ziel.i]=null;VS.nx=VS.t+(k==='head'?.55:.9);VS.i=k==='head'?(ziel.i+1)%3:0;VS.hit=now;ziel=null}
+    if(ziel&&VS.nah&&ziel.tot&&VS.t>VS.nx){const q=VS.bo[ziel.i];platzt(q.hb.head,ROT,16,2.6);VS.dead={i:ziel.i,t:VS.t,b:q};VS.bo[ziel.i]=null;VS.nx=VS.t+(N.length>1?.55:.9);VS.i=N.length>1?(ziel.i+1)%3:0;VS.hit=now;ziel=null}
   }else{
     const D=VSR[k][1],my=k==='micro'?1.05:.95;vsFuelle(k);if(k==='track'&&!ruhig){const z=VS.zl[0];z.u=Math.sin(VS.t*1.1)*2.5+Math.sin(VS.t*2.3)*.7;z.v=Math.sin(VS.t*1.7)*1.3}
     for(const z of VS.zl){z.an=Math.min(1,z.an+dt*7);const o=ort(z.u,my+z.v,D),q=z.an-1;Object.assign(z,{x:o[0],y:o[1],z:o[2]})
@@ -1581,7 +1643,7 @@ function symbol(k){   // zeigt, wie die Ziele in der Übung aussehen
   const p=(x,y,r,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--acc)" opacity="${o}"/>`,g=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#4a4068"/>`,rob=(x,s=1)=>`<g transform="translate(${x} 0) scale(${s} 1)"><path d="M-8 36v-9q0-6 6-6h4q6 0 6 6v9z" fill="#a9adb4"/><ellipse cx="0" cy="12.5" rx="5.6" ry="7" fill="var(--acc)"/></g>`;
   const B={grid:[g(9,9),g(20,9),g(31,9),g(9,20),g(20,20),g(31,20),g(9,31),g(20,31),g(31,31),p(20,9,5),p(31,20,5),p(9,31,5)],six:[p(8,10,4),p(21,7,4),p(33,13,4),p(12,25,4),p(26,23,4),p(31,34,4)],flick:[p(8,30,5),p(32,9,5)],
     micro:['<path d="M20 5v10M20 25v10M5 20h10M25 20h10" stroke="#a99fbe" stroke-width="2"/>',p(27,13,3.4),p(13,27,3.4,.6)],track:['<path d="M4 29C12 8 20 36 29 14" fill="none" stroke="#6b5f8c" stroke-width="2" stroke-dasharray="3 3"/>',p(30,12,6)],
-    head:[rob(20)+'<path d="M20 1v5M20 19v5M8 12.5h5M27 12.5h5" stroke="#ffd35c" stroke-width="1.6"/>'],strafe:[rob(20)+'<path d="M8 16l-5 5 5 5M32 16l5 5-5 5" fill="none" stroke="#ffd35c" stroke-width="1.8"/>'],peek:[rob(25)+'<path d="M3 6h19v30H3z" fill="#4a4068"/>'],duell:[p(20,20,4),'<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>']};
+    head:[rob(20)+'<path d="M20 1v5M20 19v5M8 12.5h5M27 12.5h5" stroke="#ffd35c" stroke-width="1.6"/>'],strafe:[rob(20)+'<path d="M8 16l-5 5 5 5M32 16l5 5-5 5" fill="none" stroke="#ffd35c" stroke-width="1.8"/>'],peek:[rob(25)+'<path d="M3 6h19v30H3z" fill="#4a4068"/>'],raum:['<path d="M3 37V4h34v12M37 25v12H22M3 20h12" fill="none" stroke="#a99fbe" stroke-width="2.4"/><path d="M20 31l4-7M24 24l-5 1.5M24 24l1 5" stroke="#ffd35c" stroke-width="1.8" fill="none"/>',p(29,11,4.4),p(9,28,4.4)],duell:[p(20,20,4),'<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>']};
   return`<svg class="sym" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${(B[k]||[p(20,20,8)]).join('')}</svg>`;
 }
 function verlaufLinie(k){   // die letzten 14 Runden
@@ -1605,7 +1667,7 @@ $('#erOk').addEventListener('click',()=>{   // Einrichtung beim ersten Start
 $('#erSens').placeholder='0,35';$('#erDpi').placeholder='800';
 /* ----- Ränge der Roboter-Übungen an echten Runden eichen: Wer in den klassischen Übungen z. B. Platin ist, soll mit seinem
    typischen Ergebnis auch dort etwa Platin sein. Die Schätzung zählt anfangs mit und verliert mit jeder Runde an Gewicht ----- */
-const REFM=['head','strafe','peek'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
+const REFM=['head','strafe','peek','raum'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
 const faktorVon=i=>{const k=Math.min(23,Math.floor(i));return Math.exp(LC[k]+(LC[k+1]-LC[k])*Math.min(1,i-k))};
 function eiche(){
   const sp={},med=a=>SensKern.quant(a,.5);for(const q of BR.rows){const p=sp[q.uid]||(sp[q.uid]={});(p[q.mode]||(p[q.mode]=[])).push(q.spm)}
