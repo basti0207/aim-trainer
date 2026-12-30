@@ -200,6 +200,7 @@ const exakt={
 'Tracking':'Tracking','Maustaste halten und am Ziel dranbleiben.':'Hold the mouse button and stay on target.',
 'Heute bekommen alle dieselben Ziele in derselben Reihenfolge.':'Everyone gets the same targets in the same order today.',
 'Kopfjagd':'Headhunt','Drei Roboter. Ein Kopftreffer genügt.':'Three bots. One headshot is enough.',
+'Flash ausweichen':'Flash Dodge','Flash kommt: wegdrehen, dann den Roboter treffen.':'Flash out: turn away, then hit the bot.','Ausgewichen':'Dodged','Geblendet':'Blinded','Flash':'Flash','Dunkel statt weiß, schont die Augen':'Dark instead of white, easier on the eyes',
 'Raum räumen':'Room Clear','Jede Ecke prüfen. Die Roboter schießen zurück.':'Check every corner. The bots shoot back.',
 'Rundum-Flicks':'All-round Flicks','Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.':'A bot pops up to your side and is gone again fast.',
 'Strafe-Duell':'Strafe Duel','Ein Roboter läuft hin und her. Mitgehen, treffen.':'A bot strafes left and right. Follow it and hit.',
@@ -540,6 +541,7 @@ const SPR=(()=>{
           <div class="row"><label>Umgebung</label><select data-key="theme"><option value="planet">Planet</option><option value="studio">Studio</option><option value="berge">Berge</option><option value="weite">Weite</option><option value="abend">Abendrot</option><option value="nacht">Neon-Nacht</option><option value="tag">Sommerhimmel</option></select></div>
           <div class="row"><label>Waffe im Bild</label><label style="width:auto"><input type="checkbox" data-key="gun"> Sichtbar</label></div>
           <div class="row"><label>Leistung</label><label style="width:auto"><input type="checkbox" data-key="low"> Einfachere Grafik, schneller</label></div>
+          <div class="row"><label>Flash</label><label style="width:auto"><input type="checkbox" data-key="flashDark"> Dunkel statt weiß, schont die Augen</label></div>
           <button class="btn sec" id="btnFull" style="margin:6px 0">Vollbild</button>
       </div>
       <h2>Tasten</h2><div class="panel"><div class="keys"><b>W A S D</b><span>Laufen</span><b>Umschalt</b><span>Gehen (leise und genauer)</span><b>C</b><span>Ducken (in der Windows-App auch Strg)</span><b>Leertaste</b><span>Springen</span><b>R</b><span>Neustart in klassischen Übungen</span><b>Rücktaste</b><span>Neustart in jeder Übung</span><b>Esc</b><span>Pause</span></div></div>
@@ -815,7 +817,7 @@ const ONLINE={url:'https://ahjwtewvabbydagjyzik.supabase.co',key:'sb_publishable
 // Je Punkt: [Callout, Winkel zur Blickachse, Höhenwinkel, Entfernung in m]
 const MAPDATA={"Ascent":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-17.6,-1.4,39.8],["A Main",-18.9,-2.7,20.9],["Mid Cubby",19.2,-1.8,31.5],["A Tree",30.1,-2.5,22.8],["Mid Pizza",55.9,-2.6,44.0],["A Garden",68.9,1.6,25.5],["A Wine",-74.3,-5.0,22.8]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,1.4,39.8],["A Main",1.4,-0.0,18.9],["A Tree",-34.6,0.0,29.7],["A Wine",35.0,-1.7,33.2],["Mid Cubby",-52.2,0.0,23.9],["Mid Bottom",-73.6,-2.6,44.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",5.6,0.0,17.5],["Mid Link",-10.1,1.6,36.9],["Mid Bottom",-47.7,1.5,38.2],["Mid Pizza",-68.5,2.8,41.6],["Mid Market",-69.4,3.5,34.4]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["Mid Pizza",3.7,2.1,27.4],["Mid Market",-11.3,2.2,27.8],["Mid Bottom",-12.7,-0.0,13.7],["A Garden",32.2,5.4,39.1],["A Tree",55.4,3.7,30.7],["Mid Cubby",67.4,5.1,22.3]]}],"Split":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Ramps",13.8,9.2,30.2],["A Main",-26.7,2.5,22.9],["A Rafters",32.0,19.7,12.6],["Mid Vent",33.0,8.4,37.2],["A Lobby",-37.5,2.7,43.1],["A Tower",55.1,15.7,19.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,43.1],["A Main",-11.7,-2.7,21.0],["A Rafters",-16.9,3.5,40.4],["A Ramps",-44.3,4.9,33.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Link",4.0,-0.6,44.4],["B Lobby",20.9,-1.3,43.7],["B Garage",33.3,-2.4,24.2],["Mid Mail",-33.6,6.3,36.3],["B Tower",-34.6,11.2,25.3],["B Rafters",-50.0,18.7,15.4],["B Stairs",-66.0,7.7,32.7]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,1.3,43.7],["B Garage",-14.4,0.0,20.8],["B Rafters",20.6,8.6,41.4],["B Tower",35.4,9.4,36.1],["Mid Mail",52.5,7.6,37.2],["Mid Top",63.4,4.8,42.0]]},{"n":"Mitte halten (von Top)","h":"Mid Top","p":[["Mid Bottom",1.9,-6.7,17.0],["B Link",41.1,-5.7,30.3],["B Lobby",50.1,-4.8,42.0],["A Sewer",-53.3,-9.3,36.1]]},{"n":"Mitte pushen (von Top)","h":"Mid Top","p":[["B Stairs",-25.5,4.6,23.7],["A Tower",49.0,0.0,33.9],["Mid Vent",55.2,0.0,13.5],["A Rafters",62.5,-1.5,38.0],["B Rafters",-62.6,5.1,30.4],["B Tower",-71.1,7.2,19.8]]}],"Fracture":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Tunnel",-15.1,-17.4,20.4],["B Canteen",-16.7,-3.8,30.0],["B Tree",22.8,-6.9,37.0],["B Main",37.3,-8.0,22.9],["B Generator",-41.6,-4.4,25.7],["B Link",-55.2,-1.7,33.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,8.0,22.9],["B Tower",10.5,10.2,32.0],["B Arcade",30.6,1.0,43.7],["B Link",54.0,3.1,41.5],["B Generator",54.5,2.3,31.0],["B Tunnel",57.0,-9.3,19.3]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Rope",8.5,-1.2,27.6],["A Door",-17.1,1.1,27.3],["A Hall",-25.6,0.9,33.3],["A Main",-50.8,-0.0,22.5],["A Link",53.5,2.7,21.2]]},{"n":"A angreifen (von Main)","h":"A Main","p":[["A Site",0.0,0.0,22.5],["A Drop",-8.4,4.9,34.8],["A Link",-36.6,1.7,34.5],["A Rope",-70.4,-1.3,25.2]]}],"Bind":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Short",20.2,1.7,33.3],["A Cubby",35.5,1.7,32.8],["A Teleporter",45.1,2.3,25.4],["A Bath",-61.1,-0.0,24.3],["A Lamps",74.1,2.3,25.9]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Bath",29.4,-0.0,32.6],["A Teleporter",-32.7,1.3,42.6],["A Cubby",-44.0,1.4,38.9],["A Short",-45.5,1.9,30.1],["A Exit",68.2,1.8,30.7]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Short",-1.6,-0.1,40.9],["B Window",11.3,3.3,23.4],["B Exit",-30.4,2.1,37.7],["B Garden",45.5,-1.8,21.1],["B Long",50.2,-1.5,38.3],["B Teleporter",73.1,-1.2,31.7]]}],"Breeze":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Main",14.0,0.0,31.4],["B Window",17.3,0.0,44.8],["B Elbow",-20.7,0.0,32.7],["B Tunnel",-53.5,0.0,42.0]]},{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Shop",-13.6,0.0,33.9],["Mid Hall",30.1,0.2,38.8],["Mid Wood Doors",38.6,4.5,37.8],["A Pyramids",61.8,0.0,9.5],["A Ramp",73.1,11.6,43.7]]},{"n":"Mitte pushen (von Hall)","h":"Mid Hall","p":[["A Bridge",1.5,11.7,42.7],["Mid Wood Doors",-6.6,26.7,5.7],["A Ramp",-8.2,16.2,30.5],["Mid Top",-58.3,-0.3,27.5],["A Pyramids",59.8,-0.2,31.1],["A Site",69.0,-0.2,38.8]]}],"Abyss":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",-16.8,2.7,37.5],["A Main",-17.9,5.2,19.2],["Mid Catwalk",45.9,7.6,37.7],["A Tower",53.6,23.3,12.8],["A Vent",59.7,11.4,26.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-2.7,37.5],["A Main",1.2,0.0,18.3],["A Tower",-19.9,6.1,35.3],["A Vent",-38.9,5.0,40.3],["Mid Catwalk",-58.9,4.8,39.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Bend",-9.2,4.0,35.3],["Mid Bottom",-25.2,3.6,43.9],["Mid Library",-40.7,3.8,41.4],["B Main",41.8,-3.7,27.0],["B Nest",50.7,3.4,33.7],["B Link",-74.6,4.8,26.9]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Main",-9.3,2.7,26.2],["B Danger",-25.0,3.2,39.9],["B Nest",-26.8,12.3,23.0],["Mid Bend",41.9,8.8,35.4]]},{"n":"Mitte pushen (von Catwalk)","h":"Mid Catwalk","p":[["Mid Top",0.0,-4.4,29.1],["A Link",33.0,-3.5,37.0],["Mid Library",-42.9,-12.6,14.6],["B Link",-45.6,-5.5,38.8],["A Vent",48.9,1.0,13.9],["A Tower",71.5,1.1,25.1]]}],"Lotus":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Root",-2.9,0.0,40.3],["A Main",-7.3,0.0,28.2],["A Rubble",-26.2,0.0,34.0],["A Link",26.5,-1.0,38.7],["A Door",-27.6,0.0,21.6],["A Tree",-37.0,0.0,15.9],["B Upper",52.2,-0.9,40.4],["A Stairs",70.1,0.0,17.7]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Main",-2.2,-0.0,28.8],["A Tree",9.7,-0.0,43.5],["A Door",10.4,-0.0,37.0],["A Root",-15.4,0.0,17.5],["A Rubble",21.7,-0.0,26.3],["A Link",-41.7,-1.1,34.3],["B Site",-59.0,-0.9,43.2]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Pillars",1.3,-0.0,28.0],["B Main",26.9,-0.0,16.5],["A Lobby",-30.3,0.9,43.2],["C Mound",43.1,-0.7,33.6],["A Root",-51.9,1.1,32.8],["C Door",58.6,1.3,28.7],["A Main",-71.6,1.0,36.5],["A Link",-74.6,-0.0,14.6]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,16.5],["B Upper",3.5,0.0,32.1],["A Link",36.4,0.0,24.2],["C Gravel",-48.4,-1.1,44.0],["C Link",-52.5,-1.9,29.4],["A Main",58.8,0.9,42.3],["C Waterfall",-72.2,-2.0,26.8],["A Root",72.5,1.1,33.8]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["C Mound",-0.0,0.7,38.9],["C Main",4.4,-0.2,17.6],["C Door",-9.8,2.8,31.3],["C Waterfall",-47.4,-0.2,22.7],["C Link",-62.3,-0.2,30.0]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Main",5.1,-0.3,42.1],["C Door",24.1,2.2,34.2],["C Mound",27.0,0.6,24.6],["B Main",50.8,1.0,37.9],["B Pillars",73.1,1.2,31.2]]}],"Sunset":[{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",-4.1,0.0,42.9],["Mid Bottom",-27.5,0.0,40.1],["B Main",37.0,0.0,14.1],["B Market",-54.1,0.0,24.8]]},{"n":"B angreifen (von Lobby)","h":"B Lobby","p":[["B Site",0.0,0.0,42.9],["B Main",-16.1,0.0,33.6],["B Market",35.2,0.0,33.0],["Mid Bottom",69.0,0.0,17.0]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,0.0,30.5],["A Link",-9.2,0.0,41.2],["A Main",-15.1,0.0,14.1],["A Elbow",24.5,0.0,29.7]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["B Lobby",35.0,0.0,31.3],["Mid Bottom",42.9,0.0,14.6],["Mid Tiles",-44.7,0.0,20.0],["A Lobby",-61.1,0.0,34.2]]}],"Pearl":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Art",5.8,-0.8,29.8],["A Restaurant",10.9,-0.1,35.2],["A Link",31.9,-1.3,18.7],["Mid Connector",40.7,2.8,38.1],["A Main",41.3,-0.3,17.6],["Def Water",66.8,0.9,39.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Plaza",-20.1,7.6,39.6],["B Ramp",32.7,0.0,41.6],["B Link",-40.6,0.3,26.0],["Mid Doors",-52.8,6.9,36.2],["B Main",60.6,0.0,23.2]]},{"n":"B angreifen (von Main)","h":"B Main","p":[["B Site",0.0,0.0,23.2],["B Link",42.1,0.2,38.1],["B Hall",-50.6,-0.0,34.9],["B Screen",-56.9,0.0,23.0],["Mid Plaza",66.7,7.0,42.5]]},{"n":"Mitte halten (von Doors)","h":"Mid Doors","p":[["Mid Plaza",12.5,2.3,21.6],["Mid Shops",14.8,1.1,44.1],["B Club",14.8,-2.8,44.1],["Mid Top",-15.6,6.8,26.3],["B Link",67.7,-19.3,12.1]]},{"n":"Mitte pushen (von Doors)","h":"Mid Doors","p":[["Def Water",23.1,-5.5,33.3],["Mid Connector",43.7,-6.0,18.0],["A Main",64.6,-6.1,36.3],["A Link",68.9,-7.0,34.6],["B Site",-70.4,-6.9,36.2]]}],"Icebox":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Pipes",-12.7,-2.1,27.6],["A Nest",-24.1,32.5,23.1],["A Belt",-29.1,-1.4,41.3],["Mid Pallet",35.9,-2.4,24.2],["Mid Blue",40.2,-1.4,42.1],["Mid Boiler",66.9,1.3,30.4],["B Kitchen",74.9,3.8,41.8]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Green",5.2,-0.0,39.3],["B Cubby",28.0,-0.0,36.1],["B Orange",-30.8,-0.0,25.1],["B Tube",-33.3,4.9,42.3],["B Yellow",45.9,-0.0,26.2],["B Snow Pile",-50.0,-0.0,35.0],["B Kitchen",-63.0,5.4,40.3],["B Hall",-69.6,14.9,15.0]]},{"n":"Mitte halten (von Pallet)","h":"Mid Pallet","p":[["A Belt",-51.2,0.0,38.0],["A Pipes",-56.9,0.0,21.6],["Mid Blue",59.0,0.0,18.1],["B Tube",72.1,9.3,22.1],["A Nest",-73.1,33.6,23.7]]},{"n":"Mitte pushen (von Pallet)","h":"Mid Pallet","p":[["A Screen",30.3,0.0,16.8],["Mid Boiler",-35.5,6.2,15.7],["B Hut",-41.5,5.0,40.1],["B Kitchen",-46.3,7.8,27.6],["A Rafters",46.5,7.2,31.8],["A Site",61.4,2.4,24.2],["B Snow Pile",-67.3,0.0,27.7]]}],"Corrode":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["Mid Bottom",34.1,0.0,38.8],["A Link",40.3,-0.8,18.5],["Mid Stairs",59.1,0.0,33.4],["A Main",-64.0,0.0,39.3],["Mid Top",65.1,0.0,33.2],["A Yard",-65.4,0.0,13.5]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Yard",11.2,0.0,34.0],["A Link",-23.8,-0.3,44.5],["A Pocket",31.4,0.0,36.2],["A Main",60.5,0.0,21.1]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["B Lobby",6.6,0.0,40.9],["B Main",21.5,0.0,19.3],["Mid Bottom",-43.2,0.0,31.5],["Mid Stairs",-74.6,0.0,28.7]]},{"n":"Mitte pushen (von Bottom)","h":"Mid Bottom","p":[["Mid Stairs",1.2,0.0,16.5],["Mid Window",1.2,0.0,32.8],["Mid Top",1.2,0.0,20.0],["B Link",-34.3,0.0,24.6],["A Link",54.6,-0.7,20.6],["A Site",60.2,0.0,38.8],["B Site",-63.4,0.0,31.5]]}],"Haven":[{"n":"A Site halten (Verteidiger)","h":"A Site","p":[["A Lobby",9.3,0.0,41.3],["A Sewer",30.6,-5.5,31.4],["A Long",-32.3,-4.9,23.3],["B Site",55.3,5.2,44.2]]},{"n":"A angreifen (von Lobby)","h":"A Lobby","p":[["A Site",0.0,-0.0,41.3],["A Long",32.9,-4.0,28.4],["A Sewer",-43.6,-10.3,16.6],["B Site",-71.7,6.8,33.5]]},{"n":"B Site halten (Verteidiger)","h":"B Site","p":[["Mid Courtyard",0.2,-13.5,25.2],["Mid Window",-2.3,-6.2,36.6],["A Lobby",-28.9,-6.8,33.5],["Mid Doors",29.0,-10.0,34.4],["A Sewer",-51.2,-18.9,20.5],["C Garage",52.9,-15.9,21.0]]},{"n":"C Site halten (Verteidiger)","h":"C Site","p":[["Mid Doors",-9.7,-1.6,37.3],["C Lobby",20.3,-1.7,33.7],["C Cubby",26.9,0.0,24.6],["C Garage",-35.5,-2.1,27.5],["C Long",50.9,-1.8,31.7],["C Window",-56.7,2.4,23.7],["B Site",-60.1,6.7,42.7]]},{"n":"C angreifen (von Lobby)","h":"C Lobby","p":[["C Site",0.0,1.7,33.7],["C Cubby",-17.0,5.8,9.7],["C Window",39.1,3.1,36.6],["C Garage",51.3,-0.0,29.2],["C Long",-68.4,-0.0,17.4]]},{"n":"Mitte halten (von Courtyard)","h":"Mid Courtyard","p":[["Mid Window",-7.5,10.1,11.5],["A Garden",-33.3,4.9,24.0],["C Lobby",72.9,0.1,36.0],["Mid Doors",73.8,0.0,17.3]]},{"n":"Mitte pushen (von Courtyard)","h":"Mid Courtyard","p":[["B Back",-8.5,3.0,39.5],["B Site",-9.2,13.5,25.2],["C Link",-40.7,3.1,38.1],["A Sewer",43.0,-2.7,20.3],["C Window",-49.4,4.0,29.3],["C Garage",-62.5,0.1,20.9]]}]};
 const DEF={lang:'auto',fovV:true,countScale:1,mapName:'Ascent',mapScen:0,share:true,game:'valorant',sens:0.4,dpi:800,fov:103,duration:60,name:'',headDist:12,markFocus:true,targetColor:'#ff4655',trackAuto:false,volume:50,
-  weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,theme:'planet',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
+  weapon:'gewehr',diff:'auto',hsOnly:false,move:true,gun:false,low:false,flashDark:false,theme:'planet',chColor:'#5dff9e',chSize:8,chThick:2,chGap:4,chDot:false,chOutline:true};
 const KEY='aimtrainer.v1';
 let DB={};try{DB=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 DB.settings=Object.assign({},DEF,DB.settings||{});DB.runs=DB.runs||[];DB.weak=DB.weak||{all:{n:0,e:1},c:{}};DB.weak.h=DB.weak.h||{};DB.wm=DB.wm||{};DB.rank=DB.rank||{v:5,all:{R:0,n:0},m:{}};DB.friends=DB.friends||{};
@@ -851,6 +853,7 @@ const MODES={
   mflick:{name:'Rundum-Flicks',desc:'Ein Roboter taucht seitlich von dir auf und verschwindet schnell wieder.',m3:1},
   strafe:{name:'Strafe-Duell',desc:'Ein Roboter läuft hin und her. Mitgehen, treffen.',m3:1},
   peek:{name:'Ecken halten',desc:'Warten, bis ein Roboter hervorkommt.',m3:1},
+  flash:{name:'Flash ausweichen',desc:'Flash kommt: wegdrehen, dann den Roboter treffen.',m3:1},
   stop:{name:'Stopp und Schuss',desc:'Um die Säule laufen, stehen bleiben, treffen. Wechselt jedes Mal die Seite.',m3:1},
   spray:{name:'Dreiergruppe',desc:'Drei Roboter nebeneinander. Rückstoß halten und das Ziel wechseln.',m3:1},
   swarm:{name:'Schwarm',desc:'Immer mehr Roboter rennen auf dich zu. Lass keinen durch.',m3:1},
@@ -982,7 +985,7 @@ function endRun(){
   const total=DAU;
   const acc=tr?(st.holdT>0?st.onT/st.holdT:0):(st.shots?st.hits/st.shots:0);
   const res={mode:modeKey,dur:total,score:Math.round(scoreNow()),sv:3,hits:st.hits,miss:st.miss,shots:st.shots,
-    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'||modeKey==='raum'?st.leaks:undefined,vz:modeKey==='raum'&&st.vz&&st.vz.length?+(st.vz.reduce((a,q)=>a+q,0)/st.vz.length).toFixed(1):undefined,rm:modeKey==='raum'?st.raeume||0:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,lv:isM(modeKey)?+st.D.s.toFixed(2):undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
+    map:modeKey==='map'?S.mapName:undefined,scen:modeKey==='map'&&st.course?st.course.n:undefined,kills:isM(modeKey)?st.kills:undefined,hs:isM(modeKey)?st.hs:undefined,ms:isM(modeKey)?st.maxStreak:undefined,still:isM(modeKey)&&st.shots?Math.round(st.still/st.shots*100):undefined,leaks:modeKey==='swarm'||modeKey==='raum'||modeKey==='flash'?st.leaks:undefined,fa:modeKey==='flash'?st.ausg:undefined,fw:modeKey==='flash'?st.ausg+st.gebl:undefined,vz:modeKey==='raum'&&st.vz&&st.vz.length?+(st.vz.reduce((a,q)=>a+q,0)/st.vz.length).toFixed(1):undefined,rm:modeKey==='raum'?st.raeume||0:undefined,wp:isM(modeKey)?S.weapon:undefined,df:isM(modeKey)?S.diff:undefined,lv:isM(modeKey)?+st.D.s.toFixed(2):undefined,hd:S.headDist,acc:+(acc*100).toFixed(1),onT:+st.onT.toFixed(2),holdT:+st.holdT.toFixed(2),ts:Date.now()};
   const prev=DB.runs.filter(r=>r.mode===modeKey&&r.dur===total).map(r=>r.score);
   const best=prev.length?Math.max(...prev):null;
   st.notes=commitRunHistory(modeKey);const rinfo=updateRanks(res);DB.runs.push(res);if(DB.runs.length>600)DB.runs.splice(0,DB.runs.length-600);
@@ -995,7 +998,7 @@ const RNAMES=['Eisen','Bronze','Silber','Gold','Platin','Diamant','Aufgestiegen'
 const RCOL=['#7b8089','#b07a45','#c7cfd8','#e9c24a','#3db7cc','#b681f2','#3fd18a','#ea4a5f','#ffe27a'];
 // Eichung: Referenzwert je Übung = typisches Ergebnis eines Platin-2-Spielers (Punkte pro Minute, aus echten Durchgängen).
 // Abstand der Stufen nach Voltaic-Benchmarks: unten größere Sprünge, oben kleinere (Faktor je Stufe, siehe G).
-const REF={raum:2000,head:7000,mflick:4300,strafe:4300,peek:3100,stop:3000,spray:4800,swarm:6000,arena:3400,   // Roboter-Übungen: geschätzt, noch nicht an echten Durchgängen geeicht
+const REF={raum:2000,head:7000,mflick:4300,strafe:4300,peek:3100,flash:2000,stop:3000,spray:4800,swarm:6000,arena:3400,   // Roboter-Übungen: geschätzt, noch nicht an echten Durchgängen geeicht
   map:7000,adapt:6700,grid:14000,six:10000,flick:7500,micro:8800};   // Punkte = Treffer × Trefferquote; six und flick sind geschätzt, nicht gemessen
 const G=i=>i<9?1.06:i<15?1.04:i<20?1.03:1.02;
 const LC=(()=>{const a=new Array(25).fill(0);for(let i=13;i<24;i++)a[i+1]=a[i]+Math.log(G(i));for(let i=13;i>0;i--)a[i-1]=a[i]-Math.log(G(i-1));return a})();
@@ -1033,7 +1036,7 @@ function badge(R,size){
   <g fill="url(#${id})">${sym}</g><g fill="${col}">${pips}</g></svg>`;
 }
 function skillIdx(r){
-  if(isTr(r.mode)?r.onT<6:r.hits<(r.mode==='raum'?4:8))return null;            // zu wenig geschossen: keine Wertung
+  if(isTr(r.mode)?r.onT<6:r.hits<(r.mode==='raum'||r.mode==='flash'?4:8))return null;            // zu wenig geschossen: keine Wertung
   if(isTr(r.mode)){const miss=Math.max(1,100-r.acc);return Math.max(0,Math.min(24.99,13+Math.log(16/miss)/Math.log(1.075)))}   // 84 % auf dem Ziel = Platin 2
   let spm=r.score/r.dur*60;
   if(r.mode==='adapt')spm*=Math.pow((r.hd||12)/12,0.7);          // kleinere Köpfe (weiter weg) sind schwerer
@@ -1078,7 +1081,7 @@ function rankPanelHTML(){
 
 /* ---------- Helfer für Rangliste und Fortschritt ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const validRun=r=>isTr(r.mode)?r.onT>=6:r.hits>=(r.mode==='raum'?4:8);
+const validRun=r=>isTr(r.mode)?r.onT>=6:r.hits>=(r.mode==='raum'||r.mode==='flash'?4:8);
 function copyText(t,done){
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done(true)}catch(e){done(false)}ta.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),fb);else fb();
@@ -1091,7 +1094,7 @@ $('#btnShare').addEventListener('click',()=>{
 
 
 /* ---------- Online-Rangliste (Supabase) ---------- */
-const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','raum','strafe','peek','stop','spray','swarm','duell','mtrack'];   // das Tages-Duell heißt in der Datenbank „arena“, Raum räumen „mflick“ (dort nie benutzt); sonst muss die Liste zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
+const ONLINE_MODES=['adapt','grid','six','flick','micro','track','map','head','raum','strafe','peek','stop','spray','swarm','duell','flash'];   // das Tages-Duell heißt in der Datenbank „arena“, Raum räumen „mflick“, Flash ausweichen „mtrack“ (dort nie benutzt); sonst muss die Liste zur Prüfung `runs_mode_check` in der Datenbank passen (online-einrichten.sql)
 const onlineOn=()=>!!(ONLINE.url&&ONLINE.key);
 if(!DB.uid){DB.uid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());save()}
 const sbHead=()=>Object.assign({apikey:ONLINE.key,'Content-Type':'application/json'},ONLINE.key.startsWith('sb_')?{}:{Authorization:'Bearer '+ONLINE.key});
@@ -1104,7 +1107,7 @@ async function uploadPart(m3){   // alles, was noch nicht online ist; läuft nac
   if(!onlineOn()||!S.share||dbg.force||TESTORT)return;
   const todo=DB.runs.filter(r=>validRun(r)&&!r.up&&r.sv===3&&ONLINE_MODES.includes(r.mode)&&isM(r.mode)===m3).slice(-200);
   if(!todo.length)return;
-  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode==='duell'?'arena':r.mode==='raum'?'mflick':r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
+  const rows=todo.map(r=>({uid:DB.uid,player:pname(),mode:r.mode==='duell'?'arena':r.mode==='raum'?'mflick':r.mode==='flash'?'mtrack':r.mode,dur:r.dur,score:Math.round(r.score),acc:r.acc,hits:r.hits||0,spm:Math.round(r.score/r.dur*60),ts:r.ts}));
   try{
     const res=await fetch(ONLINE.url+'/rest/v1/runs?on_conflict=uid,ts',{method:'POST',headers:Object.assign(sbHead(),{Prefer:'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(rows)});
     if(res.ok){todo.forEach(r=>r.up=true);save()}
@@ -1115,7 +1118,7 @@ const BR={rows:[],last:0,ok:null,lauf:null};
 const brettOffen=()=>state==='menu'&&!$('#menu').classList.contains('hidden')&&!$('#t-board').classList.contains('hidden');
 function ladeBrett(){return BR.lauf||(BR.lauf=(async()=>{
   try{for(let i=0;i<40;i++){const res=await fetch(`${ONLINE.url}/rest/v1/runs?select=id,uid,player,mode,spm,acc,ts&id=gt.${BR.last}&order=id.asc&limit=1000`,{headers:sbHead()});if(!res.ok)throw 0;
-    const d=await res.json();if(!d.length)break;for(const q of d)if(q.mode==='mflick')q.mode='raum';BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true;eiche()}catch(e){BR.ok=false}
+    const d=await res.json();if(!d.length)break;for(const q of d)if(q.mode==='mflick')q.mode='raum';else if(q.mode==='mtrack')q.mode='flash';BR.rows.push(...d);BR.last=d[d.length-1].id;if(d.length<1000)break}BR.ok=true;eiche()}catch(e){BR.ok=false}
   drawBoard()})().finally(()=>{BR.lauf=null}))}
 /* Spieler zusammenfassen: Es gilt der neueste Name. Gleicher Name auf App und Webseite ist derselbe Spieler */
 function spielerListe(ab,duell){   // ab: nur Runden seit diesem Zeitpunkt; duell: nur das heutige Tages-Duell
@@ -1521,6 +1524,7 @@ function showResult(r,best,rinfo){
     :[['Genauigkeit',r.acc.toFixed(1).replace('.',SPR.komma)+' %'],['Treffer',r.hits],['Fehlschüsse',r.miss],['Treffer pro Minute',Math.round(r.hits/r.dur*60)],['Ø Zeit pro Treffer',r.hits?(r.dur/r.hits).toFixed(2).replace('.',SPR.komma)+' s':'–']];
   if(isM(r.mode)&&!tr)items.splice(0,items.length,['Ausgeschaltet',r.kills],['Davon Kopf',r.kills?Math.round(r.hs/r.kills*100)+' %':'–'],['Genauigkeit',f1(r.acc,0)+' %'],['Zeit pro Roboter',r.kills?f1(r.dur/r.kills,2)+' s':'–'],['Beste Serie',r.ms],r.mode==='swarm'?['Durchgebrochen',r.leaks]:['Im Stand',(r.still||0)+' %']);
   if(r.mode==='raum')items.splice(3,3,['Vorzielen',r.vz===undefined?'–':f1(r.vz,0)+'°'],['Räume geschafft',r.rm],['Selbst getroffen',r.leaks+'×']);
+  if(r.mode==='flash')items.splice(3,3,['Ausgewichen',r.fa+' / '+r.fw],['Geblendet',(r.fw-r.fa)+'×'],['Selbst getroffen',r.leaks+'×']);
   $('#rStats').innerHTML=items.map(i=>`<div class="stat"><span>${i[0]}</span><b>${i[1]}</b></div>`).join('');
   $('#rRank').innerHTML=r.mode==='duell'?`<small style="color:var(--dim)">${duVersuche()>=DUMAX?'Das war dein letzter Versuch für heute.':`Versuch ${duVersuche()} von ${DUMAX}.`} Wie du gegen die anderen stehst, siehst du unter Rangliste.</small>`:rankResultHTML(rinfo);
   $('#rCharts').style.display=$('#btnShare').style.display='';$('#btnAgain').style.display=r.mode==='duell'&&duVersuche()>=DUMAX?'none':'';
@@ -1623,6 +1627,7 @@ const WALLS=(x,z0,z1,h=5)=>[box(0,z1,x*2+1,h,1),box(-x-.5,(z0+z1)/2,1,h,z1-z0),b
 function makeWorld(k){
   const w={boxes:WALLS(15,-6,32),zone:[-3,3,-1.5,1.5]};
   if(k==='raum')return raumStart(w);
+  if(k==='flash')return flashWelt(w);
   if(k==='mflick')w.boxes=WALLS(26,-26,26);
   if(k==='peek'){w.cov=[[-8.5,15],[-3.6,20],[1.2,13],[5.6,22],[9.6,16.5]];for(const c of w.cov)c[1]*=dif().z;for(const[x,z]of w.cov)w.boxes.push(box(x,z,1.7,2.6,1))}
   if(k==='stop'){w.boxes.push(box(0,6,3,3.2,1),box(-10,20,3,1.2,2),box(10,20,3,1.2,2));w.zone=[-4.4,4.4,-1,1]}
@@ -1652,9 +1657,10 @@ function fillBots(){
   else if(k==='arena'){let g=0;while(bots.length<4&&g++<30){const f=world.spots.filter(s=>Math.hypot(s[0]-pl.x,s[1]-pl.z)>9&&!bots.some(b=>Math.hypot(b.ox-s[0],b.oz-s[1])<2)&&s!==st.lastSpot);if(!f.length)break;const s=f[Math.floor(Math.random()*f.length)];st.lastSpot=s;addBot(s[0],s[1],{sway:Math.random()<.6?rnd(.5,1.2):0,tcr:Math.random()<.2?1:0})}}
   else if(k==='mtrack'){if(!bots.length)addBot(0,11,{sway:0})}
   else if(k==='raum'){if(!bots.length)raumFuelle()}
+  else if(k==='flash'&&!st.fl)flashStart();
 }
 function updateBots(dt){
-  const D=dif();
+  const D=dif();if(modeKey==='flash')flashSchritt(dt);
   for(const b of bots.slice()){
     const px=b.x,pz=b.z;b.spawn=Math.min(1,b.spawn+dt*5);b.hit=Math.max(0,b.hit-dt*7);b.chg-=dt;let tvx=0,tvz=0,ac=14;
     if(modeKey==='strafe')tvx=strafeHirn(b,dt);
@@ -1670,6 +1676,7 @@ function updateBots(dt){
       else if(b.phase===2&&Math.abs(b.x-c[0])<.12){bots.splice(bots.indexOf(b),1);continue}
       if(b.phase>0){const d=b.tx-b.x;tvx=Math.abs(d)<.05?0:Math.sign(d)*Math.min(5.2*D.sp,Math.abs(d)*14);ac=22}}
     else if(modeKey==='raum'){[tvx,tvz]=raumHirn(b,dt);ac=18}
+    else if(modeKey==='flash'){tvx=flashBot(b,dt);ac=22;if(tvx===null){bots.splice(bots.indexOf(b),1);continue}}
     else if(b.sway){if(b.chg<=0){b.chg=rnd(.5,1.1);b.dir=-b.dir}if(b.x<b.ox-.7)b.dir=1;if(b.x>b.ox+.7)b.dir=-1;tvx=b.dir*b.sway*1.6*D.sp}
     const k=Math.min(1,dt*ac);b.vx+=(tvx-b.vx)*k;b.vz+=(tvz-b.vz)*k;b.x+=b.vx*dt;b.z+=b.vz*dt;b.crouch+=(b.tcr-b.crouch)*Math.min(1,dt*9);
     faceMe(b);const c=Math.cos(b.yaw),s=Math.sin(b.yaw);b.mx=c*b.vx-s*b.vz;b.mz=s*b.vx+c*b.vz;b.ph+=Math.hypot(b.x-px,b.z-pz)*3.4*(b.mz<-.5?-1:1);GFX&&GFX.pose(b,runT);
@@ -1761,6 +1768,7 @@ function drawWorld(now,idle){   // liefert die Projektion für die 2D-Schicht
   if(!m){if(!S.low){GFX.spiegel(-4.1);GFX.boxes(BALLROOM);GFX.spiegel(null)}GFX.ground(-4.1,[],S.low?0:.6);GFX.boxes(BALLROOM);GFX.balls(targets,S.targetColor,(modeKey==='track'&&(holding||S.trackAuto)||state==='sens'&&sf.teil==='track'&&sf.ph==='wert')&&onTarget);for(const p of fx)pts.push({x:p.x,y:p.y,z:p.z,s:.16*(1-p.age/p.life)+.02,a:p.age*9,c:hexRgb(p.col),o:1-p.age/p.life});GFX.points(pts);return{fpx,b:basis(yaw,pitch),eye}}
   if(!S.low){GFX.spiegel(0);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);GFX.spiegel(null)}
   GFX.ground(0,[],S.low?0:.5);GFX.boxes(world.boxes);GFX.bots(bots.concat(dead),S.targetColor,2,true);
+  if(st.bl&&st.bl.length)GFX.balls(st.bl.map(q=>({x:q.p[0],y:q.p[1],z:q.p[2],r:.16})),'#ffe9a8',true);
   for(const p of shards)pts.push({x:p.x,y:p.y,z:p.z,s:p.s*2,a:p.a,c:p.c,o:1-p.age/p.life});GFX.points(pts);
   if(S.gun){const s=Math.min(1,plSpeed()/5.4);GFX.viewmodel(S.weapon,kick,Math.sin(bobT*1.9)*.008*s,-Math.abs(Math.cos(bobT*1.9))*.009*s-pl.cr*.012,W,H)}
   return{fpx,b:basis(yaw,pitch),eye};
@@ -1778,7 +1786,7 @@ function overlayM(now,P){   // Leuchtspur, Schadenszahlen, Meldung, Tempo-Anzeig
   tracers=tracers.filter(t=>now-t.at<90);const mz=S.gun?[W/2+H*.17,H/2+H*.2]:[W/2,H*.75];for(const t of tracers){const p=pr(t.p);if(!p)continue;const a=1-(now-t.at)/90,g=ctx.createLinearGradient(...mz,...p);g.addColorStop(0,'rgba(255,235,190,0)');g.addColorStop(1,`rgba(255,240,205,${a*.75})`);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...mz);ctx.lineTo(...p);ctx.stroke()}
   if(S.gun&&tracers.length&&now-tracers[tracers.length-1].at<45){const g=ctx.createRadialGradient(...mz,0,...mz,H*.06);g.addColorStop(0,'rgba(255,245,215,.9)');g.addColorStop(.35,'rgba(255,190,110,.5)');g.addColorStop(1,'rgba(255,120,80,0)');ctx.fillStyle=g;ctx.fillRect(mz[0]-H*.07,mz[1]-H*.07,H*.14,H*.14)}
   pops=pops.filter(p=>now-p.at<650);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';for(const p of pops){const q=pr(p.p);if(!q)continue;const k=(now-p.at)/650;ctx.globalAlpha=1-k*k;ctx.font=`700 ${p.h?26:18}px ${F}`;ctx.lineWidth=4;ctx.strokeStyle='rgba(18,13,34,.85)';ctx.fillStyle=p.h?'#ffd35c':'#fff';ctx.strokeText(p.v,q[0]+p.dx+22,q[1]-18-k*38);ctx.fillText(p.v,q[0]+p.dx+22,q[1]-18-k*38)}ctx.globalAlpha=1;
-  if(state==='run'&&modeKey==='raum')raumHud(now,pr,F);
+  if(state==='run'&&modeKey==='raum')raumHud(now,pr,F);if(modeKey==='flash'&&st.fl)flashHud(now,pr,F);
   if(state==='run'&&(S.move!==false||modeKey==='raum')&&modeKey!=='mtrack'){const e=moveErr(),w=120,x=W/2-w/2,y=H-(W<560?104:40);ctx.fillStyle='rgba(18,13,34,.7)';ctx.fillRect(x-2,y-2,w+4,9);ctx.fillStyle=e<.05?'#5fe3a1':e<.6?'#ffd35c':'#ff5470';ctx.fillRect(x,y,w*Math.min(1,Math.max(.04,plSpeed()/5.4)),5);ctx.font=`600 12px ${F}`;hudText(e<.05?'Schüsse genau':'Schüsse ungenau',W/2,y-12)}
 }
 function hudText(t,x,y){ctx.lineWidth=3;ctx.strokeStyle='rgba(18,13,34,.75)';ctx.strokeText(t,x,y);ctx.fillText(t,x,y)}
@@ -1879,13 +1887,70 @@ function raumBot(b,dt){
 }
 /* Bonus bis 100 Punkte: Wer schon beim Auftauchen nah am Kopf zielt, bekommt mehr */
 const raumBonus=b=>!b.war?100:b.blick===undefined?0:Math.round(100*Math.max(0,1-b.blick/14));
+function trefferMalen(now,pr){   // roter Rand und Schusslinie, wenn ein Roboter dich trifft
+  st.treffer=(st.treffer||[]).filter(t=>now-t.at<260);for(const t of st.treffer){const a=1-(now-t.at)/260,p=pr(t.p),g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(255,60,80,0)');g.addColorStop(1,`rgba(255,60,80,${a*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(p){ctx.strokeStyle=`rgba(255,120,110,${a*.9})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(W/2+30,H*.8);ctx.stroke()}}
+}
 function raumHud(now,pr,F){
   const n=bots.length;ctx.textAlign='center';ctx.textBaseline='top';ctx.font='600 15px '+F;ctx.fillStyle='#fbf4ee';if(n)hudText(n===1?'Noch 1 Roboter':`Noch ${n} Roboter`,W/2,80);
   const ab=runT-(st.neuAb??-9);if(ab<.45){ctx.fillStyle=`rgba(16,12,28,${1-ab/.45})`;ctx.fillRect(0,0,W,H)}if(ab<1.3){ctx.font='700 30px '+F;ctx.fillStyle='#ffd35c';hudText('Raum geräumt, weiter geht\u2019s',W/2,H*.3)}
-  st.treffer=(st.treffer||[]).filter(t=>now-t.at<260);for(const t of st.treffer){const a=1-(now-t.at)/260,p=pr(t.p),g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'rgba(255,60,80,0)');g.addColorStop(1,`rgba(255,60,80,${a*.5})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    if(p){ctx.strokeStyle=`rgba(255,120,110,${a*.9})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(W/2+30,H*.8);ctx.stroke()}}
+  trefferMalen(now,pr);
   if(n&&runT-Math.max(st.lastKill||0,st.raumAb)>9){   // lange nichts gefunden: kleiner Pfeil zum nächsten
     const b=bots.reduce((a,q)=>Math.hypot(q.x-pl.x,q.z-pl.z)<Math.hypot(a.x-pl.x,a.z-pl.z)?q:a),w=wrapA(Math.atan2(b.x-pl.x,b.z-pl.z)-vYaw());ctx.save();ctx.translate(W/2,H/2);ctx.rotate(w);ctx.translate(0,-H*.17);ctx.fillStyle='rgba(255,211,92,.85)';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,7);ctx.lineTo(0,2);ctx.lineTo(-10,7);ctx.fill();ctx.restore()}
+}
+/* ---------- Flash ausweichen: Eine Blendung fliegt hinter einer Deckung hervor. Wegdrehen oder in Deckung gehen, danach den Roboter treffen,
+   der direkt nachkommt. Manchmal kommt er ohne Flash, damit Dauer-Wegschauen nichts bringt ---------- */
+const FLZEIT=()=>.45+.3*dif().ex;   // Sekunden vom Wurf bis zum Blitz: leicht 1,1 · mittel 1,0 · schwer 0,75
+function flashWelt(w){
+  w.cov=[[-8.5,15],[-3.6,20],[1.2,14],[5.6,21],[9.6,16.5]];for(const c of w.cov)c[1]*=dif().z;for(const[x,z]of w.cov)w.boxes.push(box(x,z,1.7,2.6,1));
+  w.boxes.push(box(-3.6,2.4,1.8,2.4,.6),box(3.6,2.4,1.8,2.4,.6));w.zone=[-5,5,-2,3];return w;   // zwei Wände bei dir: dahinter bist du auch sicher
+}
+function flashStart(){Object.assign(st,{fl:{an:runT+.8,n:0,lauf:false,peek:null,dann:null,ohne:0},bl:[],wuerfe:0,ausg:0,gebl:0,weiss:null,treffer:[],leaks:0})}
+function flashWurf(i){
+  const c=world.cov[i],s=Math.random()<.5?-1:1,z=FLZEIT(),a=[c[0],1.5,c[1]+1];let m,e;
+  if(Math.random()<.5){const k=rnd(.42,.6);e=[c[0]+(pl.x-c[0])*k+rnd(-1.2,1.2),2.2,c[1]+(pl.z-c[1])*k];m=[(a[0]+e[0])/2,6,(a[2]+e[2])/2+.8]}   // hoch über die Deckung
+  else{e=[c[0]+s*rnd(1.5,2.3),1.7,c[1]-rnd(1.5,3)];m=[c[0]+s*2.6,1.9,c[1]+.9]}   // flach um die Ecke
+  st.bl.push({a,m,e,t:0,z,p:a});st.wuerfe++;flashTon(a[0])
+}
+function flashBlitz(q){
+  const o=eyePos(),d=sub(q.p,o),c=toCam(basis(vYaw(),vPitch()),...d),w=Math.acos(Math.max(-1,Math.min(1,c[2]/(Math.hypot(...c)||1))))*57.3;
+  const s=frei(o,q.p)?Math.max(0,Math.min(1,(85-w)/28)):0;   // im Bild volle Wirkung, ab 85 Grad daneben keine
+  noise(.16,.3,7000,.6,'highpass');ring(q.p,.5,'#fff6d8');
+  if(s<.12){st.ausg++;st.score+=50;st.fmeld={t:'Ausgewichen',c:'#5fe3a1',ab:runT}}
+  else{st.gebl++;st.streak=0;if(!st.weiss||flashDicht()<s)st.weiss={ab:runT,s,h:.4+.9*s};st.fmeld={t:'Geblendet',c:'#ff8a94',ab:runT};beep(3400,.9*s+.2,'sine',.05)}
+}
+const flashDicht=()=>{const w=st.weiss;if(!w)return 0;const e=runT-w.ab-w.h;return w.s*(e<0?1:Math.max(0,1-e/.7))};
+function flashSchritt(dt){
+  const f=st.fl;if(!f)return;
+  for(const q of st.bl.slice()){q.t+=dt;const k=Math.min(1,q.t/q.z),u=1-k;q.p=q.a.map((v,i)=>u*u*v+2*u*k*q.m[i]+k*k*q.e[i]);if(k>=1){st.bl.splice(st.bl.indexOf(q),1);flashBlitz(q)}}
+  if(f.dann&&runT>=f.dann.ab){const i=f.dann.i;f.dann=null;flashWurf(i)}
+  if(f.peek&&runT>=f.peek.ab){const i=f.peek.i,c=world.cov[i];f.peek=null;addBot(c[0],c[1]+1.1,{cv:i,weg:0,seh:0,tx:c[0]+(Math.random()<.5?-1:1)*rnd(1.2,1.9),rt:rnd(.9,1.1)})}
+  if(f.lauf&&!bots.length&&!f.peek&&!f.dann&&!st.bl.length){f.lauf=false;f.an=runT+rnd(.4,1)}
+  if(!f.lauf&&runT>=f.an){
+    const n=world.cov.length;let i;do i=Math.floor(Math.random()*n);while(i===f.i);f.i=i;f.lauf=true;f.n++;
+    if(f.n>1&&!f.ohne&&Math.random()<.25){f.ohne=1;f.peek={i,ab:runT};return}   // kein Wurf, er kommt einfach
+    f.ohne=0;flashWurf(Math.random()<.6?i:(i+1+Math.floor(Math.random()*(n-1)))%n);let ab=runT+FLZEIT();
+    if(f.n>3&&Math.random()<.35*klug()){f.dann={i:(i+2)%n,ab:runT+.7};ab=runT+.7+FLZEIT()}   // auf höheren Stufen auch mal zwei
+    f.peek={i,ab:ab+rnd(.1,.35)};
+  }
+}
+function flashBot(b,dt){   // kommt heraus, zielt, schießt einmal und geht zurück. Liefert das Tempo zur Seite oder null, wenn er weg ist
+  const c=world.cov[b.cv],D=dif();
+  if(!b.weg){if(b.hb&&frei(eyePos(),b.hb.head))b.seh+=dt;
+    if(b.seh>b.rt*(.25+.6*D.ex)){b.weg=1;st.leaks++;st.streak=0;st.treffer.push({p:[b.x,1.2,b.z],at:performance.now()});noise(.12,.2,2600,.7,'lowpass',400);sLeak()}
+    else if(runT-b.born>3.5)b.weg=1}
+  else if(Math.abs(b.x-c[0])<.12)return null;
+  const d=(b.weg?c[0]:b.tx)-b.x;return Math.abs(d)<.05?0:Math.sign(d)*Math.min(5.2*Math.max(.8,D.sp),Math.abs(d)*14);
+}
+function flashTon(x){   // Wurf hört man von der Seite, von der er kommt
+  const ac=audio();if(!ac||S.volume<=0)return;const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),t=ac.currentTime,z=FLZEIT(),b=basis(vYaw(),0).r;
+  p.pan.value=Math.max(-.9,Math.min(.9,((x-pl.x)*b[0]+(12-pl.z)*b[2])/12));o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1500,t+z);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16*S.volume/100,t+.05);g.gain.exponentialRampToValueAtTime(.03*S.volume/100,t+z);o.connect(p);p.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+z);
+}
+function flashHud(now,pr,F){
+  for(const q of st.bl||[]){const p=pr(q.p);if(!p||!frei(eyePos(),q.p))continue;const k=q.t/q.z,r=H*(.02+.035*k),g=ctx.createRadialGradient(...p,0,...p,r);g.addColorStop(0,`rgba(255,246,216,${.5+.4*k})`);g.addColorStop(1,'rgba(255,226,150,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(...p,r,0,7);ctx.fill()}
+  trefferMalen(now,pr);const a=flashDicht();if(a>0){ctx.fillStyle=S.flashDark?`rgba(8,6,16,${a})`:`rgba(240,237,246,${a*.98})`;ctx.fillRect(0,0,W,H)}
+  const m=st.fmeld,e=m?runT-m.ab:9;if(e<.8){ctx.globalAlpha=Math.min(1,(.8-e)*3);ctx.textAlign='center';ctx.textBaseline='top';ctx.font='700 22px '+F;ctx.fillStyle=m.c;hudText(m.t,W/2,82);ctx.globalAlpha=1}
 }
 /* ---------- Bühne im Menü: Roboter vor der Sonne, beim Zeigen auf eine Übung läuft sie dort live in 3D ---------- */
 const VS={k:null,neu:null,ab:0,t:0,alt:0,zl:[],bo:[],fx:[],a:null,nx:0,slot:-1},RUHIG=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1914,18 +1979,19 @@ function vsBild(now){
   if(!k){
     show.yaw+=show.drag||ruhig?0:.0022;const o=ort(0,0,2.8),f={x:o[0],y:0,z:o[2],yaw:show.yaw+az,show:1,ph:0};GFX.pose(f,t);spieg(0,()=>GFX.bots([f],'#120d22',1.3,true));GFX.ground(0,[],!S.low);GFX.bots([f],'#120d22',1.3,true);
   }else if(m.m3){
-    const N=k==='head'?[[-1.3,5.6],[.05,6.8],[1.2,5.2]]:k==='peek'?[[0,7]]:k==='raum'?[[-.95,5.6],[2.3,7.6],[.1,9.6]]:[[0,4.4]];
+    const N=k==='head'?[[-1.3,5.6],[.05,6.8],[1.2,5.2]]:(k==='peek'||k==='flash')?[[0,7]]:k==='raum'?[[-.95,5.6],[2.3,7.6],[.1,9.6]]:[[0,4.4]];
     N.forEach(([u,d],i)=>{if(VS.bo[i]||VS.dead&&VS.dead.i===i&&VS.t<VS.dead.t+.55)return;VS.bo[i]={u,d,ph:0,yaw:0,born:VS.t,mx:0,mz:0}});
     const bs=[],box=[];
     VS.bo.forEach((q,i)=>{if(!q)return;const e=VS.t-q.born;let u=q.u;
       if(k==='strafe'&&!ruhig)u=Math.sin(VS.t*1.7)*.75+Math.sin(VS.t*3.1)*.35;
-      if(k==='peek'){const s=i%2?-1:1,w=Math.max(0,Math.min(1,(e-.5)*3.2));u=s*(q.rechts??(q.rechts=Math.random()<.5?-1:1))*1.15*w*w*(3-2*w)}
-      const o=ort(u,0,q.d);q.mx=dt>0?Math.max(-4,Math.min(4,((q.lu??u)-u)/dt)):0;q.lu=u;q.ph+=Math.abs(q.mx)*dt*3.4;Object.assign(q,{x:o[0],y:0,z:o[2],yaw:Math.atan2(-o[0],-o[2]),spawn:Math.min(1,k==='peek'?1:e*4),hit:0});GFX.pose(q,t);bs.push(q);
-      if(!ruhig&&e>(k==='peek'?.75:.35)&&(!ziel||(VS.i===i)))ziel={p:q.hb.head,i,tot:e>(k==='strafe'?1.5:.7)}});
+      if(k==='peek'||k==='flash'){const s=i%2?-1:1,w=Math.max(0,Math.min(1,(e-(k==='flash'?1.15:.5))*3.2));u=s*(q.rechts??(q.rechts=Math.random()<.5?-1:1))*1.15*w*w*(3-2*w)}
+      const o=ort(u,0,q.d);q.mx=dt>0?Math.max(-4,Math.min(4,((q.lu??u)-u)/dt)):0;q.lu=u;q.ph+=Math.abs(q.mx)*dt*3.4;Object.assign(q,{x:o[0],y:0,z:o[2],yaw:Math.atan2(-o[0],-o[2]),spawn:Math.min(1,k==='peek'||k==='flash'?1:e*4),hit:0});GFX.pose(q,t);bs.push(q);
+      if(!ruhig&&e>(k==='flash'?1.4:k==='peek'?.75:.35)&&(!ziel||(VS.i===i)))ziel={p:q.hb.head,i,tot:e>(k==='strafe'?1.5:.7)}});
     if(k==='raum')for(const[u,d,w,h]of[[-.85,4.8,1,1.1],[1.5,6.9,1.2,2.2],[.2,8.8,1,1.1]]){const o=ort(u,0,d);box.push([o[0],h/2,o[2],w,h,.9,1])}
-    if(k==='peek'){const o=ort(0,0,6);box.push([o[0],1.05,o[2],1.15,2.1,.6])}
+    const fk=k==='flash'&&!ruhig&&VS.bo[0]?(VS.t-VS.bo[0].born-.1)/.85:-1,fo=fk>0&&fk<1?ort(-1.5*fk,1.5+4*fk*(1-fk)*1.3+.4*fk,6.4-2.4*fk):null;if(fo)VS.fo=fo;else if(fk>=1&&VS.fo){ring(VS.fo,.35,'#fff6d8');VS.fo=null}
+    if(k==='peek'||k==='flash'){const o=ort(0,0,6);box.push([o[0],1.05,o[2],1.15,2.1,.6])}
     const D=VS.dead;if(D){const e=VS.t-D.t;if(e<.5){D.b.dis=Math.max(.001,e*3.6);GFX.pose(D.b,t);bs.push(D.b)}}
-    spieg(0,()=>{if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true)});GFX.ground(0,[],!S.low);if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true);
+    spieg(0,()=>{if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true)});GFX.ground(0,[],!S.low);if(box.length)GFX.boxes(box);GFX.bots(bs,S.targetColor,2,true);if(fo)GFX.balls([{x:fo[0],y:fo[1],z:fo[2],r:.13}],'#ffe9a8',true);
     if(ziel&&VS.nah&&ziel.tot&&VS.t>VS.nx){const q=VS.bo[ziel.i];ring(q.hb.head,q.hb.hr,'#ffd35c');VS.dead={i:ziel.i,t:VS.t,b:q};VS.bo[ziel.i]=null;VS.nx=VS.t+(N.length>1?.55:.9);VS.i=N.length>1?(ziel.i+1)%3:0;VS.hit=now;ziel=null}
   }else{
     const D=VSR[k][1],my=k==='micro'?1.05:.95;vsFuelle(k);if(k==='track'&&!ruhig){const z=VS.zl[0];z.u=Math.sin(VS.t*1.1)*2.5+Math.sin(VS.t*2.3)*.7;z.v=Math.sin(VS.t*1.7)*1.3}
@@ -1947,7 +2013,7 @@ function vsBild(now){
 /* Punktzahl zählt nach der Runde kurz hoch */
 let zaehlN=0;
 function hochzaehlen(el,v){const n=++zaehlN,t0=performance.now();if(RUHIG.matches||document.hidden){el.textContent=fmt(v);return}
-  const f=t=>{if(n!==zaehlN)return;const k=Math.min(1,(t-t0)/650);el.textContent=fmt(Math.round(v*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f);setTimeout(()=>{if(n===zaehlN)el.textContent=fmt(v)},900)}
+  const f=t=>{if(n!==zaehlN)return;const k=Math.max(0,Math.min(1,(t-t0)/650));el.textContent=fmt(Math.round(v*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f);setTimeout(()=>{if(n===zaehlN)el.textContent=fmt(v)},900)}
 /*MODELLE>>*/
 /*<<EXTRAS*/
 /* ---------- Extras: Aufwärmen, Tages-Duell, Trainingsserie, Schwächen-Satz, Rang-Eichung, Fadenkreuz-Code, Datensicherung ---------- */
@@ -1989,7 +2055,7 @@ function symbol(k){   // zeigt, wie die Ziele in der Übung aussehen
   const p=(x,y,r,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--acc)" opacity="${o}"/>`,g=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#4a4068"/>`,rob=(x,s=1)=>`<g transform="translate(${x} 0) scale(${s} 1)"><path d="M-8 36v-9q0-6 6-6h4q6 0 6 6v9z" fill="#a9adb4"/><ellipse cx="0" cy="12.5" rx="5.6" ry="7" fill="var(--acc)"/></g>`;
   const B={grid:[g(9,9),g(20,9),g(31,9),g(9,20),g(20,20),g(31,20),g(9,31),g(20,31),g(31,31),p(20,9,5),p(31,20,5),p(9,31,5)],six:[p(8,10,4),p(21,7,4),p(33,13,4),p(12,25,4),p(26,23,4),p(31,34,4)],flick:[p(8,30,5),p(32,9,5)],
     micro:['<path d="M20 5v10M20 25v10M5 20h10M25 20h10" stroke="#a99fbe" stroke-width="2"/>',p(27,13,3.4),p(13,27,3.4,.6)],track:['<path d="M4 29C12 8 20 36 29 14" fill="none" stroke="#6b5f8c" stroke-width="2" stroke-dasharray="3 3"/>',p(30,12,6)],
-    head:[rob(20)+'<path d="M20 1v5M20 19v5M8 12.5h5M27 12.5h5" stroke="#ffd35c" stroke-width="1.6"/>'],strafe:[rob(20)+'<path d="M8 16l-5 5 5 5M32 16l5 5-5 5" fill="none" stroke="#ffd35c" stroke-width="1.8"/>'],peek:[rob(25)+'<path d="M3 6h19v30H3z" fill="#4a4068"/>'],raum:['<path d="M3 37V4h34v12M37 25v12H22M3 20h12" fill="none" stroke="#a99fbe" stroke-width="2.4"/><path d="M20 31l4-7M24 24l-5 1.5M24 24l1 5" stroke="#ffd35c" stroke-width="1.8" fill="none"/>',p(29,11,4.4),p(9,28,4.4)],duell:[p(20,20,4),'<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>']};
+    head:[rob(20)+'<path d="M20 1v5M20 19v5M8 12.5h5M27 12.5h5" stroke="#ffd35c" stroke-width="1.6"/>'],strafe:[rob(20)+'<path d="M8 16l-5 5 5 5M32 16l5 5-5 5" fill="none" stroke="#ffd35c" stroke-width="1.8"/>'],peek:[rob(25)+'<path d="M3 6h19v30H3z" fill="#4a4068"/>'],flash:[rob(12),'<path d="M30 5v6M30 21v6M19 16h6M35 16h5M23 9l3.500 3.500M37 9l-3 3M23 23l3.500-3.500M37 23l-3-3" stroke="#ffd35c" stroke-width="1.8"/><circle cx="30" cy="16" r="3.600" fill="#fff6d8"/>'],raum:['<path d="M3 37V4h34v12M37 25v12H22M3 20h12" fill="none" stroke="#a99fbe" stroke-width="2.4"/><path d="M20 31l4-7M24 24l-5 1.5M24 24l1 5" stroke="#ffd35c" stroke-width="1.8" fill="none"/>',p(29,11,4.4),p(9,28,4.4)],duell:[p(20,20,4),'<circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>']};
   return`<svg class="sym" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${(B[k]||[p(20,20,8)]).join('')}</svg>`;
 }
 function verlaufLinie(k){   // die letzten 14 Runden
@@ -2013,7 +2079,7 @@ $('#erOk').addEventListener('click',()=>{   // Einrichtung beim ersten Start
 $('#erSens').placeholder='0'+SPR.komma+'35';$('#erDpi').placeholder='800';
 /* ----- Ränge der Roboter-Übungen an echten Runden eichen: Wer in den klassischen Übungen z. B. Platin ist, soll mit seinem
    typischen Ergebnis auch dort etwa Platin sein. Die Schätzung zählt anfangs mit und verliert mit jeder Runde an Gewicht ----- */
-const REFM=['head','strafe','peek','raum'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
+const REFM=['head','strafe','peek','raum','flash'],refOf=m=>(DB.ref&&DB.ref[m])||REF[m];
 const faktorVon=i=>{const k=Math.min(23,Math.floor(i));return Math.exp(LC[k]+(LC[k+1]-LC[k])*Math.min(1,i-k))};
 function eiche(){
   const sp={},med=a=>SensKern.quant(a,.5);for(const q of BR.rows){const p=sp[q.uid]||(sp[q.uid]={});(p[q.mode]||(p[q.mode]=[])).push(q.spm)}
@@ -2029,7 +2095,7 @@ const stufeVon=m=>S.diff==='leicht'?0:S.diff==='schwer'?2:S.diff==='mittel'?1:Ma
 function diffVon(s){const i=Math.min(1,Math.floor(s)),k=s-i,A=[DIFF.leicht,DIFF.mittel,DIFF.schwer],o={mal:misch2(MAL[i],MAL[i+1],k),s};for(const q of['sp','ex','z','er','rc'])o[q]=misch2(A[i][q],A[i+1][q],k);return o}
 function stufeNach(r){
   if(S.diff!=='auto'||!isM(r.mode)||(isTr(r.mode)?r.holdT<10:r.kills<6&&r.shots<20))return'';
-  const alt=stufeVon(r.mode),d=r.acc>=62?.15:r.acc<=42?-.15:0,neu=+Math.max(0,Math.min(2,alt+d)).toFixed(2);(DB.stufe||(DB.stufe={}))[r.mode]=neu;
+  const alt=stufeVon(r.mode),g=r.mode==='flash'&&r.fw?100*r.fa/r.fw:null,d=g!==null?(g>=80&&r.leaks<=r.kills*.2?.15:g<=45||r.leaks>r.kills?-.15:0):r.acc>=62?.15:r.acc<=42?-.15:0,neu=+Math.max(0,Math.min(2,alt+d)).toFixed(2);(DB.stufe||(DB.stufe={}))[r.mode]=neu;
   return neu>alt?'Stark! Die nächste Runde wird etwas schwerer und bringt mehr Punkte.':neu<alt?'Die nächste Runde wird etwas leichter.':'';
 }
 const stufeName=s=>s<.25?'Leicht':s<.75?'Leicht bis mittel':s<1.25?'Mittel':s<1.75?'Mittel bis schwer':'Schwer';
@@ -2608,7 +2674,7 @@ function migrateRanks(){   // Skala geändert: Ränge aus dem gespeicherten Verl
 }
 migrateRanks();
 if(!DB.tage)DB.tage=[...new Set(DB.runs.map(q=>tagKey(q.ts)))].sort();buildModes();uploadRuns();ladeBrett();buildSwatches();refreshUI();requestAnimationFrame(frame);einstieg();
-window.__aim={duellZiele,serie,serieText,schwaecheSatz,eiche,refOf,chLesen,sichPruefe,sfVerlauf,stufeVon,diffVon,awStart,tagKey,spielerListe,get AW(){return AW},sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
+window.__aim={get runT(){return runT},flashDicht,duellZiele,serie,serieText,schwaecheSatz,eiche,refOf,chLesen,sichPruefe,sfVerlauf,stufeVon,diffVon,awStart,tagKey,spielerListe,get AW(){return AW},sf,SFD,SensKern,sfBewegt,sfKlick,sfTick,sfEnde,sfZeige,get modeKey(){return modeKey},keys,pl,rec,setTab,shootBots,update,render,GFX,get bots(){return bots},get world(){return world},setTime(v){timeLeft=v},eyePos,traceBots,badge,ONLINE,uploadRuns,drawBoard,ladeBrett,BR,ONLINE_MODES,S,cam,dbg,start,get state(){return state},get targets(){return targets},get st(){return st},shoot,DB,endRun,skillIdx,migrateRanks,get cd(){return cd}};
 })();
 </script>
 </body>
